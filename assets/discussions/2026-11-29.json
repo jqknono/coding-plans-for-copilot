@@ -1,0 +1,139 @@
+{
+  "date": "2026-11-29",
+  "generatedAt": "2026-11-29T15:13:24.063Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 57,
+    "postsAfterKeywordFilter": 22,
+    "relevantPosts": 3,
+    "discussionsCreated": 3,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "Claude, bitailab": 1,
+      "Claude": 1,
+      "Google": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1260734",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1260734",
+      "title": "AI 网吧，Claude 即开即用",
+      "content": "即开即用，像进网吧一样简单， https://host.bitailab.com/ 不用买账号、不用折腾环境配置。打开工作空间就像在网吧刷卡开机，内置就绪的 Claude 账号与完整工作流，一秒进入工作状态。 目前主流的有中转站，目前被封的也挺严重。 还有租 MacMini 的方案，特别贵，对于会用终端的程序员来说，没必要用桌面。 我这个方案是在海外用家庭带宽部署了多台机器，给你的是开箱即用的 ClaudeCode 环境，账号独享，你只管输出，账号和网络我们来处理，大家可以免费试用下，看是否符合自己的使用习惯，",
+      "author": "abelhli",
+      "createdAt": "2026-11-29T10:55:25.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.75,
+        "supplier": "Claude, bitailab",
+        "supplierCategory": "other",
+        "sentiment": "positive",
+        "sentimentConfidence": 0.85,
+        "summary": "推广一个开箱即用的 Claude Code 环境服务，提供独享 Claude 账号和网络，可免费试用，并对比中转站和 MacMini 租赁方案。",
+        "topics": [
+          "Claude",
+          "ClaudeCode",
+          "免费试用",
+          "账号独享",
+          "中转站",
+          "环境配置",
+          "推广"
+        ],
+        "planMentioned": null,
+        "language": "zh",
+        "category": "Announcements"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/508",
+      "analyzedAt": "2026-11-29T15:22:09.299Z"
+    },
+    {
+      "id": "v2ex-1260731",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1260731",
+      "title": "家宽环境已经准备，怎么搞到一个美区的 claude 账号呢？",
+      "content": "马上年底述职了，手上的 gpt 写写代码还行，写文档真是一言难尽。 想搞个 claude 用用，目前美国家宽之类环境已经搭建好了，怎么搞一个 claude 账号呢？ 目前我这里主要卡在了两个地方：手上有一张众安的信用卡，但是是香港签发的，听说支付不了。绑 google play，ios 又没有手机，这个大家有什么办法吗？另外我在淘宝上看到的那些帮过 kyc 靠谱吗？",
+      "author": "sdww8591",
+      "createdAt": "2026-11-29T10:30:22.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.8,
+        "supplier": "Claude",
+        "supplierCategory": "international-provider",
+        "sentiment": "neutral",
+        "sentimentConfidence": 0.9,
+        "summary": "用户想获取 Claude 账号，询问支付和 KYC 方法。",
+        "topics": [
+          "账号获取",
+          "支付",
+          "KYC",
+          "订阅"
+        ],
+        "planMentioned": "Claude",
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/509",
+      "analyzedAt": "2026-11-29T15:22:17.078Z"
+    },
+    {
+      "id": "v2ex-1260688",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1260688",
+      "title": "现在买年费 google ai pro 值吗？",
+      "content": "一年算下来 1200，好像还可以。一直用 gptpro，还买用过谷歌的 agy。有点纠结。gpt 最近好傻，还动不动思考一小时啥也不干。🤣",
+      "author": "iwh718",
+      "createdAt": "2026-11-29T04:12:34.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.85,
+        "supplier": "Google",
+        "supplierCategory": "international-provider",
+        "sentiment": "neutral",
+        "sentimentConfidence": 0.75,
+        "summary": "用户询问购买Google AI Pro年费是否值得，对比GPT Pro的使用体验，表达犹豫。",
+        "topics": [
+          "定价",
+          "年费",
+          "Google AI Pro",
+          "GPT Pro",
+          "使用体验"
+        ],
+        "planMentioned": "Google AI Pro, GPT Pro",
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/510",
+      "analyzedAt": "2026-11-29T15:22:25.052Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/latest.rss → 429",
+    "linuxdo: https://linux.do/latest.json → 429",
+    "linuxdo: https://linux.do/latest.json → 429"
+  ]
+}
