@@ -1,20 +1,20 @@
 {
-  "generatedAt": "2026-11-29T16:48:38.847Z",
-  "generatedAtBeijing": "2026年11月30日 00:48:38",
+  "generatedAt": "2026-11-30T20:56:20.074Z",
+  "generatedAtBeijing": "2026年12月1日 04:56:20",
   "sourceGeneratedAt": "2026-11-27T10:31:55.626Z",
   "sourceGeneratedAtBeijing": "2026年11月27日 18:31:55",
-  "sourceMetricsGeneratedAt": "2026-11-29T16:47:48.976Z",
-  "sourceMetricsGeneratedAtBeijing": "2026年11月30日 00:47:48",
+  "sourceMetricsGeneratedAt": "2026-11-30T20:55:23.156Z",
+  "sourceMetricsGeneratedAtBeijing": "2026年12月1日 04:55:23",
   "summary": {
     "openrouterProviderCount": 124,
-    "metricsProviderCount": 59,
-    "resolvedMetricsProviderCount": 59,
+    "metricsProviderCount": 60,
+    "resolvedMetricsProviderCount": 60,
     "unresolvedMetricsProviderCount": 0,
     "structuredProviderCount": 7,
-    "heuristicProviderCount": 11,
-    "providersWithPlans": 18,
-    "pendingCount": 41,
-    "blockedPendingCount": 1,
+    "heuristicProviderCount": 10,
+    "providersWithPlans": 17,
+    "pendingCount": 43,
+    "blockedPendingCount": 2,
     "probeConcurrency": 4,
     "probeMaxCandidates": 6
   },
@@ -358,7 +358,12 @@
           "unit": "月",
           "notes": "来源: https://fireworks.ai/pricing",
           "serviceDetails": [
-            "官网价格页参考，具体权益以官网说明为准"
+            "Monthly spend limits and Auto Reload",
+            "Throughput SLA and 99.9% uptime terms",
+            "Adds to your adaptive rate limits",
+            "Achieve over 2x tokens per GPU dollar with our engine",
+            "Model: Input Cached input Output Priority (input / cached / output)",
+            "Start on pay-per-token, reserve throughput as you scale, or run Fireworks inside your own cloud. Explore Platform for systems and apps or Nexus for code and co-work."
           ]
         }
       ],
@@ -675,41 +680,6 @@
       "parseMode": "provider-pricing-structured"
     },
     {
-      "slug": "morph",
-      "openrouterName": "Morph",
-      "providerId": null,
-      "plans": [
-        {
-          "name": "官网价格参考",
-          "currentPrice": 200,
-          "currentPriceText": "$ 200/mo",
-          "originalPrice": null,
-          "originalPriceText": null,
-          "unit": "月",
-          "notes": "来源: https://www.morphllm.com/pricing",
-          "serviceDetails": [
-            "Morph Models Open Source Models Kimi K3.1",
-            "Fable-tier, 100 tok/s.",
-            "Opus-tier. 744B MoE, 1M context.",
-            "V4.1 Flash. Vision, 1M context.",
-            "Typed decisions from text, JSON or images. Probabilities, no output tokens.",
-            "Merge AI-generated code edits instantly."
-          ]
-        }
-      ],
-      "sourceUrls": [
-        "https://www.morphllm.com",
-        "https://www.morphllm.com/pricing"
-      ],
-      "pricingPageUrl": "https://www.morphllm.com/pricing",
-      "officialWebsiteUrl": "https://www.morphllm.com",
-      "websiteSource": "terms_of_service_url",
-      "privacyPolicyUrl": "https://morphllm.com/privacy",
-      "termsOfServiceUrl": "https://www.morphllm.com/privacy/tos",
-      "statusPageUrl": null,
-      "parseMode": "official-website-heuristic"
-    },
-    {
       "slug": "seed",
       "openrouterName": "Seed",
       "providerId": "volcengine-ai",
@@ -957,45 +927,58 @@
       "providerId": null,
       "plans": [
         {
-          "name": "官网价格参考",
-          "currentPrice": 90,
-          "currentPriceText": "$90/yr",
+          "name": "Pro",
+          "currentPrice": 18,
+          "currentPriceText": "$18/mo",
           "originalPrice": null,
           "originalPriceText": null,
-          "unit": "年",
+          "unit": "月",
           "notes": "来源: https://venice.ai/pricing",
           "serviceDetails": [
-            "官网价格页参考，具体权益以官网说明为准"
+            "All Pro models access",
+            "Unlimited text prompts and 1,000 images per day",
+            "Generate video, music, and use frontier image and text models with credits",
+            "Image superpowers: upscale, remove backgrounds, create variants, and more",
+            "Create and share custom characters",
+            "Extended context windows for deep work and longer running conversations",
+            "Encrypted chat backup and restore",
+            "100 credits / month for video, music, premium models, and API"
           ]
         },
         {
-          "name": "官网价格参考 2",
-          "currentPrice": 367.5,
-          "currentPriceText": "$367.50/yr",
+          "name": "Pro Plus",
+          "currentPrice": 68,
+          "currentPriceText": "$68/mo",
           "originalPrice": null,
           "originalPriceText": null,
-          "unit": "年",
+          "unit": "月",
           "notes": null,
           "serviceDetails": [
-            "官网价格页参考，具体权益以官网说明为准"
+            "Everything in Pro",
+            "Higher image generation limits on Venice Pro models",
+            "7,500 credits / month for video, music, frontier image generation, LLMs, and API",
+            "2-month credit banking - unused credits roll forward"
           ]
         },
         {
-          "name": "官网价格参考 3",
-          "currentPrice": 1080,
-          "currentPriceText": "$1,080/yr",
+          "name": "Max",
+          "currentPrice": 200,
+          "currentPriceText": "$200/mo",
           "originalPrice": null,
           "originalPriceText": null,
-          "unit": "年",
+          "unit": "月",
           "notes": null,
           "serviceDetails": [
-            "官网价格页参考，具体权益以官网说明为准"
+            "Everything in Plus",
+            "Highest image generation limits on Venice Pro models",
+            "22,500 credits / month for video, music, frontier image generation, frontier LLMs, and API",
+            "3-month credit banking"
           ]
         }
       ],
       "sourceUrls": [
-        "https://venice.ai",
-        "https://venice.ai/pricing"
+        "https://venice.ai/pricing",
+        "https://venice.ai"
       ],
       "pricingPageUrl": "https://venice.ai/pricing",
       "officialWebsiteUrl": "https://venice.ai",
@@ -1206,6 +1189,15 @@
       "blocked": false
     },
     {
+      "slug": "morph",
+      "openrouterName": "Morph",
+      "providerId": null,
+      "officialWebsiteUrl": "https://www.morphllm.com",
+      "pricingPageUrl": "https://www.morphllm.com",
+      "reason": "官网价格页探测失败：https://www.morphllm.com/pricing: HTTP 429",
+      "blocked": true
+    },
+    {
       "slug": "near-ai",
       "openrouterName": "Near AI",
       "providerId": null,
@@ -1221,6 +1213,15 @@
       "officialWebsiteUrl": "https://docs.nebius.com",
       "pricingPageUrl": "https://docs.nebius.com",
       "reason": "官网价格页探测失败：https://docs.nebius.com/pricing: HTTP 404",
+      "blocked": false
+    },
+    {
+      "slug": "nex-agi",
+      "openrouterName": "Nex AGI",
+      "providerId": null,
+      "officialWebsiteUrl": "https://api.nex-agi.cn",
+      "pricingPageUrl": "https://api.nex-agi.cn/pricing",
+      "reason": "官网未发现可解析的套餐价格页",
       "blocked": false
     },
     {
