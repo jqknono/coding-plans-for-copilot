@@ -1,0 +1,75 @@
+{
+  "date": "2026-11-30",
+  "generatedAt": "2026-11-30T18:35:11.837Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 55,
+    "postsAfterKeywordFilter": 16,
+    "relevantPosts": 1,
+    "discussionsCreated": 1,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "智谱, DeepSeek, 火山引擎, Kimi": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1261039",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1261039",
+      "title": "GLM5.4 vs DeepSeek4.1F1017",
+      "content": "最近 gemini 一直是大热门，但是对于国内环境以及综合价格而言，我觉得国模才是值得讨论的，借着 GLM5.4 发布，我简单测试了一下公司的屎山下两个国产模型的表现。 环境：Windows11 DeepSeek Harness 版本 V0.2.2-rc.5 项目：PHP7.4 + Laravel5.6 + ElementUI2 的老项目，这几乎代表了一大部分中国小型公司的屎山结构 代码起点：Git 回滚到完全一致的代码起点 用户提示词： 在线下的控制台 【xx打卡】tab 里面加入 retell模式的数据统计 你可以参考OT/oxxxx/index 路由里面的一些结构， 以及 xxxx项目下的 docs/retell 里面的文档 1、不增加新的tab，而是放到xx打卡里面 2、在xx打卡里面混合加入，因为他们的结构大量的共用，而且是延续关系。 提示词故意写的非常模糊，符合屎山项目里急头白脸加业务的工作常态（实际使用的时候，建议清晰的描写需求） 两个模型都是 Max思考，提供者是火山Agent plan，负责审计的模型是Kimi 3.1pro，模型的价格来自于里Models.dev里面",
+      "author": "air93610",
+      "createdAt": "2026-11-30T11:02:51.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.86,
+        "supplier": "智谱, DeepSeek, 火山引擎, Kimi",
+        "supplierCategory": "chinese-provider",
+        "sentiment": "neutral",
+        "sentimentConfidence": 0.82,
+        "summary": "文章对比 GLM5.4 与 DeepSeek4.1 Flash 在真实老项目中的编码表现、Token 消耗和费用，并认为综合价格后 DeepSeek 更有性价比。",
+        "topics": [
+          "定价",
+          "模型对比",
+          "编码助手",
+          "令牌统计",
+          "使用体验",
+          "火山Agent套餐"
+        ],
+        "planMentioned": "火山Agent plan",
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/511",
+      "analyzedAt": "2026-11-30T18:42:35.632Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/latest.rss → 429",
+    "linuxdo: https://linux.do/latest.json → 429",
+    "linuxdo: https://linux.do/latest.json → 429"
+  ]
+}
