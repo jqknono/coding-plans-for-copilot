@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-01",
+  "generatedAt": "2026-12-02T01:28:04.634Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 59,
+    "postsAfterKeywordFilter": 16,
+    "relevantPosts": 2,
+    "discussionsCreated": 2,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "Claude Code, Gemini Pro": 1,
+      "Qoder, Qwen, GPT, Claude": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1261427",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1261427",
+      "title": "官方允许从 claude code 使用 gemini pro 订阅？",
+      "content": "怎么使用呢？谢谢了",
+      "author": "billpeace2020",
+      "createdAt": "2026-12-01T20:35:08.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.85,
+        "supplier": "Claude Code, Gemini Pro",
+        "supplierCategory": "international-provider",
+        "sentiment": "neutral",
+        "sentimentConfidence": 0.9,
+        "summary": "询问是否官方允许从 Claude Code 使用 Gemini Pro 订阅",
+        "topics": [
+          "订阅",
+          "跨平台兼容性",
+          "AI编码助手"
+        ],
+        "planMentioned": "Claude Code, Gemini Pro",
+        "language": "zh",
+        "category": "社区资讯"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/512",
+      "analyzedAt": "2026-12-02T01:35:55.623Z"
+    },
+    {
+      "id": "v2ex-1261394",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1261394",
+      "title": "不引战，纯询问各家 AI 效果",
+      "content": "首先声明，不引战，各家 ai 服务都在尝试使用。 目前日常 web 项目用 qoder 极致，qwen4 都可以很好的解决。 想问各位 gpt，claude 在普通日常的工作项目上 b2b，b2c 项目上有很明显的差距？ 是处理速度？还是处理效果上有差距？ 比如 claude 可以更优的解决需求？ 主要是因为看很多人都要开 claude，自己被封俩号了，然后换国模也能干活，是我档次太低还是 claude 更优？",
+      "author": "alexlip",
+      "createdAt": "2026-12-01T14:28:11.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.85,
+        "supplier": "Qoder, Qwen, GPT, Claude",
+        "supplierCategory": "other",
+        "sentiment": "neutral",
+        "sentimentConfidence": 0.7,
+        "summary": "用户询问国产 AI 编码工具（Qoder/Qwen4）与国际主流模型（GPT、Claude）在日常 B2B/B2C Web 项目上的实际效果差距，因 Claude 封号两次而考虑是否值得继续订阅。",
+        "topics": [
+          "模型对比",
+          "编码效果",
+          "Claude",
+          "Qoder",
+          "订阅决策",
+          "封号"
+        ],
+        "planMentioned": null,
+        "language": "zh",
+        "category": "经验分享"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/513",
+      "analyzedAt": "2026-12-02T01:36:06.314Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/latest.rss → 429",
+    "linuxdo: https://linux.do/latest.json → 429",
+    "linuxdo: https://linux.do/latest.json → 429",
+    "analysis failed for v2ex-1261343: The operation was aborted due to timeout"
+  ]
+}
