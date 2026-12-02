@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-11-30T20:56:20.074Z",
-  "generatedAtBeijing": "2026年12月1日 04:56:20",
+  "generatedAt": "2026-12-02T05:31:11.611Z",
+  "generatedAtBeijing": "2026年12月2日 13:31:11",
   "sourceGeneratedAt": "2026-11-27T10:31:55.626Z",
   "sourceGeneratedAtBeijing": "2026年11月27日 18:31:55",
-  "sourceMetricsGeneratedAt": "2026-11-30T20:55:23.156Z",
-  "sourceMetricsGeneratedAtBeijing": "2026年12月1日 04:55:23",
+  "sourceMetricsGeneratedAt": "2026-12-02T05:30:14.980Z",
+  "sourceMetricsGeneratedAtBeijing": "2026年12月2日 13:30:14",
   "summary": {
     "openrouterProviderCount": 124,
-    "metricsProviderCount": 60,
-    "resolvedMetricsProviderCount": 60,
+    "metricsProviderCount": 58,
+    "resolvedMetricsProviderCount": 58,
     "unresolvedMetricsProviderCount": 0,
     "structuredProviderCount": 7,
     "heuristicProviderCount": 10,
     "providersWithPlans": 17,
-    "pendingCount": 43,
+    "pendingCount": 41,
     "blockedPendingCount": 2,
     "probeConcurrency": 4,
     "probeMaxCandidates": 6
@@ -358,12 +358,7 @@
           "unit": "月",
           "notes": "来源: https://fireworks.ai/pricing",
           "serviceDetails": [
-            "Monthly spend limits and Auto Reload",
-            "Throughput SLA and 99.9% uptime terms",
-            "Adds to your adaptive rate limits",
-            "Achieve over 2x tokens per GPU dollar with our engine",
-            "Model: Input Cached input Output Priority (input / cached / output)",
-            "Start on pay-per-token, reserve throughput as you scale, or run Fireworks inside your own cloud. Explore Platform for systems and apps or Nexus for code and co-work."
+            "官网价格页参考，具体权益以官网说明为准"
           ]
         }
       ],
@@ -1135,15 +1130,6 @@
       "blocked": false
     },
     {
-      "slug": "io-net",
-      "openrouterName": "Io Net",
-      "providerId": null,
-      "officialWebsiteUrl": "https://io.net",
-      "pricingPageUrl": "https://io.net",
-      "reason": "官网价格页探测失败：https://io.net/pricing: HTTP 404",
-      "blocked": false
-    },
-    {
       "slug": "ionstream",
       "openrouterName": "Ionstream",
       "providerId": null,
@@ -1231,15 +1217,6 @@
       "officialWebsiteUrl": "https://novita.ai",
       "pricingPageUrl": "https://novita.ai/pricing",
       "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.3 / $0.006 / $1.2）",
-      "blocked": false
-    },
-    {
-      "slug": "open-inference",
-      "openrouterName": "OpenInference",
-      "providerId": null,
-      "officialWebsiteUrl": "https://www.openinference.ai",
-      "pricingPageUrl": "https://www.openinference.ai",
-      "reason": "官网价格页探测失败：https://www.openinference.ai/pricing: HTTP 404",
       "blocked": false
     },
     {
