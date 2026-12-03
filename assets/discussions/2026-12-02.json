@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-02",
+  "generatedAt": "2026-12-03T06:27:42.051Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 55,
+    "postsAfterKeywordFilter": 17,
+    "relevantPosts": 1,
+    "discussionsCreated": 1,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "OpenAI, Google, DeepSeek": 1,
+      "Codex, Claude Code": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1261595",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1261595",
+      "title": "Gemini 的 Pro 用量情况怎么样？",
+      "content": "GPT Plus 6.2 sol high 现在 5 小时大概有 40m-50m，查 bug 小改动就够用，要开始实现功能时就只能跑 2-3 个任务就拉闸了。现在都不敢让 sol 直接实现了，只能让他规划和出提示词，公司给的 deepseek flash 去实现，再丢回 codex review，哪怕这样 5h 额度也是 2 小时拉闸。 最近开发任务多了，可能要双持订阅才行，看下是不是开个 gemini pro。 gemini pro 的 neon 5h 能跑多少量呢？开了个 plus 只能用 hydrogen，周额度实现了一个功能就用完了，不过体感不错，160tokens 速度，写出来的东西也可以。更好奇 neon 的效果了。",
+      "author": "kerwin1874",
+      "createdAt": "2026-12-02T07:04:10.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.78,
+        "supplier": "OpenAI, Google, DeepSeek",
+        "supplierCategory": "international-provider",
+        "sentiment": "neutral",
+        "sentimentConfidence": 0.7,
+        "summary": "用户讨论使用 GPT Plus、DeepSeek、Codex 和 Gemini Pro 进行编码任务时的用量限制，并询问 Gemini Pro 的 5 小时额度能支撑多少编码任务。",
+        "topics": [
+          "订阅",
+          "额度限制",
+          "使用体验",
+          "Gemini Pro",
+          "GPT Plus",
+          "编码工作流"
+        ],
+        "planMentioned": "Gemini Pro, GPT Plus",
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/514",
+      "analyzedAt": "2026-12-03T06:37:05.470Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/latest.rss → 429",
+    "linuxdo: https://linux.do/latest.json → 429",
+    "linuxdo: https://linux.do/latest.json → 429"
+  ]
+}

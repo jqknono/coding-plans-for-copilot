@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-03",
+  "generatedAt": "2026-12-03T06:27:42.051Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 55,
+    "postsAfterKeywordFilter": 17,
+    "relevantPosts": 1,
+    "discussionsCreated": 1,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "OpenAI, Google, DeepSeek": 1,
+      "Codex, Claude Code": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1261820",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1261820",
+      "title": "Codex / Claude Code 周额度一天耗光？有开发者审计了本地日志，7 天累计 127 亿 Token",
+      "content": "最近在 Reddit（r/codex、r/ClaudeCode、r/AI_Agents）刷到一个挺有意思的 排查案例 ，顺手整理一下，给同样重度用 Coding Agent 的 V 友参考。 起因：周额度一天用完 12 月 1 日，有位同时重度使用 Codex、Claude Code 和本地模型的开发者发现，自己的周额度大概一天就见底了。 他没有继续猜是不是供应商偷偷削减额度，而是自己写了个 Python 脚本，把本机过去 7 天的 Session、Automation 和 Memory 日志全扫了一遍。 审计数据（单台电脑 · 7 天本地记录） 累计总量 ：127 亿 Token Codex ：89.7 亿 Token（占 70.6%），平均每轮 193K Claude Code ：37.3 亿 Token（占 29.4%），平均每轮 270K Token 到底烧在哪了？ 排查下来，核心消耗都来自“只进不出”的上下文堆积： 长期不关闭的 Session ：单个历史记录文件涨到了 1.34GB 只增不减的 Memory ：Automation Memory 文件累计达到 3MB 全量加",
+      "author": "dygod018",
+      "createdAt": "2026-12-03T02:48:51.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.92,
+        "supplier": "Codex, Claude Code",
+        "supplierCategory": "international-provider",
+        "sentiment": "neutral",
+        "sentimentConfidence": 0.75,
+        "summary": "一位开发者通过本地日志审计发现 Codex 和 Claude Code 7 天累计消耗 127 亿 Token，分析了上下文膨胀导致周额度快速耗尽的问题，并开源了 token 审计脚本，征求社区控制上下文的建议。",
+        "topics": [
+          "额度",
+          "Token消耗",
+          "Codex",
+          "Claude Code",
+          "上下文膨胀",
+          "审计",
+          "使用体验"
+        ],
+        "planMentioned": null,
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/515",
+      "analyzedAt": "2026-12-03T06:37:16.111Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/latest.rss → 429",
+    "linuxdo: https://linux.do/latest.json → 429",
+    "linuxdo: https://linux.do/latest.json → 429"
+  ]
+}
