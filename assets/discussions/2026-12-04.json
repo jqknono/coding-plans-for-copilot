@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-04",
+  "generatedAt": "2026-12-04T14:26:55.266Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 52,
+    "postsAfterKeywordFilter": 11,
+    "relevantPosts": 1,
+    "discussionsCreated": 1,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "Claude, Codex, 反重力": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1262254",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1262254",
+      "title": "Claude ultra 被封了，Codex 和反重力哪个更能平替啊",
+      "content": "用了半年的 Claude 被封了，Max 一直用都没事，最近蹬的太猛了就升级了 Ultra，结果寄了。 听说最近谷歌硬起来了，所以问问大家用哪个可以平替啊，主要用于写代码和漏洞研究",
+      "author": "joey7orz",
+      "createdAt": "2026-12-04T10:00:13.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.85,
+        "supplier": "Claude, Codex, 反重力",
+        "supplierCategory": "international-provider",
+        "sentiment": "negative",
+        "sentimentConfidence": 0.7,
+        "summary": "用户反映Claude Ultra账号被封，询问Codex和反重力哪个更适合作为代码编写和漏洞研究的替代方案。",
+        "topics": [
+          "Claude",
+          "Codex",
+          "封号",
+          "替代方案",
+          "编码助手",
+          "漏洞研究",
+          "订阅"
+        ],
+        "planMentioned": "Claude Ultra",
+        "language": "zh",
+        "category": "经验分享"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/516",
+      "analyzedAt": "2026-12-04T14:33:08.792Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/latest.rss → 429",
+    "linuxdo: https://linux.do/latest.json → 429",
+    "linuxdo: https://linux.do/latest.json → 429"
+  ]
+}
