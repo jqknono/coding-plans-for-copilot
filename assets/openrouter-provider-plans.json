@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-03T09:55:54.095Z",
-  "generatedAtBeijing": "2026年12月3日 17:55:54",
-  "sourceGeneratedAt": "2026-11-27T10:31:55.626Z",
-  "sourceGeneratedAtBeijing": "2026年11月27日 18:31:55",
-  "sourceMetricsGeneratedAt": "2026-12-03T09:54:58.569Z",
-  "sourceMetricsGeneratedAtBeijing": "2026年12月3日 17:54:58",
+  "generatedAt": "2026-12-04T16:43:11.603Z",
+  "generatedAtBeijing": "2026年12月5日 00:43:11",
+  "sourceGeneratedAt": "2026-12-04T16:42:15.083Z",
+  "sourceGeneratedAtBeijing": "2026年12月5日 00:42:15",
+  "sourceMetricsGeneratedAt": "2026-12-04T16:42:17.279Z",
+  "sourceMetricsGeneratedAtBeijing": "2026年12月5日 00:42:17",
   "summary": {
     "openrouterProviderCount": 126,
-    "metricsProviderCount": 57,
-    "resolvedMetricsProviderCount": 57,
+    "metricsProviderCount": 55,
+    "resolvedMetricsProviderCount": 55,
     "unresolvedMetricsProviderCount": 0,
     "structuredProviderCount": 8,
-    "heuristicProviderCount": 10,
-    "providersWithPlans": 18,
-    "pendingCount": 39,
+    "heuristicProviderCount": 9,
+    "providersWithPlans": 17,
+    "pendingCount": 38,
     "blockedPendingCount": 2,
     "probeConcurrency": 4,
     "probeMaxCandidates": 6
@@ -51,7 +51,7 @@
             "支持的模型: 仅支持以下精确版本： 推荐模型： qwen3.7-plus （支持图片理解）、 qwen3.6-plus （支持图片理解）、 kimi-k2.5 （支持图片理解）、 glm-5 、 MiniMax-M2.5 更多模型：qwen3.5-plus（支持图片理解）",
             "用量限制: 每 5 小时 6,000 次请求 每周 45,000 次请求 每月 90,000 次请求",
             "OpenClaw 开源、自托管个人 AI 助手: Hermes Agent 开源 AI 代理框架，内置自学习循环",
-            "OpenCode 开源 AI 编程代理工具: Cursor AI 原生代码编辑器",
+            "OpenCode 开源 AI 编程代理工具: Grok Build AI 原生代码编辑器",
             "Qwen Code 开源命令行 AI 编码工具: QwenPaw 开源个人 AI 助手，支持本地与云端部署",
             "Chatbox 跨平台 AI 桌面客户端: Cline VS Code 扩展，智能代码补全和调试",
             "Kilo CLI 轻量高性能命令行编程工具: WorkBuddy 桌面 AI Agent 工作台"
@@ -427,60 +427,6 @@
       "parseMode": "official-website-heuristic"
     },
     {
-      "slug": "krea",
-      "openrouterName": "Krea",
-      "providerId": null,
-      "plans": [
-        {
-          "name": "官网价格参考",
-          "currentPrice": 5,
-          "currentPriceText": "$5/mo",
-          "originalPrice": null,
-          "originalPriceText": null,
-          "unit": "月",
-          "notes": "来源: https://www.krea.ai/pricing",
-          "serviceDetails": [
-            "官网价格页参考，具体权益以官网说明为准"
-          ]
-        },
-        {
-          "name": "官网价格参考 2",
-          "currentPrice": 21,
-          "currentPriceText": "$21/mo",
-          "originalPrice": null,
-          "originalPriceText": null,
-          "unit": "月",
-          "notes": null,
-          "serviceDetails": [
-            "官网价格页参考，具体权益以官网说明为准"
-          ]
-        },
-        {
-          "name": "官网价格参考 3",
-          "currentPrice": 63,
-          "currentPriceText": "$63/mo",
-          "originalPrice": null,
-          "originalPriceText": null,
-          "unit": "月",
-          "notes": null,
-          "serviceDetails": [
-            "官网价格页参考，具体权益以官网说明为准"
-          ]
-        }
-      ],
-      "sourceUrls": [
-        "https://www.krea.ai",
-        "https://www.krea.ai/pricing"
-      ],
-      "pricingPageUrl": "https://www.krea.ai/pricing",
-      "officialWebsiteUrl": "https://www.krea.ai",
-      "websiteSource": "terms_of_service_url",
-      "privacyPolicyUrl": "https://www.krea.ai/privacy-policy",
-      "termsOfServiceUrl": "https://www.krea.ai/terms",
-      "statusPageUrl": null,
-      "parseMode": "official-website-heuristic"
-    },
-    {
       "slug": "minimax",
       "openrouterName": "Minimax",
       "providerId": "minimax-ai",
@@ -494,10 +440,11 @@
           "unit": "月",
           "notes": "续费金额：¥49/月",
           "serviceDetails": [
-            "文本模型，如 M3.1 Flash",
+            "M4 & H3 Family 无 5 小时限额",
+            "文本模型，如 M4",
             "多模态生成（图像、声音）",
             "联网搜索与多模态理解",
-            "MiniMax Code 网页端、桌面端、TUI、iOS 和 Android",
+            "MiniMax Code 网页端、桌面端、移动端、TUI",
             "API Key 接入 AI Agent 和编程工具"
           ]
         },
@@ -510,10 +457,11 @@
           "unit": "月",
           "notes": "续费金额：¥119/月",
           "serviceDetails": [
-            "文本模型，如 M3.1 Flash",
+            "M4 & H3 Family 无 5 小时限额",
+            "文本模型，如 M4",
             "多模态生成（视频、图像、声音）",
             "联网搜索与多模态理解",
-            "MiniMax Code 网页端、桌面端、TUI、iOS 和 Android",
+            "MiniMax Code 网页端、桌面端、移动端、TUI",
             "API Key 接入 AI Agent 和编程工具"
           ]
         },
@@ -526,10 +474,31 @@
           "unit": "月",
           "notes": "续费金额：¥469/月",
           "serviceDetails": [
-            "文本模型，如 M3.1 Flash",
+            "M4 & H3 Family 无 5 小时限额",
+            "文本模型，如 M4",
             "多模态生成（视频、图像、声音）",
             "联网搜索与多模态理解",
-            "MiniMax Code 网页端、桌面端、TUI、iOS 和 Android",
+            "MiniMax Code 网页端、桌面端、移动端、TUI",
+            "MiniMax Code CLI",
+            "API Key 接入 AI Agent 和编程工具",
+            "高峰时段优先通行",
+            "抢先体验新功能"
+          ]
+        },
+        {
+          "name": "Scale",
+          "currentPrice": 1299,
+          "currentPriceText": "¥1299/月",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": "续费金额：¥1299/月",
+          "serviceDetails": [
+            "Go 的 33 倍用量",
+            "文本模型，如 M4",
+            "多模态生成（视频、图像、声音）",
+            "联网搜索与多模态理解",
+            "MiniMax Code 网页端、桌面端、移动端、TUI",
             "MiniMax Code CLI",
             "API Key 接入 AI Agent 和编程工具",
             "高峰时段优先通行",
@@ -1083,7 +1052,7 @@
       "providerId": null,
       "officialWebsiteUrl": "https://cohere.com",
       "pricingPageUrl": "https://cohere.com/pricing",
-      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $3.00 / $1.00 / $3.25）",
+      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $250 / $1.00 / $2.00）",
       "blocked": false
     },
     {
@@ -1210,15 +1179,6 @@
       "officialWebsiteUrl": "https://mancer.tech",
       "pricingPageUrl": "https://mancer.tech/pricing",
       "reason": "官网价格页探测失败：https://mancer.tech/billing: fetch failed",
-      "blocked": false
-    },
-    {
-      "slug": "modelrun",
-      "openrouterName": "ModelRun",
-      "providerId": null,
-      "officialWebsiteUrl": "https://www.modular.com",
-      "pricingPageUrl": "https://www.modular.com/pricing",
-      "reason": "官网价格页探测失败：https://www.modular.com/prices: HTTP 404",
       "blocked": false
     },
     {

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04T02:51:42.910Z",
+  "updatedAt": "2026-12-04T16:42:15.083Z",
   "providers": [
     {
       "provider": "aliyun-ai",
@@ -36,7 +36,7 @@
             "支持的模型: 仅支持以下精确版本： 推荐模型： qwen3.7-plus （支持图片理解）、 qwen3.6-plus （支持图片理解）、 kimi-k2.5 （支持图片理解）、 glm-5 、 MiniMax-M2.5 更多模型：qwen3.5-plus（支持图片理解）",
             "用量限制: 每 5 小时 6,000 次请求 每周 45,000 次请求 每月 90,000 次请求",
             "OpenClaw 开源、自托管个人 AI 助手: Hermes Agent 开源 AI 代理框架，内置自学习循环",
-            "OpenCode 开源 AI 编程代理工具: Cursor AI 原生代码编辑器",
+            "OpenCode 开源 AI 编程代理工具: Grok Build AI 原生代码编辑器",
             "Qwen Code 开源命令行 AI 编码工具: QwenPaw 开源个人 AI 助手，支持本地与云端部署",
             "Chatbox 跨平台 AI 桌面客户端: Cline VS Code 扩展，智能代码补全和调试",
             "Kilo CLI 轻量高性能命令行编程工具: WorkBuddy 桌面 AI Agent 工作台"
