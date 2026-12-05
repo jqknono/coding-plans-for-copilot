@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-04T16:43:11.603Z",
-  "generatedAtBeijing": "2026年12月5日 00:43:11",
+  "generatedAt": "2026-12-05T16:54:11.050Z",
+  "generatedAtBeijing": "2026年12月6日 00:54:11",
   "sourceGeneratedAt": "2026-12-04T16:42:15.083Z",
   "sourceGeneratedAtBeijing": "2026年12月5日 00:42:15",
-  "sourceMetricsGeneratedAt": "2026-12-04T16:42:17.279Z",
-  "sourceMetricsGeneratedAtBeijing": "2026年12月5日 00:42:17",
+  "sourceMetricsGeneratedAt": "2026-12-05T16:53:18.823Z",
+  "sourceMetricsGeneratedAtBeijing": "2026年12月6日 00:53:18",
   "summary": {
     "openrouterProviderCount": 126,
     "metricsProviderCount": 55,
     "resolvedMetricsProviderCount": 55,
     "unresolvedMetricsProviderCount": 0,
     "structuredProviderCount": 8,
-    "heuristicProviderCount": 9,
-    "providersWithPlans": 17,
-    "pendingCount": 38,
+    "heuristicProviderCount": 10,
+    "providersWithPlans": 18,
+    "pendingCount": 37,
     "blockedPendingCount": 2,
     "probeConcurrency": 4,
     "probeMaxCandidates": 6
@@ -424,6 +424,60 @@
       "privacyPolicyUrl": "https://inference.net/privacy-policy",
       "termsOfServiceUrl": "https://inference.net/terms-of-service",
       "statusPageUrl": "https://status.inference.net",
+      "parseMode": "official-website-heuristic"
+    },
+    {
+      "slug": "krea",
+      "openrouterName": "Krea",
+      "providerId": null,
+      "plans": [
+        {
+          "name": "官网价格参考",
+          "currentPrice": 5,
+          "currentPriceText": "$5/mo",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": "来源: https://www.krea.ai/pricing",
+          "serviceDetails": [
+            "官网价格页参考，具体权益以官网说明为准"
+          ]
+        },
+        {
+          "name": "官网价格参考 2",
+          "currentPrice": 21,
+          "currentPriceText": "$21/mo",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": null,
+          "serviceDetails": [
+            "官网价格页参考，具体权益以官网说明为准"
+          ]
+        },
+        {
+          "name": "官网价格参考 3",
+          "currentPrice": 63,
+          "currentPriceText": "$63/mo",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": null,
+          "serviceDetails": [
+            "官网价格页参考，具体权益以官网说明为准"
+          ]
+        }
+      ],
+      "sourceUrls": [
+        "https://www.krea.ai",
+        "https://www.krea.ai/pricing"
+      ],
+      "pricingPageUrl": "https://www.krea.ai/pricing",
+      "officialWebsiteUrl": "https://www.krea.ai",
+      "websiteSource": "terms_of_service_url",
+      "privacyPolicyUrl": "https://www.krea.ai/privacy-policy",
+      "termsOfServiceUrl": "https://www.krea.ai/terms",
+      "statusPageUrl": null,
       "parseMode": "official-website-heuristic"
     },
     {
@@ -1052,7 +1106,7 @@
       "providerId": null,
       "officialWebsiteUrl": "https://cohere.com",
       "pricingPageUrl": "https://cohere.com/pricing",
-      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $250 / $1.00 / $2.00）",
+      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $3.00 / $1.00 / $3.25）",
       "blocked": false
     },
     {
@@ -1142,7 +1196,7 @@
       "providerId": null,
       "officialWebsiteUrl": "https://inferact.ai",
       "pricingPageUrl": "https://inferact.ai/pricing",
-      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.300 / $0.060 / $1.200）",
+      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $1.400 / $0.260 / $4.400）",
       "blocked": false
     },
     {
@@ -1170,15 +1224,6 @@
       "officialWebsiteUrl": "https://status.makora.com",
       "pricingPageUrl": "https://status.makora.com",
       "reason": "官网价格页探测失败：https://status.makora.com/pricing: HTTP 404",
-      "blocked": false
-    },
-    {
-      "slug": "mancer",
-      "openrouterName": "Mancer 2",
-      "providerId": null,
-      "officialWebsiteUrl": "https://mancer.tech",
-      "pricingPageUrl": "https://mancer.tech/pricing",
-      "reason": "官网价格页探测失败：https://mancer.tech/billing: fetch failed",
       "blocked": false
     },
     {
