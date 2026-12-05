@@ -1,0 +1,104 @@
+{
+  "date": "2026-12-05",
+  "generatedAt": "2026-12-05T15:18:01.268Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 50,
+    "postsAfterKeywordFilter": 15,
+    "relevantPosts": 2,
+    "discussionsCreated": 2,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "Claude": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1262442",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1262442",
+      "title": "claude pro 被封过程记录，帮排坑",
+      "content": "估计有很多人要进来吐槽说 claude 🐢 送钱之类的，先叠甲澄清 我有如下订阅 gpt 200 美元订阅 x2 gemini 200 美元订阅 x1 claude 200 美元订阅 x2 + team premium x1 deepseek 官方余额 10000+ grok 30 美元订阅 x1 command code goat 10 美元订阅 x1 市面上几乎每个提得上名字的模型我都会去使用和测试 我会详细评估每个模型以及 Harness 在我的工作里面适合什么，要用多少 我有充分的理由在部分场景选择 claude，即使面临封号风险，它仍有不可替代性 回归正题：记录 claude pro 账号的被封经历 这个账号于 2026 年 11 月 13 日注册，并立即开通 pro 全程无 kyc 和手机验证 注册环境为 iOS + 北美机房 ip 英文系统，东八时区 支付方式为美区 app store 余额 然后在指纹浏览器登录同一个账号，直接授权 claude code 登录使用，没用过网页版 桌面环境为 macOS + claude code + 英文系统 + 东八时区 注册的 i",
+      "author": "andie",
+      "createdAt": "2026-12-05T12:52:28.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.94,
+        "supplier": "Claude",
+        "supplierCategory": "international-provider",
+        "sentiment": "negative",
+        "sentimentConfidence": 0.75,
+        "summary": "用户记录了claude pro账号被封的过程，解释因周额度刷新后快速消耗导致被封，涉及订阅和账号注册细节。",
+        "topics": [
+          "被封",
+          "额度",
+          "周额度",
+          "订阅",
+          "账号"
+        ],
+        "planMentioned": "claude 200美元订阅 x2",
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/517",
+      "analyzedAt": "2026-12-05T15:26:13.749Z"
+    },
+    {
+      "id": "v2ex-1262409",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1262409",
+      "title": "ai 额度用不完的时候就老想硬找个事",
+      "content": "手上有好多平台的 coding 额度，最近要是哪天没用完硬编点事也要耗完 突然觉得这样好没意义呀，像是在给 ai 打工",
+      "author": "koukyo",
+      "createdAt": "2026-12-05T09:06:09.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.8,
+        "supplier": null,
+        "supplierCategory": null,
+        "sentiment": "negative",
+        "sentimentConfidence": 0.9,
+        "summary": "手上有好多平台的 coding 额度，使用不完时觉得没有意义，像是在给 AI 打工",
+        "topics": [
+          "额度",
+          "体验"
+        ],
+        "planMentioned": null,
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/518",
+      "analyzedAt": "2026-12-05T15:26:19.917Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/latest.rss → 429",
+    "linuxdo: https://linux.do/latest.json → 429",
+    "linuxdo: https://linux.do/latest.json → 429",
+    "v2ex: https://www.v2ex.com/api/replies/show.json?topic_id=1262421 The operation was aborted due to timeout",
+    "analysis failed for v2ex-1262430: The operation was aborted due to timeout"
+  ]
+}
