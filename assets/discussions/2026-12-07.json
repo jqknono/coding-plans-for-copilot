@@ -1,0 +1,105 @@
+{
+  "date": "2026-12-07",
+  "generatedAt": "2026-12-07T18:41:20.088Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 52,
+    "postsAfterKeywordFilter": 15,
+    "relevantPosts": 2,
+    "discussionsCreated": 2,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "Apple": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1262850",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1262850",
+      "title": "Claude Team 是啥？稳不稳？",
+      "content": "最近搞了几个 Claude Pro 1 活下来 1/4 2 dead 1: 临时七天号，网上特价买的，基本秒封 2 dead 2：额度满了一个，切换 chat，秒封 3 dead 3：pro 用的好好的，我想试试升级 max，秒封 CC 效果比 Codex 好，使用起来，焦虑很。 大家有啥好路子没？",
+      "author": "CanvasSeed",
+      "createdAt": "2026-12-07T10:15:40.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.93,
+        "supplier": null,
+        "supplierCategory": null,
+        "sentiment": "negative",
+        "sentimentConfidence": 0.78,
+        "summary": "最近用了几个 Claude Pro 活下来只有四个中两死了，用了临时七天号买特价但被秒封；Pro 用得还不错，想升级到 max 看看效果，觉得 max 对 C/C 更强，焦虑不知道怎么办。",
+        "topics": [
+          "Claude Pro",
+          "限额",
+          "升级",
+          "Codex",
+          "体验"
+        ],
+        "planMentioned": "Claude Pro",
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/522",
+      "analyzedAt": "2026-12-07T18:52:03.549Z"
+    },
+    {
+      "id": "v2ex-1262846",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1262846",
+      "title": "ClaudeCode 封号之后 还能退款吗？",
+      "content": "apple 订阅的 查不多 10 天封号的 但是 apple 不给退了 A 畜也不给退 我靠 有没有佬知道的能不能退啊",
+      "author": "1nieyutan",
+      "createdAt": "2026-12-07T09:58:53.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.85,
+        "supplier": "Apple",
+        "supplierCategory": "international-provider",
+        "sentiment": "negative",
+        "sentimentConfidence": 0.92,
+        "summary": "用户询问在Apple订阅ClaudeCode后因封号10天是否能退款，表示Apple和A畜不予退款，求解决办法。",
+        "topics": [
+          "退款",
+          "封号",
+          "Apple订阅",
+          "ClaudeCode"
+        ],
+        "planMentioned": "ClaudeCode",
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/523",
+      "analyzedAt": "2026-12-07T18:52:11.552Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/latest.rss → 429",
+    "linuxdo: https://linux.do/latest.json → 429",
+    "linuxdo: https://linux.do/latest.json → 429",
+    "analysis failed for v2ex-1262885: The operation was aborted due to timeout"
+  ]
+}
