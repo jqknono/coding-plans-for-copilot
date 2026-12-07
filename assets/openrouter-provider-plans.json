@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-06T16:54:13.154Z",
-  "generatedAtBeijing": "2026年12月7日 00:54:13",
+  "generatedAt": "2026-12-07T21:31:43.433Z",
+  "generatedAtBeijing": "2026年12月8日 05:31:43",
   "sourceGeneratedAt": "2026-12-04T16:42:15.083Z",
   "sourceGeneratedAtBeijing": "2026年12月5日 00:42:15",
-  "sourceMetricsGeneratedAt": "2026-12-06T16:53:20.776Z",
-  "sourceMetricsGeneratedAtBeijing": "2026年12月7日 00:53:20",
+  "sourceMetricsGeneratedAt": "2026-12-07T21:30:49.510Z",
+  "sourceMetricsGeneratedAtBeijing": "2026年12月8日 05:30:49",
   "summary": {
     "openrouterProviderCount": 126,
-    "metricsProviderCount": 54,
-    "resolvedMetricsProviderCount": 54,
+    "metricsProviderCount": 55,
+    "resolvedMetricsProviderCount": 55,
     "unresolvedMetricsProviderCount": 0,
     "structuredProviderCount": 8,
-    "heuristicProviderCount": 9,
-    "providersWithPlans": 17,
-    "pendingCount": 37,
+    "heuristicProviderCount": 8,
+    "providersWithPlans": 16,
+    "pendingCount": 39,
     "blockedPendingCount": 2,
     "probeConcurrency": 4,
     "probeMaxCandidates": 6
@@ -372,58 +372,6 @@
       "privacyPolicyUrl": "https://fireworks.ai/privacy-policy",
       "termsOfServiceUrl": "https://fireworks.ai/terms-of-service",
       "statusPageUrl": "https://status.fireworks.ai/",
-      "parseMode": "official-website-heuristic"
-    },
-    {
-      "slug": "inference-net",
-      "openrouterName": "InferenceNet",
-      "providerId": null,
-      "plans": [
-        {
-          "name": "官网价格参考",
-          "currentPrice": 9,
-          "currentPriceText": "$9/mo",
-          "originalPrice": null,
-          "originalPriceText": null,
-          "unit": "月",
-          "notes": "来源: https://inference.net/subscription/",
-          "serviceDetails": [
-            "Hosted and provider model access",
-            "Read billing docs Plans Pick your monthly credit. Start with the allowance that fits your workload. Usage beyond the included credit continues at the listed model rate.",
-            "$10 of Gateway credit, renewed each month.",
-            "Pay as you go after the credit.",
-            "$49 / mo",
-            "$60 of Gateway credit, renewed each month."
-          ]
-        },
-        {
-          "name": "官网价格参考 2",
-          "currentPrice": 49,
-          "currentPriceText": "$49/mo",
-          "originalPrice": null,
-          "originalPriceText": null,
-          "unit": "月",
-          "notes": null,
-          "serviceDetails": [
-            "Hosted and provider model access",
-            "Read billing docs Plans Pick your monthly credit. Start with the allowance that fits your workload. Usage beyond the included credit continues at the listed model rate.",
-            "$10 of Gateway credit, renewed each month.",
-            "Pay as you go after the credit.",
-            "$49 / mo",
-            "$60 of Gateway credit, renewed each month."
-          ]
-        }
-      ],
-      "sourceUrls": [
-        "https://inference.net",
-        "https://inference.net/subscription/"
-      ],
-      "pricingPageUrl": "https://inference.net/subscription/",
-      "officialWebsiteUrl": "https://inference.net",
-      "websiteSource": "terms_of_service_url",
-      "privacyPolicyUrl": "https://inference.net/privacy-policy",
-      "termsOfServiceUrl": "https://inference.net/terms-of-service",
-      "statusPageUrl": "https://status.inference.net",
       "parseMode": "official-website-heuristic"
     },
     {
@@ -1143,6 +1091,24 @@
       "officialWebsiteUrl": "https://inferact.ai",
       "pricingPageUrl": "https://inferact.ai/pricing",
       "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $1.400 / $0.260 / $4.400）",
+      "blocked": false
+    },
+    {
+      "slug": "inference-net",
+      "openrouterName": "InferenceNet",
+      "providerId": null,
+      "officialWebsiteUrl": "https://inference.net",
+      "pricingPageUrl": "https://inference.net/subscription/",
+      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.103 / $0.007 / $0.60）",
+      "blocked": false
+    },
+    {
+      "slug": "io-net",
+      "openrouterName": "Io Net",
+      "providerId": null,
+      "officialWebsiteUrl": "https://io.net",
+      "pricingPageUrl": "https://io.net",
+      "reason": "官网价格页探测失败：https://io.net/pricing: HTTP 404",
       "blocked": false
     },
     {
