@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-07T21:31:43.433Z",
-  "generatedAtBeijing": "2026年12月8日 05:31:43",
+  "generatedAt": "2026-12-08T20:07:16.761Z",
+  "generatedAtBeijing": "2026年12月9日 04:07:16",
   "sourceGeneratedAt": "2026-12-04T16:42:15.083Z",
   "sourceGeneratedAtBeijing": "2026年12月5日 00:42:15",
-  "sourceMetricsGeneratedAt": "2026-12-07T21:30:49.510Z",
-  "sourceMetricsGeneratedAtBeijing": "2026年12月8日 05:30:49",
+  "sourceMetricsGeneratedAt": "2026-12-08T20:06:25.056Z",
+  "sourceMetricsGeneratedAtBeijing": "2026年12月9日 04:06:25",
   "summary": {
-    "openrouterProviderCount": 126,
-    "metricsProviderCount": 55,
-    "resolvedMetricsProviderCount": 55,
+    "openrouterProviderCount": 127,
+    "metricsProviderCount": 56,
+    "resolvedMetricsProviderCount": 56,
     "unresolvedMetricsProviderCount": 0,
     "structuredProviderCount": 8,
     "heuristicProviderCount": 8,
     "providersWithPlans": 16,
-    "pendingCount": 39,
+    "pendingCount": 40,
     "blockedPendingCount": 2,
     "probeConcurrency": 4,
     "probeMaxCandidates": 6
@@ -1139,6 +1139,15 @@
       "blocked": false
     },
     {
+      "slug": "modelrun",
+      "openrouterName": "ModelRun",
+      "providerId": null,
+      "officialWebsiteUrl": "https://www.modular.com",
+      "pricingPageUrl": "https://www.modular.com/pricing",
+      "reason": "官网价格页探测失败：https://www.modular.com/prices: HTTP 404",
+      "blocked": false
+    },
+    {
       "slug": "morph",
       "openrouterName": "Morph",
       "providerId": null,
@@ -1180,7 +1189,7 @@
       "providerId": null,
       "officialWebsiteUrl": "https://parasail.io",
       "pricingPageUrl": "https://www.parasail.io/pricing",
-      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $2.00 / $10.00 / $0.20）",
+      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.14 / $0.28 / $0.07）",
       "blocked": false
     },
     {
