@@ -1,0 +1,110 @@
+{
+  "date": "2026-12-09",
+  "generatedAt": "2026-12-09T20:06:28.596Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 57,
+    "postsAfterKeywordFilter": 14,
+    "relevantPosts": 2,
+    "discussionsCreated": 2,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "GLM": 1,
+      "open7x": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1263454",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1263454",
+      "title": "GLM Coding Plan V2 杭州补贴半价升级 Max？",
+      "content": "GLM Coding Plan V2 现在是 Pro ，有没有必要升级 Max，主要是补贴马上结束了，有没有需要账号的？ 出个价格也可以卖。 Max 只需要半价，官网原价是 7 折，半价大概 4.9-5.1 折的样子 佬们说说看法？ 虽然知道 GLM 并不怎么好，有点耍猴，但如果和国内模型比的话，还算凑合。",
+      "author": "jonny6015",
+      "createdAt": "2026-12-09T14:42:44.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.98,
+        "supplier": "GLM",
+        "supplierCategory": "chinese-provider",
+        "sentiment": "neutral",
+        "sentimentConfidence": 0.4,
+        "summary": "用户询问是否需要升级 GLM Coding Plan V2 的 Max 版本，因为补贴即将结束，想了解是否需要账号以及升级后的价格（约半价），并提到 GLM 质量一般但与国内模型相比尚可。",
+        "topics": [
+          "GLM Coding Plan V2",
+          "Pro",
+          "Max",
+          "补贴",
+          "升级",
+          "定价"
+        ],
+        "planMentioned": "GLM Coding Plan V2",
+        "language": "zh",
+        "category": "社区资讯"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/524",
+      "analyzedAt": "2026-12-09T20:14:01.724Z"
+    },
+    {
+      "id": "v2ex-1263442",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1263442",
+      "title": "open7x 自研 AI API Claude Code 中转",
+      "content": "OpenAI / Anthropic 协议都支持，CC Switch 配置一下就可以用。deepseek harness 也支持 vs code 官网： https://www.open7x.com API： https://api.open7x.com 现在分组倍率： Claude CC 0.20x 注册就送$10 美刀额度",
+      "author": "xiuming",
+      "createdAt": "2026-12-09T12:38:40.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.85,
+        "supplier": "open7x",
+        "supplierCategory": "chinese-provider",
+        "sentiment": "neutral",
+        "sentimentConfidence": 0.8,
+        "summary": "open7x 是一个支持 Claude Code 和 DeepSeek 的 AI API 中转服务，兼容 OpenAI/Anthropic 协议并可在 VS Code 中使用，注册送 $10 额度，Claude CC 调用倍率为 0.20x。",
+        "topics": [
+          "API中转",
+          "Claude Code",
+          "DeepSeek",
+          "VS Code",
+          "定价倍率",
+          "注册送额度"
+        ],
+        "planMentioned": null,
+        "language": "zh",
+        "category": "Announcements"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/525",
+      "analyzedAt": "2026-12-09T20:14:08.647Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/latest.rss → 429",
+    "linuxdo: https://linux.do/latest.json → 429",
+    "linuxdo: https://linux.do/latest.json → 429",
+    "v2ex: https://www.v2ex.com/api/replies/show.json?topic_id=1263453 The operation was aborted due to timeout",
+    "analysis failed for v2ex-1263450: The operation was aborted due to timeout"
+  ]
+}
