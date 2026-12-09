@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-08T20:07:16.761Z",
-  "generatedAtBeijing": "2026年12月9日 04:07:16",
+  "generatedAt": "2026-12-09T23:11:09.902Z",
+  "generatedAtBeijing": "2026年12月10日 07:11:09",
   "sourceGeneratedAt": "2026-12-04T16:42:15.083Z",
   "sourceGeneratedAtBeijing": "2026年12月5日 00:42:15",
-  "sourceMetricsGeneratedAt": "2026-12-08T20:06:25.056Z",
-  "sourceMetricsGeneratedAtBeijing": "2026年12月9日 04:06:25",
+  "sourceMetricsGeneratedAt": "2026-12-09T23:10:17.977Z",
+  "sourceMetricsGeneratedAtBeijing": "2026年12月10日 07:10:17",
   "summary": {
-    "openrouterProviderCount": 127,
+    "openrouterProviderCount": 129,
     "metricsProviderCount": 56,
     "resolvedMetricsProviderCount": 56,
     "unresolvedMetricsProviderCount": 0,
@@ -474,9 +474,9 @@
       "providerId": null,
       "plans": [
         {
-          "name": "Pro",
-          "currentPrice": 5.99,
-          "currentPriceText": "$5.99/month",
+          "name": "官网价格参考",
+          "currentPrice": 14.99,
+          "currentPriceText": "$14.99/mo",
           "originalPrice": null,
           "originalPriceText": null,
           "unit": "月",
@@ -484,11 +484,23 @@
           "serviceDetails": [
             "官网价格页参考，具体权益以官网说明为准"
           ]
+        },
+        {
+          "name": "官网价格参考 2",
+          "currentPrice": 50,
+          "currentPriceText": "$50/mo",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": null,
+          "serviceDetails": [
+            "官网价格页参考，具体权益以官网说明为准"
+          ]
         }
       ],
       "sourceUrls": [
-        "https://mistral.ai/pricing/",
-        "https://mistral.ai"
+        "https://mistral.ai",
+        "https://mistral.ai/pricing/"
       ],
       "pricingPageUrl": "https://mistral.ai/pricing/",
       "officialWebsiteUrl": "https://mistral.ai",
@@ -1189,7 +1201,7 @@
       "providerId": null,
       "officialWebsiteUrl": "https://parasail.io",
       "pricingPageUrl": "https://www.parasail.io/pricing",
-      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.14 / $0.28 / $0.07）",
+      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.30 / $1.20 / $0.006）",
       "blocked": false
     },
     {
@@ -1198,7 +1210,7 @@
       "providerId": null,
       "officialWebsiteUrl": "https://paretoinference.com",
       "pricingPageUrl": "https://paretoinference.com/pricing",
-      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.15 / $0.03375 / $0.50）",
+      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.15 / $0.05265 / $0.50）",
       "blocked": false
     },
     {
