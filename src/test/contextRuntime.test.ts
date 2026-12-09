@@ -66,6 +66,7 @@ function createHarness(apiStyle: VendorApiStyle = 'chat-completions', streaming 
     getVendors: () => [vendor],
     getApiKey: async () => 'runtime-test-key',
     isAutoRefreshModelsEnabled: () => false,
+    getMaxContextWindowOverride: () => undefined,
   };
   const provider = new GenericAIProvider({} as vscode.ExtensionContext, store as unknown as ConfigStore);
   return { provider, vendor, store, change: () => onChange?.() };

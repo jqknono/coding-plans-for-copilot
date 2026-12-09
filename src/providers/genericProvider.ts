@@ -444,10 +444,12 @@ export class GenericAIProvider extends BaseAIProvider {
     const forceDiscoveryRetry = options.forceDiscoveryRetry === true;
     const discoverFromEndpoint = options.discoverFromEndpoint === true;
     const vendors = structuredClone(this.configStore.getVendors());
+    const maxContextWindowOverride = this.configStore.getMaxContextWindowOverride();
     logger.info('Refreshing Coding Plans vendor models', {
       vendorCount: vendors.length,
       forceDiscoveryRetry,
       discoverFromEndpoint,
+      maxContextWindowOverride,
       vendors: vendors.map((vendor) => this.summarizeVendorForLog(vendor)),
     });
     logger.debug(`${LANGUAGE_MODELS_DISCOVERY_LOG_PREFIX} existing discovery state before refresh`, {
@@ -474,7 +476,7 @@ export class GenericAIProvider extends BaseAIProvider {
         continue;
       }
       const vendorKey = toVendorStateKey(vendor.name);
-      const configuredModels = this.buildConfiguredModelsForVendor(vendor);
+      const configuredModels = this.buildConfiguredModelsForVendor(vendor, maxContextWindowOverride);
       const apiKey = await this.configStore.getApiKey(vendor.name);
       const diagnosticSignature = apiKey ? buildVendorDiscoverySignature(vendor, apiKey) : undefined;
       const previousState = this.vendorDiscoveryState.get(vendorKey);
@@ -592,7 +594,11 @@ export class GenericAIProvider extends BaseAIProvider {
         currentVendor.defaultVision,
         currentVendor.name,
       );
-      const resolvedModels = this.buildConfiguredModelsFromVendorModels(currentVendor, mergedVendorModels);
+      const resolvedModels = this.buildConfiguredModelsFromVendorModels(
+        currentVendor,
+        mergedVendorModels,
+        maxContextWindowOverride,
+      );
       const discoveredSignature = buildVendorDiscoverySignature({ ...currentVendor, models: mergedVendorModels }, apiKey);
       logger.info('Using /models discovery results for vendor', {
         vendor: vendor.name,
@@ -1111,13 +1117,17 @@ export class GenericAIProvider extends BaseAIProvider {
     model: VendorModelConfig,
     vendor: VendorConfig,
     compositeId: string,
+    contextWindowOverride: number | undefined,
   ): AIModelConfig {
-    const resolvedTokens = resolveModelBudget(model, model.contextBudget);
-    const tokenLimits: ModelLimits = {
-      contextWindow: model.contextWindow,
+    const effectiveLimits: ModelLimits = {
+      contextWindow: contextWindowOverride ?? model.contextWindow,
       maxInputTokens: model.maxInputTokens,
       maxOutputTokens: model.maxOutputTokens,
       limitSource: model.limitSource,
+    };
+    const resolvedTokens = resolveModelBudget(effectiveLimits, model.contextBudget);
+    const tokenLimits: ModelLimits = {
+      ...effectiveLimits,
     };
     const toolCalling = model.capabilities?.tools ?? DEFAULT_MODEL_TOOLS;
     const imageInput = model.capabilities?.vision ?? vendor.defaultVision;
@@ -1130,11 +1140,11 @@ export class GenericAIProvider extends BaseAIProvider {
       family: vendor.name,
       name: model.name,
       version: vendor.name,
-      maxTokens: model.contextWindow ?? resolvedTokens.effectiveContextWindow,
+      maxTokens: effectiveLimits.contextWindow ?? resolvedTokens.effectiveContextWindow,
       maxInputTokens: resolvedTokens.inputCeiling,
       maxOutputTokens: resolvedTokens.outputTokens,
       tokenLimits,
-      contextWindow: model.contextWindow,
+      contextWindow: effectiveLimits.contextWindow,
       limitSource: model.limitSource,
       contextBudget: model.contextBudget,
       capabilities: { toolCalling, imageInput, ...(typeof thinking === 'boolean' ? { thinking } : {}) },
@@ -1165,13 +1175,17 @@ export class GenericAIProvider extends BaseAIProvider {
     return undefined;
   }
 
-  private buildConfiguredModelsForVendor(vendor: VendorConfig): AIModelConfig[] {
-    return this.buildConfiguredModelsFromVendorModels(vendor, vendor.models);
+  private buildConfiguredModelsForVendor(
+    vendor: VendorConfig,
+    contextWindowOverride = this.configStore.getMaxContextWindowOverride(),
+  ): AIModelConfig[] {
+    return this.buildConfiguredModelsFromVendorModels(vendor, vendor.models, contextWindowOverride);
   }
 
   private buildConfiguredModelsFromVendorModels(
     vendor: VendorConfig,
     vendorModels: VendorModelConfig[],
+    contextWindowOverride = this.configStore.getMaxContextWindowOverride(),
   ): AIModelConfig[] {
     const models: AIModelConfig[] = [];
     for (const model of vendorModels) {
@@ -1180,7 +1194,7 @@ export class GenericAIProvider extends BaseAIProvider {
       }
       const compositeId = `${vendor.name}/${model.name}`;
       try {
-        models.push(this.buildModelFromVendorConfig(model, vendor, compositeId));
+        models.push(this.buildModelFromVendorConfig(model, vendor, compositeId, contextWindowOverride));
       } catch (error) {
         logger.warn('Skip configured model with invalid limits', {
           vendor: vendor.name,

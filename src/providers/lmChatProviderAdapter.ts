@@ -446,6 +446,17 @@ export class LMChatProviderAdapter implements vscode.LanguageModelChatProvider, 
     let traceId = this.generateTraceId('adapter');
     const requestMessageSummaries = messages.map((message) => this.summarizeRequestMessage(message));
     const forwardedOptions = targetModel.prepareRequestOptions(this.toForwardedRequestOptions(options));
+    const savedContextSize = (options as ProvideLanguageModelChatResponseOptionsWithModelConfiguration)
+      .modelConfiguration?.contextSize;
+    if (typeof savedContextSize === 'number' && Number.isSafeInteger(savedContextSize)
+      && savedContextSize > targetModel.contextBudget.inputCeiling
+      && forwardedOptions.modelOptions?.contextSize === savedContextSize) {
+      // 宿主保留的旧档位随能力收缩，原始选择仍由宿主保存。
+      forwardedOptions.modelOptions = {
+        ...forwardedOptions.modelOptions,
+        contextSize: targetModel.contextBudget.inputCeiling,
+      };
+    }
     const budget = resolveRequestBudget(targetModel.contextBudget, forwardedOptions.modelOptions?.contextSize);
     logger.info('Adapter received language model chat request', {
       traceId,

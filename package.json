@@ -2,7 +2,7 @@
     "name": "coding-plans-for-copilot",
     "displayName": "%displayName%",
     "description": "%description%",
-    "version": "0.20.3",
+    "version": "0.20.5",
     "publisher": "techfetch-dev",
     "activationEvents": [
         "onStartupFinished"
@@ -28,7 +28,10 @@
                 "displayName": "%providers.codingPlans.displayName%",
                 "configuration": {
                     "type": "object",
-                    "required": ["vendorName", "baseUrl"],
+                    "required": [
+                        "vendorName",
+                        "baseUrl"
+                    ],
                     "properties": {
                         "vendorName": {
                             "type": "string",
@@ -287,6 +290,19 @@
                     "default": false,
                     "description": "%configuration.coding-plans.autoRefreshModels.description%",
                     "order": 10
+                },
+                "coding-plans.maxContextWindowOverride": {
+                    "type": "integer",
+                    "default": 0,
+                    "minimum": 0,
+                    "not": {
+                        "minimum": 1,
+                        "maximum": 1
+                    },
+                    "scope": "window",
+                    "title": "%configuration.coding-plans.maxContextWindowOverride.title%",
+                    "description": "%configuration.coding-plans.maxContextWindowOverride.description%",
+                    "order": 9
                 },
                 "coding-plans.terminalIntent.enabled": {
                     "type": "boolean",
@@ -669,10 +685,10 @@
         "test:desktop": "vscode-test --label desktop",
         "test:vsix": "node --test tests/scripts/vsix-package-files.test.js",
         "package": "npm run bundle:prod",
-        "package:vsix": "npm run package && npm run test:vsix && npx @vscode/vsce package",
-        "package:vsix:pre": "npm run package && npm run test:vsix && npx @vscode/vsce package --pre-release",
-        "publish:marketplace": "npm run package && npx @vscode/vsce publish",
-        "publish:marketplace:pre": "npm run package && npx @vscode/vsce publish --pre-release",
+        "package:vsix": "npm run package && npm run test:vsix && vsce package",
+        "package:vsix:pre": "npm run package && npm run test:vsix && vsce package --pre-release",
+        "publish:marketplace": "npm run package && vsce publish",
+        "publish:marketplace:pre": "npm run package && vsce publish --pre-release",
         "pricing:fetch": "node ./scripts/fetch-provider-pricing.js",
         "metrics:fetch": "node ./scripts/fetch-openrouter-provider-metrics.js",
         "openrouter:plans:fetch": "node ./scripts/fetch-openrouter-provider-plans.js",
@@ -699,6 +715,7 @@
         "@typescript-eslint/parser": "^7.13.1",
         "@vscode/test-cli": "^0.0.12",
         "@vscode/test-electron": "^2.5.2",
+        "@vscode/vsce": "4.1.1",
         "esbuild": "^0.25.10",
         "eslint": "^8.57.0",
         "eslint-config-prettier": "^10.1.8",

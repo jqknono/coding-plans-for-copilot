@@ -4,7 +4,7 @@
 
 - All scripts implement the `-h` parameter.
 - Generate release notes from Git tags/releases; keep project docs focused on current behavior rather than a maintained `CHANGELOG.md`.
-- Target the current VS Code version, configuration shape, and data structures by default; evolve forward instead of retaining legacy compatibility layers.
+- Target the current VS Code version, configuration shape, and data structures by default; keep business logic on the current structure and centralize supported historical setting conversions at the configuration read boundary.
 - Update price/plan information by improving the fetch scripts first; let scripts write `assets/*.json` during verification.
 
 ## Project Positioning
@@ -62,7 +62,7 @@
 ## Code Map (Extension)
 
 - Entries: `src/extension.node.ts` (Node.js host) and `src/extension.web.ts` (browser host); shared activation is in `src/extension.ts`.
-- Configuration: `src/config/configValidation.ts` validates current fields and isolates errors; `src/config/configStore.ts` normalizes valid vendors and stores credentials in SecretStorage. Protocol fields use `defaultApiStyle` / `models[].apiStyle` with `chat-completions`, `responses`, or `messages`. Configuration reads preserve settings; release notes provide manual migration steps.
+- Configuration: `src/config/configValidation.ts` validates current fields and isolates errors; `src/config/configStore.ts` normalizes valid vendors and stores credentials in SecretStorage. Protocol fields use `defaultApiStyle` / `models[].apiStyle` with `chat-completions`, `responses`, or `messages`. Configuration reads convert known historical fields before validation and preserve stored settings; current fields take precedence. Release notes explain compatibility and optional cleanup steps.
 - Protocols and requests: `src/providers/genericProvider.ts`, `genericProviderProtocols.ts`; VS Code API adaptation: `lmChatProviderAdapter.ts`.
 - Behavior and regression notes: see [DEV.md](DEV.md) and [docs/testing.md](docs/testing.md). Express expected behavior through implementation and automated tests.
 

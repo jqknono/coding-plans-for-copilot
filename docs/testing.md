@@ -51,3 +51,7 @@ flowchart LR
 | 调试入口 | 使用 VS Code `Run Extension Tests` 启动配置，读取 `.vscode-test.js`。 |
 | Web 调试 | 使用 VS Code `Run Web Extension` 启动浏览器扩展宿主；该配置会加载 `out/extension.web.js`。 |
 | 打包影响 | `.vscodeignore` 只放行 `out/extension.node.js` 和 `out/extension.web.js`，测试产物不会被打进 VSIX。 |
+
+### 历史配置升级集成验证
+
+复用单元/契约 runner 的真实 ConfigStore、provider 与 adapter，检查历史协议、能力字段、80/20 预算和同名供应商密钥贯通三种协议的成功请求；验证 Secret Storage 优先、显式清除密钥、模型显式写回保留预算，以及缩小窗口后沿用宿主保存的 Context Size。提交选项覆盖用户、工作区、文件夹合并及当前字段优先，并连接真实提示词构建。所有新增场景均为正向集成，网络响应使用本地模拟。

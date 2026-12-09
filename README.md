@@ -162,7 +162,7 @@ For a built-in or already configured vendor:
 You can also directly edit `settings.json`; the extension will open settings and navigate to `coding-plans.vendors`.
 
 
-**Copilot harness (VS Code 1.146.0):** the Agent Host BYOK bridge reads `configurationSchema.properties.reasoningEffort` and creates its native effort selector. The plugin also declares numeric `contextSize` presets, but this host version forwards only fixed context limits to the harness, which displays **Max context**. The Context Size selector remains available in regular VS Code Chat / Manage Language Models; a harness Context selector requires host-side bridge support. `contextBudget` controls the plugin request budget, while the harness still receives the registered capacity limits. To keep a saved effort selection in `chatLanguageModels.json`, use `reasoningEffort` as its model settings key.
+**Copilot harness (VS Code 1.149.0):** the Agent Host BYOK bridge reads `configurationSchema.properties.reasoningEffort` and creates its native effort selector. The plugin also declares numeric `contextSize` presets, but this host version forwards only fixed context limits to the harness, which displays **Max context**. The Context Size selector remains available in regular VS Code Chat / Manage Language Models; a harness Context selector requires host-side bridge support. Set `coding-plans.maxContextWindowOverride` to replace that fixed advertised total for all Coding Plans models in the current window; it also constrains plugin request budgets and does not increase upstream capacity. To keep a saved effort selection in `chatLanguageModels.json`, use `reasoningEffort` as its model settings key.
 
 ### Built-in Vendor Endpoints
 
@@ -281,7 +281,7 @@ References: [Claude Code authentication](https://docs.volcengine.com/docs/82379/
 
 ### Configurable Items
 
-Configuration accepts only current schema fields; vendor, model and `capabilities` objects have closed property sets. `apiStyle` / `defaultApiStyle` accept only `chat-completions`, `responses`, and `messages`. See the [one-time migration guide](docs/configuration-migration.md) for existing settings.
+The editor schema recommends current fields. Reads convert known historical fields before validation, with current fields taking precedence and stored settings preserved. Internal protocols use `chat-completions`, `responses`, and `messages`. See [configuration compatibility and migration](docs/configuration-migration.md).
 
 `Coding Plans` uses VS Code's native log channel. `coding-plans.logLevel` synchronizes the channel's native level, and Set Log Level in the Output panel can temporarily override it. At `Trace`, the first 1,000 characters of each system/user/assistant message are logged and may contain sensitive context; tool content and image data are excluded from this preview.
 
@@ -290,6 +290,7 @@ Configuration accepts only current schema fields; vendor, model and `capabilitie
 | `coding-plans.locale` | `string` | Empty | Accepts empty, `zh-CN`, or `en-US`. Adds a system instruction for natural-language responses and emitted reasoning/thinking; empty follows the request. |
 | `coding-plans.logLevel` | `string` | `warn` | Sets the native channel level: `trace` / `debug` / `info` / `warn` / `error` / `off`; only `trace` logs request message content previews. |
 | `coding-plans.autoRefreshModels` | `boolean` | `false` | Controls automatic picker synchronization and empty-query refresh. Local configuration still rebuilds immediately when disabled; remote discovery uses the manual update command. |
+| `coding-plans.maxContextWindowOverride` | `0` or `integer ≥ 2` | `0` | Window-level override for the total context capability advertised by every Coding Plans model. `0` uses each model's declared capability. Positive overrides constrain plugin budgets but cannot increase upstream capacity. |
 | `coding-plans.vendors` | `array` | Built-in vendor templates | Vendor configuration list. |
 | `coding-plans.vendors[].name` | `string` | Required | Vendor unique name. |
 | `coding-plans.vendors[].baseUrl` | `string` | Required | API base address. |
@@ -330,7 +331,7 @@ Configuration accepts only current schema fields; vendor, model and `capabilitie
 | `coding-plans.commitMessage.options.requireConventionalType` | `boolean` | `true` | Whether to enforce Conventional Commits type. |
 | `coding-plans.commitMessage.options.warnOnValidationFailure` | `boolean` | `true` | Whether to show warning on validation failure. |
 
-Store API keys through Set API Key in VS Code Secret Storage, associated with the vendor name. Native provider `configuration.apiKey` also writes to Secret Storage.
+Store API keys through Set API Key in VS Code Secret Storage, associated with the vendor name. Native provider `configuration.apiKey` also writes to Secret Storage. When no Secret Storage entry exists, the effective same-vendor legacy `apiKey` remains readable; explicitly clearing a key keeps it cleared.
 
 ### Context Window Display
 
@@ -339,6 +340,7 @@ Configuration is organized by responsibility while retaining existing field path
 | Group | Fields | Recommended use |
 | --- | --- | --- |
 | Model capability | `contextWindow`, optional `maxInputTokens`, `maxOutputTokens` | Usually populated by discovery; omit the independent input limit when the provider only publishes total capacity |
+| Window override | `coding-plans.maxContextWindowOverride` | Replace `C` for every Coding Plans model in the current window without rewriting discovered or stored model metadata |
 | Usage policy | `contextBudget` | Adjust default input, actual output and presets here, or use the native Context Size picker |
 
 For example, this model entry omits the independent input limit, giving a selectable input ceiling of `200000 - 16000 = 184000`:
@@ -354,12 +356,12 @@ For example, this model entry omits the independent input limit, giving a select
 
 JSON completion offers a 64K input / 16K output `contextBudget` example, separate from the 400000/50000 runtime defaults. Discovery maintains `limitSource`; use `configured` to pin capabilities. Native request-level `contextSize` represents the selected input budget.
 
-- **Capabilities and budgets**: `contextWindow=C` is total capability; `maxInputTokens=I` / `maxOutputTokens=O` are independent capabilities. `contextBudget.inputTokens` supplies default input `P`; `outputTokens` supplies actual output `R`. Reserve `R` first, then constrain `P ≤ min(I, C-R)`. New budgets default to `400000` input / `50000` output, reduced by known capabilities.
+- **Capabilities, override and budgets**: `contextWindow=C` is total capability; `maxInputTokens=I` / `maxOutputTokens=O` are independent capabilities. When set, `coding-plans.maxContextWindowOverride` replaces `C` at runtime without modifying stored/discovered metadata. `contextBudget.inputTokens` supplies default input `P`; `outputTokens` supplies actual output `R`. Reserve `R` first, then constrain `P ≤ min(I, C-R)`. New budgets default to `400000` input / `50000` output, reduced by known capabilities.
 - **Native Context Size**: numeric `schema.contextSize` (`group: tokens`) selects input `P`, with resolved default input as its default. Numeric presets default to 32k/64k/128k/256k/512k, plus Default/Maximum; `presets` customizes them. VS Code saves each model's selection. Registered input ceiling is `min(I, C-R)`, output is `R`, and hidden `maxContextWindowTokens=C`; the effective native denominator is `P+R`, constrained by `C`.
 - **Requests and counting**: `R` is sent as `max_tokens` (Chat / Anthropic) or `max_output_tokens` (Responses). System Instructions and Tool Definitions count as input. `provideTokenCount()` locally estimates the current text/message, independently of response usage reporting; the host manages the native numerator.
 - **Status bar**: unified `CodingPlans` shows real usage from the latest completed request: input / `P`, generation / `R`; occupied context is `prompt + max(R, completion)` over `P+R`. Percentages retain over-limit values. Configuring `usageUrl` also shows plan quota.
-- **Validation**: configuration reads only validate. Unknown fields or invalid values trigger a field-path notification. Vendor errors isolate that vendor; model errors isolate only that model, leaving other valid entries available. Settings remain untouched; manually update old keys using the [migration guide](docs/configuration-migration.md).
-- **Validation boundary**: native integration adapts unpublished runtime fields. Current VS Code 1.142 host support was checked statically only; manual UI acceptance is pending. The third-party Copilot wrapper also has an internal 8192-token output reservation limit. Native UI, compaction and actual request budgets require separate observation; equivalence is unverified.
+- **Validation**: configuration reads convert known historical fields before validation. Unknown fields or invalid values trigger a field-path notification. Vendor errors isolate that vendor; model errors isolate only that model, leaving other valid entries available. Settings remain untouched; gradually update old keys using the [migration guide](docs/configuration-migration.md). A saved native Context Size above a reduced input ceiling is capped for the current request.
+- **Validation boundary**: native integration adapts unpublished runtime fields. Current VS Code 1.149.0 host support was checked statically only; manual UI acceptance is pending. The third-party Copilot wrapper also has an internal 8192-token output reservation limit. Native UI, compaction and actual request budgets require separate observation; equivalence is unverified.
 
 See [context-window details](docs/copilot-chat-context-window.md).
 

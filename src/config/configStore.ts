@@ -1,10 +1,13 @@
 import * as vscode from 'vscode';
+import { getMessage } from '../i18n/i18n';
+import { hasLegacyRootConfiguration, normalizeCompatibleModel, normalizeCompatibleVendor } from './configCompatibility';
 import { mergeConfiguredModelOverrides } from '../providers/genericProviderDiscovery';
 import {
   AUTO_REFRESH_MODELS_SETTING_KEY,
   DEFAULT_AUTO_REFRESH_MODELS,
   DEFAULT_MODEL_CAPABILITIES_TOOLS,
   DEFAULT_MODEL_CAPABILITIES_VISION,
+  MAX_CONTEXT_WINDOW_OVERRIDE_SETTING_KEY,
   VENDOR_API_KEY_PREFIX,
 } from '../constants';
 import {
@@ -41,15 +44,19 @@ export class ConfigStore implements vscode.Disposable {
   private readonly disposables: vscode.Disposable[] = [];
   private readonly readyPromise: Promise<void>;
   private lastErrorSignature = '';
+  private compatibilityNoticeShown = false;
 
   constructor(private readonly context: vscode.ExtensionContext) {
     this.disposables.push(
       vscode.workspace.onDidChangeConfiguration((event) => {
         const vendorsChanged = event.affectsConfiguration('coding-plans.vendors');
-        if (vendorsChanged || event.affectsConfiguration('coding-plans')) {
+        const maxContextWindowOverrideChanged = event.affectsConfiguration(
+          `coding-plans.${MAX_CONTEXT_WINDOW_OVERRIDE_SETTING_KEY}`,
+        );
+        if (vendorsChanged || maxContextWindowOverrideChanged || event.affectsConfiguration('coding-plans')) {
           this.getVendors();
         }
-        if (vendorsChanged) {
+        if (vendorsChanged || maxContextWindowOverrideChanged) {
           this.onDidChangeVendorsEmitter.fire();
         }
       }),
@@ -72,6 +79,14 @@ export class ConfigStore implements vscode.Disposable {
     );
   }
 
+  /** 窗口级能力覆盖只参与运行时解析，不写回供应商或发现元数据。 */
+  getMaxContextWindowOverride(): number | undefined {
+    const value = vscode.workspace
+      .getConfiguration('coding-plans')
+      .get<unknown>(MAX_CONTEXT_WINDOW_OVERRIDE_SETTING_KEY);
+    return typeof value === 'number' && Number.isSafeInteger(value) && value >= 2 ? value : undefined;
+  }
+
   getVendors(): VendorConfig[] {
     const result = this.readValidatedConfiguration();
     this.reportErrors(result.errors);
@@ -82,19 +97,30 @@ export class ConfigStore implements vscode.Disposable {
     return this.getVendors().find((vendor) => vendor.name === name);
   }
 
-  /** 密钥仅按厂商名称读取 SecretStorage，配置作用域与其他厂商保持隔离。 */
+  /** SecretStorage 优先；历史密钥只读取当前生效的同名供应商。 */
   async getApiKey(vendorName: string): Promise<string> {
-    return ((await this.context.secrets.get(VENDOR_API_KEY_PREFIX + vendorName)) ?? '').trim();
+    const secret = await this.context.secrets.get(VENDOR_API_KEY_PREFIX + vendorName);
+    return secret === undefined ? this.getLegacyApiKey(vendorName) : secret.trim();
+  }
+
+  private getLegacyApiKey(vendorName: string): string {
+    const raw = vscode.workspace.getConfiguration('coding-plans').get<unknown>('vendors');
+    if (!Array.isArray(raw)) { return ''; }
+    const vendor = raw.find((entry: unknown) => isConfigObject(entry)
+      && typeof entry.name === 'string' && entry.name.trim() === vendorName);
+    return isConfigObject(vendor) && typeof vendor.apiKey === 'string' ? vendor.apiKey.trim() : '';
   }
 
   async setApiKey(vendorName: string, apiKey: string): Promise<void> {
     const secretKey = VENDOR_API_KEY_PREFIX + vendorName;
     const normalized = apiKey.trim();
-    const current = ((await this.context.secrets.get(secretKey)) ?? '').trim();
-    if (current === normalized) {
+    const current = await this.context.secrets.get(secretKey);
+    const legacyKey = this.getLegacyApiKey(vendorName);
+    if (current?.trim() === normalized || (current === undefined && !normalized && !legacyKey)) {
       return;
     }
-    if (normalized.length > 0) {
+    if (normalized.length > 0 || legacyKey) {
+      // 空字符串记录显式清除，后续读取延续用户选择。
       await this.context.secrets.store(secretKey, normalized);
     } else {
       await this.context.secrets.delete(secretKey);
@@ -113,7 +139,8 @@ export class ConfigStore implements vscode.Disposable {
       const existingByName = new Map<string, VendorModelConfig>();
       const isolated: unknown[] = [];
       const isolatedNames = new Set<string>();
-      for (const model of rawModels) {
+      for (const rawModel of rawModels) {
+        const model = normalizeCompatibleModel(rawModel);
         if (isValidModelConfig(model)) {
           const key = model.name.trim().toLowerCase();
           if (!existingByName.has(key)) {
@@ -121,7 +148,7 @@ export class ConfigStore implements vscode.Disposable {
           }
         } else {
           // 隔离条目仍保留原始设置，由用户修正，发现流程仅更新有效模型。
-          isolated.push(model);
+          isolated.push(rawModel);
           if (isConfigObject(model) && typeof model.name === 'string') {
             isolatedNames.add(model.name.trim().toLowerCase());
           }
@@ -169,18 +196,18 @@ export class ConfigStore implements vscode.Disposable {
     try {
       url = new URL(normalizedUrl);
     } catch {
-      throw new Error('Base URL must be a valid HTTP(S) URL.');
+      throw new Error(getMessage('baseUrlInvalid'));
     }
     if (!name || !/^https?:\/\//i.test(normalizedUrl) || !['http:', 'https:'].includes(url.protocol)
       || !url.hostname || url.username || url.password || url.search || url.hash || /\s/.test(normalizedUrl)) {
-      throw new Error('Provide a vendor name and an HTTP(S) Base URL without credentials, query or fragment.');
+      throw new Error(getMessage('vendorEndpointInvalid'));
     }
 
     const config = vscode.workspace.getConfiguration('coding-plans');
     const inspected = config.inspect<unknown>('vendors');
     const raw = inspected?.globalValue ?? inspected?.defaultValue ?? [];
     if (!Array.isArray(raw)) {
-      throw new Error('coding-plans.vendors in user settings must be an array.');
+      throw new Error(getMessage('vendorSettingsArrayRequired'));
     }
     const vendors = [...raw];
     const index = vendors.findIndex((entry) => isConfigObject(entry) && typeof entry.name === 'string'
@@ -214,9 +241,10 @@ export class ConfigStore implements vscode.Disposable {
     }
     return this.updateVendor(vendorName, (raw) => {
       let changed = false;
-      const models = ((raw.models ?? []) as unknown[]).map((model) => {
+      const models = ((raw.models ?? []) as unknown[]).map((rawModel) => {
+        const model = normalizeCompatibleModel(rawModel);
         if (!isValidModelConfig(model) || model.name.trim().toLowerCase() !== key || model.apiStyle === apiStyle) {
-          return model;
+          return rawModel;
         }
         changed = true;
         return { ...model, apiStyle };
@@ -332,7 +360,12 @@ export class ConfigStore implements vscode.Disposable {
 
   private readValidatedConfiguration(): ReturnType<typeof validateVendorConfiguration> {
     const config = vscode.workspace.getConfiguration('coding-plans');
-    const result = validateVendorConfiguration(config.get<unknown>('vendors', []));
+    const raw = config.get<unknown>('vendors', []);
+    if (!this.compatibilityNoticeShown && Array.isArray(raw) && raw.some((vendor) =>
+      JSON.stringify(vendor) !== JSON.stringify(normalizeCompatibleVendor(vendor)))) {
+      this.reportCompatibility();
+    }
+    const result = validateVendorConfiguration(raw);
     const rootErrors = this.readRootErrors(config);
     for (const folder of vscode.workspace.workspaceFolders ?? []) {
       rootErrors.push(...this.readRootErrors(vscode.workspace.getConfiguration('coding-plans', folder.uri)));
@@ -350,6 +383,9 @@ export class ConfigStore implements vscode.Disposable {
     const keys = new Set(getRootConfigurationKeys());
     const collect = (value: unknown) => {
       if (isConfigObject(value)) {
+        if (hasLegacyRootConfiguration(value)) {
+          this.reportCompatibility();
+        }
         errors.push(...validateRootConfiguration(value));
         Object.keys(value).forEach((key) => keys.add(key));
       }
@@ -405,9 +441,9 @@ export class ConfigStore implements vscode.Disposable {
     if (errors.length === 0) {
       return;
     }
-    const action = '打开设置 JSON';
+    const action = getMessage('openSettingsJson');
     const details = errors.map((error) => `${error.path ?? error.field}: ${error.reason}`).join('\n');
-    void vscode.window.showWarningMessage(`Coding Plans 配置校验提示：\n${details}`, action).then(
+    void vscode.window.showWarningMessage(getMessage('configurationValidationNotice', details), action).then(
       (selected) => {
         if (selected === action) {
           return vscode.commands.executeCommand('workbench.action.openSettingsJson');
@@ -416,6 +452,12 @@ export class ConfigStore implements vscode.Disposable {
       },
       () => undefined,
     );
+  }
+
+  private reportCompatibility(): void {
+    if (this.compatibilityNoticeShown) { return; }
+    this.compatibilityNoticeShown = true;
+    void vscode.window.showWarningMessage(getMessage('configurationCompatibilityNotice'));
   }
 
   /** 对外保留错误数组契约；根错误使用 vendorIndex=-1，模型错误附带 modelIndex。 */

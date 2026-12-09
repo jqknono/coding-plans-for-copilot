@@ -1204,6 +1204,79 @@ async function runGenericProviderContextWindowTests(
       defaultVision: false,
       models: [
         {
+          name: 'overridden-context',
+          contextWindow: 1000000,
+          maxInputTokens: 900000,
+          maxOutputTokens: 100000,
+          contextBudget: { inputTokens: 400000, outputTokens: 50000 },
+        },
+      ],
+    },
+  ], { maxContextWindowOverride: 256000 });
+
+  const overrideConfigStore = new configStoreCtor(createExtensionContext() as never);
+  const overrideProvider = new GenericAIProvider(createExtensionContext() as never, overrideConfigStore) as unknown as {
+    buildConfiguredModelsForVendor(vendor: VendorRecord): Array<{
+      contextWindow?: number;
+      maxTokens: number;
+      maxInputTokens: number;
+      maxOutputTokens: number;
+      tokenLimits: { contextWindow?: number };
+    }>;
+    refreshModels(): Promise<void>;
+    getAvailableModels(): Array<{
+      tokenLimits: { contextWindow?: number };
+      maxInputTokens: number;
+      maxOutputTokens: number;
+    }>;
+    dispose(): void;
+  };
+  try {
+    const vendor = overrideConfigStore.getVendors()[0] as VendorRecord;
+    const [model] = overrideProvider.buildConfiguredModelsForVendor(vendor);
+    assert.equal(overrideConfigStore.getMaxContextWindowOverride(), 256000);
+    assert.equal(model.contextWindow, 256000);
+    assert.equal(model.maxTokens, 256000);
+    assert.equal(model.maxInputTokens, 206000);
+    assert.equal(model.maxOutputTokens, 50000);
+    assert.equal(model.tokenLimits.contextWindow, 256000);
+    assert.equal((activeState.vendors[0] as VendorRecord).models[0].contextWindow, 1000000);
+    assert.equal(activeState.updates.length, 0);
+    await overrideProvider.refreshModels();
+    assert.equal(overrideProvider.getAvailableModels()[0]?.tokenLimits.contextWindow, 256000);
+    const vscode = require('vscode') as typeof import('vscode');
+    await vscode.workspace
+      .getConfiguration('coding-plans')
+      .update('maxContextWindowOverride', 128000, vscode.ConfigurationTarget.Global);
+    await waitForCondition(() => overrideProvider.getAvailableModels()[0]?.tokenLimits.contextWindow === 128000);
+    assert.equal(overrideProvider.getAvailableModels()[0]?.maxInputTokens, 78000);
+    assert.equal(overrideProvider.getAvailableModels()[0]?.maxOutputTokens, 50000);
+    await vscode.workspace
+      .getConfiguration('coding-plans')
+      .update('maxContextWindowOverride', 0, vscode.ConfigurationTarget.Global);
+    await waitForCondition(() => overrideProvider.getAvailableModels()[0]?.tokenLimits.contextWindow === 1000000);
+    assert.equal(overrideConfigStore.getMaxContextWindowOverride(), undefined);
+    assert.equal(overrideProvider.getAvailableModels()[0]?.maxInputTokens, 900000);
+    assert.deepEqual(
+      activeState.updates.map((update) => update.key),
+      ['maxContextWindowOverride', 'maxContextWindowOverride'],
+    );
+    assert.equal((activeState.vendors[0] as VendorRecord).models[0].contextWindow, 1000000);
+    console.log('PASS 窗口级最大上下文覆盖约束运行时能力且不改写模型配置');
+  } finally {
+    overrideProvider.dispose();
+    overrideConfigStore.dispose();
+  }
+
+  activeState = createState([
+    {
+      useModelsEndpoint: false,
+      name: 'Vendor',
+      baseUrl: 'https://example.test/v1',
+      defaultApiStyle: 'chat-completions',
+      defaultVision: false,
+      models: [
+        {
           name: 'context-output-budget',
           contextWindow: 131072,
           maxInputTokens: 104858,
@@ -8685,6 +8758,40 @@ async function runCommitMessageGeneratorTests(
 
   registerCommitMessageModelSource(undefined);
 
+  // 配置读取、作用域合并和真实提示词构建使用同一兼容入口。
+  const vscode = require('vscode') as typeof import('vscode');
+  const { readCompatibleCommitOptions } = require('../config/configCompatibility') as typeof import('../config/configCompatibility');
+  const originalGetConfiguration = vscode.workspace.getConfiguration;
+  const scopes: Record<string, Record<string, unknown>> = {
+    globalValue: { 'commitMessage.prompt': '历史提示词', 'commitMessage.maxDiffLines': 123,
+      'commitMessage.options': { recentStyleMaxTotalLength: 7000, requireConventionalType: false } },
+    workspaceValue: { 'commitMessage.prompt': '工作区历史提示词',
+      'commitMessage.options': { prompt: '工作区当前提示词', llmMaxPromptLength: 8000 } },
+    workspaceFolderValue: { 'commitMessage.subjectMaxLength': 90 },
+  };
+  const configBefore = JSON.stringify(scopes);
+  vscode.workspace.getConfiguration = (() => ({
+    get: () => ({ prompt: '默认提示词', maxDiffLines: 3000, llmMaxPromptLength: 20000 }),
+    inspect: (key: string) => Object.fromEntries(Object.entries(scopes).map(([scope, values]) => [scope, values[key]])),
+  })) as unknown as typeof vscode.workspace.getConfiguration;
+  try {
+    const options = readCompatibleCommitOptions(vscode.workspace.getConfiguration('coding-plans'));
+    assert.deepEqual(options, { prompt: '工作区当前提示词', maxDiffLines: 123,
+      llmMaxPromptLength: 8000, requireConventionalType: false, subjectMaxLength: 90 });
+    const migratedPrompt = commitMessageTestUtils.buildDiffGenerationPrompt('diff --git a/a b/a', 'zh-cn', {
+      pipelineMode: 'single', summaryTriggerLines: 1200, summaryChunkLines: 800,
+      summaryMaxChunks: 12, maxBodyBulletCount: 5, warnOnValidationFailure: true, ...options,
+    }, false);
+    assert.ok(migratedPrompt.includes('工作区当前提示词'));
+    assert.equal(JSON.stringify(scopes), configBefore);
+    scopes.workspaceValue = { 'commitMessage.maxDiffLines': 456 };
+    const fallback = readCompatibleCommitOptions(vscode.workspace.getConfiguration('coding-plans'));
+    assert.equal(fallback.maxDiffLines, 456);
+    assert.equal(fallback.prompt, '历史提示词');
+    assert.equal(fallback.llmMaxPromptLength, 7000);
+  } finally { vscode.workspace.getConfiguration = originalGetConfiguration; }
+  console.log('PASS 历史提交选项贯通提示词生成并遵循作用域和当前字段优先级');
+
   const normalizedMessage = commitMessageTestUtils.sanitizeGeneratedCommitMessage(
     [
       '```',
@@ -9034,6 +9141,7 @@ async function runLMChatProviderAdapterContextEndToEndTests(
       getVendors: () => [vendor],
       getApiKey: async () => { keyReads += 1; return apiKey; },
       isAutoRefreshModelsEnabled: () => false,
+      getMaxContextWindowOverride: () => undefined,
     };
     const provider = new GenericAIProvider(createExtensionContext() as never, store as unknown as InstanceType<ConfigStoreCtor>);
     await provider.refreshModels();
@@ -10579,6 +10687,113 @@ async function runLMChatProviderAdapterReasoningEffortAliasTests(
   console.log('PASS LMChatProviderAdapter 不会用 _enableThinking=false 覆盖显式 thinkingType=enabled');
 }
 
+/** 历史设置从真实 ConfigStore 贯通模型注册、请求、密钥更新和显式模型写回。 */
+async function runCompatibleConfigurationIntegrationTests(
+  configStoreCtor: ConfigStoreModule['ConfigStore'],
+  genericProviderModule: GenericProviderModule,
+  lmChatProviderAdapterModule: LMChatProviderAdapterModule,
+): Promise<void> {
+  const vscode = require('vscode') as typeof import('vscode');
+  const i18n = require('../i18n/i18n') as I18nModule;
+  const originalLanguage = vscode.env.language;
+  const warnings = (vscode as unknown as {
+    testState: { shownWarningMessages: Array<{ message: string }> };
+  }).testState.shownWarningMessages;
+  const originalFetch = globalThis.fetch;
+  const token = { isCancellationRequested: false, onCancellationRequested: () => new vscode.Disposable(() => {}) };
+  try {
+    for (const [previous, current, endpoint, language] of [
+      ['openai-chat', 'chat-completions', '/chat/completions', 'en'],
+      ['openai-responses', 'responses', '/responses', 'zh-cn'],
+      ['anthropic', 'messages', '/messages', 'en'],
+    ] as const) {
+      Reflect.set(vscode.env, 'language', language);
+      await i18n.initI18n();
+      const expectedNotice = (language === 'en'
+        ? require('../i18n/messages.en.json') : require('../i18n/messages.zh-cn.json')).configurationCompatibilityNotice;
+      const warningCount = warnings.length;
+      activeState = createState([{
+        name: 'compat', baseUrl: 'https://compat.example.test/v1', apiType: previous,
+        apiKey: 'legacy-test-key', useModelsEndpoint: false, defaultTemperature: 0.2,
+        models: [{ name: 'model', apiType: previous, contextSize: 160000, streaming: false,
+          toolCalling: 1, vision: true, thinking: true, capabilities: { thinking: false }, limitSource: 'legacy' }],
+      }], { autoRefreshModels: false });
+      const before = JSON.stringify(activeState.vendors);
+      const store = new configStoreCtor(createExtensionContext() as never);
+      const provider = new genericProviderModule.GenericAIProvider(createExtensionContext() as never, store);
+      const adapter = new lmChatProviderAdapterModule.LMChatProviderAdapter(provider);
+      try {
+        await store.ready();
+        assert.equal(warnings[warningCount]?.message, expectedNotice);
+        assert.deepEqual(store.validateVendorConfigs(), []);
+        const vendor = store.getVendors()[0];
+        assert.equal(vendor.defaultApiStyle, current);
+        assert.equal(Reflect.has(vendor, 'apiKey'), false);
+        assert.equal(vendor.models[0].capabilities?.thinking, false);
+        assert.equal(vendor.models[0].capabilities?.tools, true);
+        await provider.refreshModels();
+        const [info] = await adapter.provideLanguageModelChatInformation(
+          { silent: true, configuration: { vendorName: 'compat' } } as never, token,
+        );
+        assert.ok(info);
+        assert.equal(info.maxInputTokens, 128000);
+        assert.equal(info.maxOutputTokens, 32000);
+        for (const key of ['legacy-test-key', 'secret-test-key']) {
+          if (key === 'secret-test-key') { await store.setApiKey('compat', key); }
+          globalThis.fetch = (async (url, init) => {
+            assert.equal(String(url), `https://compat.example.test/v1${endpoint}`);
+            const headers = new Headers(init?.headers);
+            assert.equal(current === 'messages' ? headers.get('x-api-key') : headers.get('authorization'),
+              current === 'messages' ? key : `Bearer ${key}`);
+            const body = JSON.parse(String(init?.body));
+            assert.equal(body[current === 'responses' ? 'max_output_tokens' : 'max_tokens'], 32000);
+            assert.equal(body.temperature, undefined);
+            const result = current === 'chat-completions' ? { choices: [{ message: { content: '兼容成功' } }] }
+              : current === 'responses' ? { output: [{ type: 'message', content: [{ type: 'output_text', text: '兼容成功' }] }] }
+                : { content: [{ type: 'text', text: '兼容成功' }] };
+            return new Response(JSON.stringify(result), { headers: { 'content-type': 'application/json' } });
+          }) as typeof fetch;
+          const parts: string[] = [];
+          await adapter.provideLanguageModelChatResponse(info,
+            [{ role: vscode.LanguageModelChatMessageRole.User, content: [new vscode.LanguageModelTextPart('你好')], name: undefined }],
+            {} as never, { report: (part) => {
+              if (part instanceof vscode.LanguageModelTextPart) { parts.push(part.value); }
+            } }, token);
+          assert.deepEqual(parts, ['兼容成功']);
+        }
+        assert.equal(JSON.stringify(activeState.vendors), before);
+        assert.equal(activeState.updates.length, 0);
+        await vscode.workspace.getConfiguration('coding-plans')
+          .update('maxContextWindowOverride', 64000, vscode.ConfigurationTarget.Global);
+        await waitForCondition(() => provider.getAvailableModels()[0]?.maxInputTokens === 32000);
+        const savedOptions = { modelConfiguration: { contextSize: 128000 } };
+        const continued: string[] = [];
+        await adapter.provideLanguageModelChatResponse(info,
+          [{ role: vscode.LanguageModelChatMessageRole.User, content: [new vscode.LanguageModelTextPart('继续')], name: undefined }],
+          savedOptions as never, { report: (part) => {
+            if (part instanceof vscode.LanguageModelTextPart) { continued.push(part.value); }
+          } }, token);
+        assert.deepEqual(continued, ['兼容成功']);
+        assert.equal(savedOptions.modelConfiguration.contextSize, 128000);
+        assert.equal(JSON.stringify(activeState.vendors), before);
+        await store.setApiKey('compat', '');
+        assert.equal(await store.getApiKey('compat'), '', '显式清除密钥持续生效');
+        await store.updateVendorModels('compat', [...vendor.models, { name: 'new-model' }]);
+        assert.equal(store.getVendors()[0].models.length, 2);
+        assert.deepEqual(store.getVendors()[0].models.find((model) => model.name === 'model')?.contextBudget,
+          { inputTokens: 128000, outputTokens: 32000 });
+        assert.equal((activeState.vendors[0] as Record<string, unknown>).apiKey, 'legacy-test-key');
+        assert.equal(warnings.length, warningCount + 1, '各语言的兼容提示在同一会话中显示一次');
+      } finally { adapter.dispose(); provider.dispose(); store.dispose(); }
+    }
+  } finally {
+    globalThis.fetch = originalFetch;
+    Reflect.set(vscode.env, 'language', originalLanguage);
+    await i18n.initI18n();
+  }
+  console.log('PASS 历史配置贯通三种协议与中英文提示，保留预算、密钥选择与原始设置');
+}
+
 /** 原生菜单选择经过真实 adapter/provider 后，生成三种通用协议的请求。 */
 async function runNativeModelConfigurationIntegrationTests(
   configStoreCtor: ConfigStoreModule['ConfigStore'],
@@ -10604,6 +10819,7 @@ async function runNativeModelConfigurationIntegrationTests(
       const store = {
         onDidChange: () => new vscode.Disposable(() => {}), getVendors: () => [vendor],
         getApiKey: async () => 'native-menu-test-key', isAutoRefreshModelsEnabled: () => false,
+        getMaxContextWindowOverride: () => undefined,
       };
       const provider = new genericProviderModule.GenericAIProvider(
         createExtensionContext() as never, store as unknown as InstanceType<typeof configStoreCtor>,
@@ -10773,6 +10989,7 @@ async function main(): Promise<void> {
     await runCommitMessageGeneratorTests(commitMessageGeneratorModule);
     await runManageVendorConfigurationTests(ConfigStore, extensionModule);
     await i18nModule.initI18n();
+    await runCompatibleConfigurationIntegrationTests(ConfigStore, genericProviderModule, lmChatProviderAdapterModule);
     await runLMChatProviderAdapterModelFilteringTests(ConfigStore, lmChatProviderAdapterModule);
     await runLMChatProviderAdapterCliproxyapiPickerTests(ConfigStore, lmChatProviderAdapterModule);
     await runPickerEndpointDiscoveryTests(ConfigStore, genericProviderModule, lmChatProviderAdapterModule);

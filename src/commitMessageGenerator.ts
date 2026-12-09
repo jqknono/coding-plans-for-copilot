@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { readCompatibleCommitOptions } from './config/configCompatibility';
 import { getMessage } from './i18n/i18n';
 import {
   CODING_PLANS_VENDOR,
@@ -11,7 +12,6 @@ import {
   COMMIT_MESSAGE_OPTIONS_PIPELINE_MODE_KEY,
   COMMIT_MESSAGE_OPTIONS_PROMPT_KEY,
   COMMIT_MESSAGE_OPTIONS_REQUIRE_CONVENTIONAL_TYPE_KEY,
-  COMMIT_MESSAGE_OPTIONS_SETTING_KEY,
   COMMIT_MESSAGE_OPTIONS_SUBJECT_MAX_LENGTH_KEY,
   COMMIT_MESSAGE_OPTIONS_SUMMARY_CHUNK_LINES_KEY,
   COMMIT_MESSAGE_OPTIONS_SUMMARY_MAX_CHUNKS_KEY,
@@ -175,11 +175,7 @@ function normalizePipelineMode(value: string | undefined): CommitMessagePipeline
 }
 
 function getCommitMessageOptions(config: vscode.WorkspaceConfiguration): CommitMessageOptions {
-  const configured = config.get<CommitMessageOptions | undefined>(COMMIT_MESSAGE_OPTIONS_SETTING_KEY, undefined);
-  if (!configured || typeof configured !== 'object' || Array.isArray(configured)) {
-    return {};
-  }
-  return configured;
+  return readCompatibleCommitOptions(config) as CommitMessageOptions;
 }
 
 function readPositiveIntegerValue(value: unknown, fallback: number): number {

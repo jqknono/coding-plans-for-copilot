@@ -161,7 +161,7 @@ code --install-extension techfetch-dev.coding-plans-for-copilot
    - 模型发现优先读取 [models.dev](https://models.dev/) 的 `catalog.json`，失败时回退 `api.json`，按模型 ID/名称补全新条目的能力、预算来源及价格元数据。新模型 `apiStyle` 按来源推导：OpenAI 与 Grok/xAI 使用 `responses`，Anthropic 使用 `messages`，其余使用 `chat-completions`。已有手工属性与预算保持原值；自动来源能力可随发现刷新。
 也可以直接编辑 `settings.json`，插件会打开设置页并定位到 `coding-plans.vendors`。
 
-**Copilot harness（VS Code 1.146.0）**：Agent Host BYOK 桥接读取 `configurationSchema.properties.reasoningEffort`，生成原生思考强度选择器。插件同时声明数字 `contextSize` 档位；这个宿主版本仅向 harness 传递固定上下文上限，因此显示 **Max context**。普通 VS Code Chat / 管理语言模型界面提供 Context Size 选择器，harness 内的 Context 选择器需要宿主桥接支持。`contextBudget` 控制插件请求预算，harness 仍接收模型注册的能力上限。若要保留 `chatLanguageModels.json` 中已保存的推理选择，请将对应模型设置键统一为 `reasoningEffort`。
+**Copilot harness（VS Code 1.149.0）**：Agent Host BYOK 桥接读取 `configurationSchema.properties.reasoningEffort`，生成原生思考强度选择器。插件同时声明数字 `contextSize` 档位；这个宿主版本仅向 harness 传递固定上下文上限，因此显示 **Max context**。普通 VS Code Chat / 管理语言模型界面提供 Context Size 选择器，harness 内的 Context 选择器需要宿主桥接支持。设置 `coding-plans.maxContextWindowOverride` 可覆盖当前窗口内所有 Coding Plans 模型向宿主声明的固定总容量，同时约束插件请求预算，但不会提高上游真实能力。若要保留 `chatLanguageModels.json` 中已保存的推理选择，请将对应模型设置键统一为 `reasoningEffort`。
 
 ### 内置供应商端点
 
@@ -276,7 +276,7 @@ code --install-extension techfetch-dev.coding-plans-for-copilot
 
 ### 可配置项
 
-配置仅接受当前 schema 字段；供应商、模型及 `capabilities` 对象使用封闭字段集合。`apiStyle` / `defaultApiStyle` 仅接受 `chat-completions`、`responses`、`messages`。旧配置请参照[一次迁移指南](docs/configuration-migration.md)。
+编辑器 schema 推荐当前字段；读取入口兼容已知历史字段，业务层统一使用 `chat-completions`、`responses`、`messages`。当前字段优先，原始设置保持原样；参照[配置兼容与迁移](docs/configuration-migration.md)。
 
 `Coding Plans` 输出使用 VS Code 原生日志通道；`coding-plans.logLevel` 会同步设置该通道的原生日志等级，也可通过输出面板中的 Set Log Level 临时调整。设为 `Trace` 时，请求中的 system/user/assistant 文本会分别记录前 1000 个字符，可能包含敏感上下文；tool 内容和图片数据不会写入该预览。
 
@@ -285,6 +285,7 @@ code --install-extension techfetch-dev.coding-plans-for-copilot
 | `coding-plans.locale` | `string` | 空 | 允许空值、`zh-CN`、`en-US`；通过 system 指令指定自然语言响应和模型输出的 reasoning/thinking 语言，留空时跟随请求。 |
 | `coding-plans.logLevel` | `string` | `warn` | 设置原生通道等级：`trace` / `debug` / `info` / `warn` / `error` / `off`；只有 `trace` 记录请求消息内容预览。 |
 | `coding-plans.autoRefreshModels` | `boolean` | `false` | 控制自动模型选择器同步及空查询刷新。关闭后，本地配置仍即时重建生效；远端发现使用手动更新命令。 |
+| `coding-plans.maxContextWindowOverride` | `0` 或 `integer ≥ 2` | `0` | 窗口级总上下文能力覆盖，作用于所有 Coding Plans 模型。`0` 使用模型声明值；正数覆盖会约束插件预算，但无法提高上游真实容量。 |
 | `coding-plans.vendors` | `array` | 内置供应商模板 | 供应商配置列表。 |
 | `coding-plans.vendors[].name` | `string` | 必填 | 供应商唯一名称。 |
 | `coding-plans.vendors[].baseUrl` | `string` | 必填 | API 基础地址。 |
@@ -325,7 +326,7 @@ code --install-extension techfetch-dev.coding-plans-for-copilot
 | `coding-plans.commitMessage.options.requireConventionalType` | `boolean` | `true` | 是否强制 Conventional Commits 类型。 |
 | `coding-plans.commitMessage.options.warnOnValidationFailure` | `boolean` | `true` | 校验失败时是否提示告警。 |
 
-API Key 通过「设置 API Key」写入 VS Code Secret Storage，按供应商名称关联。原生 provider 的 `configuration.apiKey` 同样写入 Secret Storage。
+API Key 通过「设置 API Key」写入 VS Code Secret Storage，按供应商名称关联。原生 provider 的 `configuration.apiKey` 同样写入 Secret Storage。Secret Storage 尚无记录时兼容读取当前同名供应商的旧 `apiKey`；显式清除密钥后保持清除状态。
 
 ### 上下文窗口展示
 
@@ -334,6 +335,7 @@ API Key 通过「设置 API Key」写入 VS Code Secret Storage，按供应商�
 | 分组 | 字段 | 推荐操作 |
 | --- | --- | --- |
 | 模型能力 | `contextWindow`、可选 `maxInputTokens`、`maxOutputTokens` | 通常由模型发现维护；服务商仅公布总容量时可省略独立输入上限 |
+| 窗口覆盖 | `coding-plans.maxContextWindowOverride` | 在不改写模型发现结果或已存配置的前提下，替换当前窗口内所有 Coding Plans 模型的 `C` |
 | 使用策略 | `contextBudget` | 日常调整默认输入、实际输出与可选档位，或直接使用原生 Context Size |
 
 例如，下面是一个模型条目，省略独立输入上限后，最大可选输入为 `200000 - 16000 = 184000`：
@@ -349,12 +351,12 @@ API Key 通过「设置 API Key」写入 VS Code Secret Storage，按供应商�
 
 JSON 补全为 `contextBudget` 提供 64K 输入 / 16K 输出示例；实际默认策略保持 400000/50000。`limitSource` 由发现维护，手工固定能力时设为 `configured`。原生请求级 `contextSize` 表示选中的输入预算。
 
-- **能力与预算**：`contextWindow=C` 为总能力，`maxInputTokens=I` / `maxOutputTokens=O` 为独立能力。`contextBudget.inputTokens` 是默认输入 `P`，`outputTokens` 是实际输出 `R`；先预留 `R`，再约束 `P ≤ min(I, C-R)`。新预算默认输入 `400000`、输出 `50000`，按已知能力收缩。
+- **能力、覆盖与预算**：`contextWindow=C` 为总能力，`maxInputTokens=I` / `maxOutputTokens=O` 为独立能力。设置 `coding-plans.maxContextWindowOverride` 后，运行时以该值替换 `C`，但不会改写模型发现结果或已存配置。`contextBudget.inputTokens` 是默认输入 `P`，`outputTokens` 是实际输出 `R`；先预留 `R`，再约束 `P ≤ min(I, C-R)`。新预算默认输入 `400000`、输出 `50000`，按已知能力收缩。
 - **原生 Context Size**：模型行使用数字 `schema.contextSize`（`group: tokens`）选择输入 `P`，默认值为解析后的默认输入。默认数字档位为 32k/64k/128k/256k/512k，另有默认/最大；可通过 `presets` 定制。VS Code 保存每个模型的选择。注册输入上限为 `min(I, C-R)`，输出为 `R`，隐藏 `maxContextWindowTokens=C`；原生有效分母为受 `C` 约束的 `P+R`。
 - **请求与统计**：`R` 通过 `max_tokens`（Chat / Anthropic）或 `max_output_tokens`（Responses）下发。System Instructions、Tool Definitions 均属于输入。`provideTokenCount()` 提供当前文本/消息的本地估算，与响应 usage 上报分离；原生上下文分子由宿主管理。
 - **状态栏**：统一 `CodingPlans` 条目展示最近完成请求的真实 usage：输入 / `P`、生成 / `R`；占用为 `prompt + max(R, completion)`，分母为 `P+R`，超限百分比保留原值。配置 `usageUrl` 后还展示套餐额度。
-- **校验**：读取配置时仅校验；未知字段或无效值会触发路径提示。供应商级错误隔离该供应商，模型级错误仅隔离该模型，其余有效条目继续使用。配置原文保持原样，旧键由用户按[迁移说明](docs/configuration-migration.md)手动调整。
-- **验收边界**：原生集成含未公开运行时字段适配，仅静态核实当前 VS Code 1.142 宿主支持，尚未 UI 手动验收。第三方 Copilot 包装器内部还有 8192-token 输出预留限制；原生 UI、compaction 与线上请求预算应分别观察，等价性尚待验证。
+- **校验**：读取时先转换已知历史字段再校验；未知字段或无效值会触发路径提示。供应商级错误隔离该供应商，模型级错误仅隔离该模型，其余有效条目继续使用。配置原文保持原样，旧键可按[迁移说明](docs/configuration-migration.md)逐步整理。宿主保存的旧 Context Size 超过新上限时，本次请求按新上限收缩。
+- **验收边界**：原生集成含未公开运行时字段适配，仅静态核实当前 VS Code 1.149.0 宿主支持，尚未 UI 手动验收。第三方 Copilot 包装器内部还有 8192-token 输出预留限制；原生 UI、compaction 与线上请求预算应分别观察，等价性尚待验证。
 
 详见 [上下文窗口说明](docs/copilot-chat-context-window.md)。
 

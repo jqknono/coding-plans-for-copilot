@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { spawnSync } = require('node:child_process');
+const { spawn } = require('node:child_process');
 const path = require('node:path');
 
 const repoRoot = path.resolve(__dirname, '..', '..');
@@ -18,26 +18,63 @@ const expectedVsixFiles = [
   'assets/icon.png',
 ];
 const expectedVsixFileSet = [...expectedVsixFiles].sort();
+const VSCE_LIST_TIMEOUT_MS = 120_000;
+const VSCE_PROGRESS_INTERVAL_MS = 5_000;
+let vsceListRun = 0;
 
-function listVsixFiles() {
-  const command = process.platform === 'win32' ? 'cmd.exe' : 'npx';
-  const args = process.platform === 'win32' ? ['/d', '/s', '/c', 'npx @vscode/vsce ls'] : ['@vscode/vsce', 'ls'];
-  const result = spawnSync(command, args, {
+async function listVsixFiles() {
+  const run = ++vsceListRun;
+  const command = process.platform === 'win32' ? 'vsce.cmd' : 'vsce';
+  const args = ['ls'];
+  const startedAt = Date.now();
+  console.log(`[test:vsix] 步骤 ${run}/2：正在读取 VSIX 文件清单…`);
+
+  const child = spawn(command, args, {
     cwd: repoRoot,
-    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+    timeout: VSCE_LIST_TIMEOUT_MS,
+  });
+  let stdout = '';
+  let stderr = '';
+  child.stdout.setEncoding('utf8');
+  child.stderr.setEncoding('utf8');
+  child.stdout.on('data', (chunk) => {
+    stdout += chunk;
+  });
+  child.stderr.on('data', (chunk) => {
+    stderr += chunk;
+    process.stderr.write(chunk);
   });
 
-  assert.equal(result.status, 0, result.error || result.stderr || result.stdout);
+  const progress = setInterval(() => {
+    const seconds = Math.floor((Date.now() - startedAt) / 1000);
+    console.log(`[test:vsix] 步骤 ${run}/2：仍在执行 @vscode/vsce ls（${seconds}s）…`);
+  }, VSCE_PROGRESS_INTERVAL_MS);
+  progress.unref();
 
-  return result.stdout
+  const result = await new Promise((resolve, reject) => {
+    child.once('error', reject);
+    child.once('close', (code, signal) => resolve({ code, signal }));
+  }).finally(() => clearInterval(progress));
+
+  const elapsedMs = Date.now() - startedAt;
+  assert.equal(
+    result.code,
+    0,
+    `@vscode/vsce ls 失败（耗时 ${elapsedMs}ms，signal=${result.signal ?? 'none'}）\n${stderr || stdout}`,
+  );
+
+  const files = stdout
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean)
     .map((line) => line.replace(/\\/g, '/'));
+  console.log(`[test:vsix] 步骤 ${run}/2：完成，共 ${files.length} 个文件，耗时 ${elapsedMs}ms。`);
+  return files;
 }
 
-test('VSIX package only includes explicitly allowed files', () => {
-  const files = listVsixFiles();
+test('VSIX package only includes explicitly allowed files', async () => {
+  const files = await listVsixFiles();
 
   assert.deepEqual([...files].sort(), expectedVsixFileSet);
 });
@@ -52,12 +89,12 @@ test('web extension entry is declared and contains no Node runtime imports', () 
   assert.deepEqual([...new Set(requiredModules)], ['vscode']);
 });
 
-test('VSIX package ignores new files unless they are allowlisted', () => {
+test('VSIX package ignores new files unless they are allowlisted', async () => {
   const canaryPath = path.join(repoRoot, 'vsix-unlisted-canary.txt');
   fs.writeFileSync(canaryPath, 'This file must never be packaged.\n');
 
   try {
-    const files = listVsixFiles();
+    const files = await listVsixFiles();
     assert.equal(files.includes('vsix-unlisted-canary.txt'), false);
     assert.deepEqual([...files].sort(), expectedVsixFileSet);
   } finally {

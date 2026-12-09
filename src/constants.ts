@@ -14,6 +14,7 @@ export const DEFAULT_TERMINAL_INTENT_MAX_ENTRIES = 10;
 export const RUN_IN_TERMINAL_TOOL_NAME = 'run_in_terminal';
 export const AUTO_REFRESH_MODELS_SETTING_KEY = 'autoRefreshModels';
 export const DEFAULT_AUTO_REFRESH_MODELS = true;
+export const MAX_CONTEXT_WINDOW_OVERRIDE_SETTING_KEY = 'maxContextWindowOverride';
 export const PREFERRED_LANGUAGE_MODELS_REFRESH_COMMANDS = [
   'workbench.action.chat.refreshLanguageModels',
   'workbench.action.languageModels.refresh',

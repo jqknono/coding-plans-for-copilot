@@ -1,4 +1,6 @@
 import type { ContextBudgetPolicy } from '../providers/contextBudget';
+import { getMessage } from '../i18n/i18n';
+import { normalizeCompatibleRoot, normalizeCompatibleVendor } from './configCompatibility';
 
 export type VendorApiStyle = 'chat-completions' | 'responses' | 'messages';
 export type VendorAuthType = 'bearer' | 'x-api-key';
@@ -67,6 +69,7 @@ interface Rule {
   nonEmpty?: boolean;
   minimum?: number;
   integer?: boolean;
+  allowZero?: boolean;
   values?: readonly string[];
   fields?: Readonly<Record<string, Rule>>;
   item?: Rule;
@@ -76,6 +79,7 @@ const text: Rule = { kind: 'string' };
 const nonEmptyText: Rule = { kind: 'string', nonEmpty: true };
 const boolean: Rule = { kind: 'boolean' };
 const integer = (minimum: number): Rule => ({ kind: 'number', integer: true, minimum });
+const zeroOrInteger = (minimum: number): Rule => ({ kind: 'number', integer: true, minimum, allowZero: true });
 const enumeration = (...values: string[]): Rule => ({ kind: 'string', values });
 const object = (fields: Record<string, Rule>): Rule => ({ kind: 'object', fields });
 const array = (item: Rule): Rule => ({ kind: 'array', item });
@@ -124,6 +128,7 @@ const rootRule = object({
   logLevel: enumeration('trace', 'debug', 'info', 'warn', 'error', 'off'),
   locale: enumeration('', 'zh-CN', 'en-US'),
   autoRefreshModels: boolean,
+  maxContextWindowOverride: zeroOrInteger(2),
   terminalIntent: object({ enabled: boolean, maxEntries: integer(1) }),
   commitMessage: object({
     showGenerateCommand: boolean,
@@ -179,18 +184,18 @@ function addError(errors: VendorValidationError[], location: Location, path: str
 function validate(value: unknown, rule: Rule, path: string, location: Location, errors: VendorValidationError[]): void {
   if (value === undefined) {
     if (rule.required) {
-      addError(errors, location, path, '字段为必填项');
+      addError(errors, location, path, getMessage('configurationFieldRequired'));
     }
     return;
   }
   if (rule.kind === 'object') {
     if (!isConfigObject(value)) {
-      addError(errors, location, path, '应为对象');
+      addError(errors, location, path, getMessage('configurationObjectRequired'));
       return;
     }
     for (const key of Object.keys(value)) {
       if (!Object.prototype.hasOwnProperty.call(rule.fields, key)) {
-        addError(errors, location, fieldPath(path, key), '未知字段，请按当前配置结构修正');
+        addError(errors, location, fieldPath(path, key), getMessage('configurationUnknownField'));
       }
     }
     for (const [key, child] of Object.entries(rule.fields!)) {
@@ -206,7 +211,7 @@ function validate(value: unknown, rule: Rule, path: string, location: Location, 
   }
   if (rule.kind === 'array') {
     if (!Array.isArray(value)) {
-      addError(errors, location, path, '应为数组');
+      addError(errors, location, path, getMessage('configurationArrayRequired'));
       return;
     }
     for (let index = 0; index < value.length; index++) {
@@ -216,22 +221,28 @@ function validate(value: unknown, rule: Rule, path: string, location: Location, 
     return;
   }
   if (typeof value !== rule.kind) {
-    addError(errors, location, path, `应为 ${rule.kind} 类型`);
+    addError(errors, location, path, getMessage('configurationTypeRequired', rule.kind));
   } else if (typeof value === 'string') {
     if (rule.nonEmpty && value.trim().length === 0) {
-      addError(errors, location, path, '应为有效文本');
+      addError(errors, location, path, getMessage('configurationTextRequired'));
     } else if (rule.values && !rule.values.includes(value)) {
-      addError(errors, location, path, `允许值：${rule.values.join(' / ')}`);
+      addError(errors, location, path, getMessage('configurationAllowedValues', rule.values.join(' / ')));
     }
   } else if (
     typeof value === 'number' &&
-    (!Number.isFinite(value) || (rule.integer && !Number.isSafeInteger(value)) || value < (rule.minimum ?? -Infinity))
+    (!Number.isFinite(value) ||
+      (rule.integer && !Number.isSafeInteger(value)) ||
+      (value !== 0 || !rule.allowZero) && value < (rule.minimum ?? -Infinity))
   ) {
     addError(
       errors,
       location,
       path,
-      rule.integer ? `应为至少 ${rule.minimum} 的安全整数` : `应为至少 ${rule.minimum} 的有限数值`,
+      rule.integer
+        ? rule.allowZero
+          ? getMessage('configurationZeroOrIntegerRequired', rule.minimum)
+          : getMessage('configurationIntegerRequired', rule.minimum)
+        : getMessage('configurationFiniteNumberRequired', rule.minimum),
     );
   }
 }
@@ -255,11 +266,11 @@ export function validateVendorConfiguration(raw: unknown): {
   const vendors: ValidatedVendor[] = [];
   const errors: VendorValidationError[] = [];
   if (!Array.isArray(raw)) {
-    addError(errors, { vendorIndex: -1 }, 'coding-plans.vendors', '应为数组');
+    addError(errors, { vendorIndex: -1 }, 'coding-plans.vendors', getMessage('configurationArrayRequired'));
     return { vendors, errors };
   }
   for (let vendorIndex = 0; vendorIndex < raw.length; vendorIndex++) {
-    const value: unknown = raw[vendorIndex];
+    const value: unknown = normalizeCompatibleVendor(raw[vendorIndex]);
     const path = `coding-plans.vendors[${vendorIndex}]`;
     const start = errors.length;
     // models 的数组形状属于厂商，数组成员交由模型级校验。
@@ -293,10 +304,10 @@ export function validateVendorConfiguration(raw: unknown): {
 export function validateRootConfiguration(raw: unknown): VendorValidationError[] {
   const errors: VendorValidationError[] = [];
   if (!isConfigObject(raw)) {
-    addError(errors, { vendorIndex: -1 }, 'coding-plans', '应为对象');
+    addError(errors, { vendorIndex: -1 }, 'coding-plans', getMessage('configurationObjectRequired'));
     return errors;
   }
-  for (const [key, value] of Object.entries(raw)) {
+  for (const [key, value] of Object.entries(normalizeCompatibleRoot(raw))) {
     if (key === 'vendors') {
       continue;
     }
@@ -309,7 +320,7 @@ export function validateRootConfiguration(raw: unknown): VendorValidationError[]
     if (rule) {
       validate(value, rule, path, { vendorIndex: -1 }, errors);
     } else {
-      addError(errors, { vendorIndex: -1 }, path, '未知字段，请按当前配置结构修正');
+      addError(errors, { vendorIndex: -1 }, path, getMessage('configurationUnknownField'));
     }
   }
   return errors;
