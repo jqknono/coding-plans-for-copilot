@@ -93,7 +93,11 @@ Pre-release channel conventions:
 
 ## Release Notes Assembly
 
-`create-version-tag.yml` retains its version-change and new-tag gates. Existing remote tags skip build/release creation, including repeated runs; existing releases remain untouched. Release notes come from GitHub's `generate-notes` API and are passed to `gh release create --notes-file` after local composition.
+`create-version-tag.yml` retains its version-change and new-tag gates for building and creating GitHub Releases. Marketplace publishing runs as a separate job after the version job succeeds, whenever a version change is detected (including a manual run). This job also runs when the tag already exists, downloading the VSIX from that version's Release. Release notes come from GitHub's `generate-notes` API and are passed to `gh release create --notes-file` after local composition.
+
+Configure the repository Actions secret `VSCE_PAT` for Marketplace publishing. After a publishing failure, use **Re-run failed jobs** to retry just the publishing job. To publish an older existing version independently, run **Publish Marketplace** via **Run workflow** on the default branch and set `tag` to its Release tag, for example `v0.20.5`. The reusable workflow publishes the existing `coding-plans-for-copilot-<version>.vsix` asset with pinned `@vscode/vsce@4.1.1`; the package determines the release/pre-release channel. It validates the package identity and version, serializes publishing for each tag, and treats an already-published version as success with `--skip-duplicate`. Other publishing errors fail the job so it can be retried.
+
+The target GitHub Release must already contain its VSIX asset. If an earlier run stopped after pushing the tag but before uploading the package, first build from that tag and restore its Release/VSIX, then run **Publish Marketplace**. The standalone publishing workflow uses the existing asset without rebuilding or changing the tag or Release notes.
 
 The previous tag is the nearest reachable `v[0-9]*` tag before the target commit. The same tag bounds both generated notes and the migration-document diff. With no previous version tag, the empty Git tree is the comparison base and GitHub receives the target tag alone. The workflow appends the target tag's `docs/configuration-migration.md` only when that file appears in the tag diff and exists at the target. Later releases with an unchanged document receive generated notes alone; deliberate edits to that document trigger an updated migration appendix.
 

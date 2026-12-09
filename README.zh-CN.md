@@ -548,6 +548,8 @@ npm run test:desktop
 
 详细的开发文档请查看 [DEV.md](DEV.md)，测试分层与命令说明见 [docs/testing.md](docs/testing.md)。
 
+市场发布使用仓库 Actions secret `VSCE_PAT`，作为独立任务运行。发布失败后可选择 **Re-run failed jobs** 重试，也可在默认分支手动运行 **Publish Marketplace**，填写已有 Release 的 `tag`，补发其中的 VSIX。详见[发布与重试说明](DEV.md#release-notes-assembly)。
+
 ---
 
 ## 问题反馈

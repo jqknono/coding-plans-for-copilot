@@ -1,0 +1,78 @@
+name: Publish Marketplace
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "待发布的已有 Release tag，例如 v0.20.5"
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+    secrets:
+      VSCE_PAT:
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: marketplace-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
+      - name: Download release VSIX
+        id: vsix
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [[ ! "${RELEASE_TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "请指定版本 tag，例如 v0.20.5"
+            exit 1
+          fi
+          VSIX_FILE="${RUNNER_TEMP}/marketplace/coding-plans-for-copilot-${RELEASE_TAG#v}.vsix"
+          mkdir -p "$(dirname "${VSIX_FILE}")"
+          # 使用 Release 中的同一份产物；下载失败时保留 gh 的错误并停止发布。
+          gh release download "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" \
+            --pattern "$(basename "${VSIX_FILE}")" --dir "$(dirname "${VSIX_FILE}")" --clobber
+          unzip -p "${VSIX_FILE}" extension/package.json | node -e '
+            const fs = require("node:fs");
+            const manifest = JSON.parse(fs.readFileSync(0, "utf8"));
+            if (`v${manifest.version}` !== process.env.RELEASE_TAG ||
+                manifest.publisher !== "techfetch-dev" || manifest.name !== "coding-plans-for-copilot") {
+              throw new Error("VSIX 的扩展标识或版本与目标 Release 不一致");
+            }
+          '
+          echo "path=${VSIX_FILE}" >> "${GITHUB_OUTPUT}"
+
+      - name: Publish VSIX to Marketplace
+        shell: bash
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+          VSIX_FILE: ${{ steps.vsix.outputs.path }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${VSCE_PAT}" ]]; then
+            echo "请配置仓库 Actions secret：VSCE_PAT"
+            exit 1
+          fi
+          # 直接发布已验证的 VSIX；重复执行已成功的版本时正常完成。
+          npm exec --yes --package=@vscode/vsce@4.1.1 -- \
+            vsce publish --packagePath "${VSIX_FILE}" --skip-duplicate
