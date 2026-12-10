@@ -59,29 +59,7 @@ Package a pre-release build:
 npm run package:vsix:pre
 ```
 
-Publish to the marketplace:
-
-```bash
-# Linux / macOS
-export VSCE_PAT=your_pat
-npm run publish:marketplace
-
-# PowerShell
-$env:VSCE_PAT="your_pat"
-npm run publish:marketplace
-```
-
-Publish a pre-release to the marketplace:
-
-```bash
-# Linux / macOS
-export VSCE_PAT=your_pat
-npm run publish:marketplace:pre
-
-# PowerShell
-$env:VSCE_PAT="your_pat"
-npm run publish:marketplace:pre
-```
+Marketplace publishing is manual. Use the **Publish Marketplace** workflow described below for an existing Release VSIX.
 
 Pre-release channel conventions:
 
@@ -89,13 +67,14 @@ Pre-release channel conventions:
 - Only after at least one pre-release version already exists on the Marketplace can users switch between `Switch to Pre-Release Version` / `Switch to Release Version` from the gear menu on the extension details page.
 - If that entry is missing from the details page, no switchable pre-release package exists on the marketplace yet; this is usually not a manifest issue but a missing one-time `publish --pre-release`.
 - Pre-release and release must use different version numbers; the recommended convention is "odd minor for pre-release, even minor for release", e.g. `0.7.x` is the preview channel and `0.8.x` is the release channel.
-- `npm run publish:marketplace:pre` only publishes the current `package.json` version as pre-release; it does not bump the version number.
 
 ## Release Notes Assembly
 
-`create-version-tag.yml` retains its version-change and new-tag gates for building and creating GitHub Releases. Marketplace publishing runs as a separate job after the version job succeeds, whenever a version change is detected (including a manual run). This job also runs when the tag already exists, downloading the VSIX from that version's Release. Release notes come from GitHub's `generate-notes` API and are passed to `gh release create --notes-file` after local composition.
+`create-version-tag.yml` builds the VSIX and creates a GitHub Release when the package version changes and the tag is new. It does not publish to the Marketplace. Release notes come from GitHub's `generate-notes` API and are passed to `gh release create --notes-file` after local composition.
 
-Configure the repository Actions secret `VSCE_PAT` for Marketplace publishing. After a publishing failure, use **Re-run failed jobs** to retry just the publishing job. To publish an older existing version independently, run **Publish Marketplace** via **Run workflow** on the default branch and set `tag` to its Release tag, for example `v0.20.5`. The reusable workflow publishes the existing `coding-plans-for-copilot-<version>.vsix` asset with pinned `@vscode/vsce@4.1.1`; the package determines the release/pre-release channel. It validates the package identity and version, serializes publishing for each tag, and treats an already-published version as success with `--skip-duplicate`. Other publishing errors fail the job so it can be retried.
+In [Marketplace publisher management](https://marketplace.visualstudio.com/manage), select `techfetch-dev`, open **Trusted Publishing**, and create a policy with repository owner `jqknono`, repository `coding-plans-for-copilot`, workflow `publish-marketplace.yml`, and an empty environment. The publishing job uses OIDC; no `VSCE_PAT` secret is needed.
+
+In GitHub Actions, open **Publish Marketplace → Run workflow**, select `main`, and set `tag` to the existing GitHub Release tag, for example `v0.20.5`. The workflow verifies the extension ID and version in the existing `coding-plans-for-copilot-<version>.vsix` before publishing it with pinned `@vscode/vsce@4.1.1`. Runs for the same tag are serialized. An already-published version is skipped; other errors fail the run and can be retried without recreating the GitHub Release.
 
 The target GitHub Release must already contain its VSIX asset. If an earlier run stopped after pushing the tag but before uploading the package, first build from that tag and restore its Release/VSIX, then run **Publish Marketplace**. The standalone publishing workflow uses the existing asset without rebuilding or changing the tag or Release notes.
 

@@ -11,15 +11,11 @@ on:
     paths:
       - "package.json"
       - ".github/workflows/create-version-tag.yml"
-      - ".github/workflows/publish-marketplace.yml"
   workflow_dispatch:
 
 jobs:
   tag-version:
     runs-on: ubuntu-latest
-    outputs:
-      changed: ${{ steps.version.outputs.changed }}
-      tag: ${{ steps.version.outputs.tag }}
     permissions:
       contents: write
     steps:
@@ -148,14 +144,3 @@ jobs:
           if [[ "${{ steps.version.outputs.changed }}" == "true" ]]; then
             echo "Tag already exists: ${{ steps.tag_exists.outputs.exists }}"
           fi
-
-  publish-marketplace:
-    needs: tag-version
-    if: needs.tag-version.outputs.changed == 'true'
-    permissions:
-      contents: read
-    uses: ./.github/workflows/publish-marketplace.yml
-    with:
-      tag: ${{ needs.tag-version.outputs.tag }}
-    secrets:
-      VSCE_PAT: ${{ secrets.VSCE_PAT }}

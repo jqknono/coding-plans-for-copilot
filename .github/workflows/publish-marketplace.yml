@@ -10,17 +10,6 @@ on:
         description: "待发布的已有 Release tag，例如 v0.20.5"
         required: true
         type: string
-  workflow_call:
-    inputs:
-      tag:
-        required: true
-        type: string
-    secrets:
-      VSCE_PAT:
-        required: true
-
-permissions:
-  contents: read
 
 concurrency:
   group: marketplace-${{ inputs.tag }}
@@ -28,7 +17,11 @@ concurrency:
 
 jobs:
   publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -65,14 +58,9 @@ jobs:
       - name: Publish VSIX to Marketplace
         shell: bash
         env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
           VSIX_FILE: ${{ steps.vsix.outputs.path }}
         run: |
           set -euo pipefail
-          if [[ -z "${VSCE_PAT}" ]]; then
-            echo "请配置仓库 Actions secret：VSCE_PAT"
-            exit 1
-          fi
           # 直接发布已验证的 VSIX；重复执行已成功的版本时正常完成。
           npm exec --yes --package=@vscode/vsce@4.1.1 -- \
-            vsce publish --packagePath "${VSIX_FILE}" --skip-duplicate
+            vsce publish --oidc --packagePath "${VSIX_FILE}" --skip-duplicate
