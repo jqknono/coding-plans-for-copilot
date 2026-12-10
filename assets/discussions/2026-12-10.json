@@ -1,0 +1,110 @@
+{
+  "date": "2026-12-10",
+  "generatedAt": "2026-12-10T22:03:56.850Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 57,
+    "postsAfterKeywordFilter": 13,
+    "relevantPosts": 2,
+    "discussionsCreated": 2,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "Claude (Anthropic)": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1263722",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1263722",
+      "title": "自己写代码老被各家 AI 套餐价格绕晕，干脆做了个实时查价站 + 零 Key MCP（LLMWorth）",
+      "content": "平时写代码高频用 DeepSeek V4.1 Flash、GLM 和 Claude，经常想比一下 OpenCode、Command Code、DeepInfra 和官方 API 到底哪家划算，结果一搜全是几个月前的旧博客或者满屏返佣，直接问大模型它也只会靠旧记忆瞎报一个 $20/月。 干脆自己撸了个查价小站 LLMWorth（不用登录、目前没挂返佣链接，数据按 CC BY 4.0 公开）： 中文页： https://llmworth.com/zh DeepSeek V4.1 Flash 各渠道对比： https://llmworth.com/models/deepseek-v41-flash 开源 MCP &amp; CLI： https://github.com/loofare/llmworth-mcp 做的时候给自己定了两条死规矩： 每条价格都挂官方出处和核验日期，官网没公开或者跳转失效的（比如之前实测 cursor.com/pricing 308 跳去了 grok.com/pricing ， Z.ai 文档给了周额度但 Pro/Max 美元价藏在 JS 里），直接老实标“未公开”",
+      "author": "loofare",
+      "createdAt": "2026-12-10T11:39:10.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.95,
+        "supplier": null,
+        "supplierCategory": "aggregator",
+        "sentiment": "neutral",
+        "sentimentConfidence": 0.8,
+        "summary": "作者基于自身使用需求，开发了LLMWorth实时查价站，对比DeepSeek、Claude等主流AI编码模型的各渠道定价，并提供MCP零Key接入方式，帮助开发者找到性价比最高的编码套餐。",
+        "topics": [
+          "定价",
+          "套餐对比",
+          "API 价格",
+          "DeepSeek",
+          "Claude",
+          "OpenRouter",
+          "MCP"
+        ],
+        "planMentioned": "DeepSeek V4.1 Flash",
+        "language": "zh",
+        "category": "社区资讯"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/526",
+      "analyzedAt": "2026-12-10T22:09:02.033Z"
+    },
+    {
+      "id": "v2ex-1263560",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1263560",
+      "title": "你们公司有这样的人吗",
+      "content": "事情是这样的： 济南分公司有个运营小伙喜欢折腾代码，挺受分公司领导的喜欢，就买了 claude 套餐，把我们技术部的一个小系统重构了，重构完拿着界面去给分公司领导看，分公司领导觉得挺好，claude 套餐随便他开，要是封了就再买，系统也在分公司推开使用，两个月后把我们的那个小系统停了 这事传到了大老板的耳朵里，大老板看了也觉得做的不错，就把技术部领导训了，意思是技术部每人拿着公司的顶薪（虽然和其他互联网公司没法比）做的东西，却被人不到一个月 1000 的套餐块就做出来了，于是我们部门现在处于水深火热的地步，裁员还是怎么样都还不好说 我知道即便这个小伙不这么干也会有张三或者李四这么干，毕竟现在写代码已经没有门槛可言了，这算是一个人掀了一群人的饭碗吧",
+      "author": "zookao",
+      "createdAt": "2026-12-10T03:17:16.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.9,
+        "supplier": "Claude (Anthropic)",
+        "supplierCategory": "international-provider",
+        "sentiment": "neutral",
+        "sentimentConfidence": 0.7,
+        "summary": "帖子讲述运营人员使用 Claude 套餐重构内部系统并获领导认可，导致技术部门面临裁员压力，反映 AI 编程工具对传统开发岗位的冲击。",
+        "topics": [
+          "Claude",
+          "套餐",
+          "AI编程",
+          "裁员",
+          "代码重构",
+          "定价",
+          "技术团队冲突"
+        ],
+        "planMentioned": "Claude 套餐",
+        "language": "zh",
+        "category": "经验分享"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/527",
+      "analyzedAt": "2026-12-10T22:09:09.846Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/latest.rss → 429",
+    "linuxdo: https://linux.do/latest.json → 429",
+    "linuxdo: https://linux.do/latest.json → 429",
+    "v2ex: https://www.v2ex.com/api/replies/show.json?topic_id=1263748 The operation was aborted due to timeout"
+  ]
+}
