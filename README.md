@@ -553,7 +553,7 @@ The dashboard uses the following core data files (located in the `assets/` direc
 
 Detailed development documentation can be found in [DEV.md](DEV.md). Test layers and commands are documented in [docs/testing.md](docs/testing.md).
 
-Marketplace publishing uses the repository Actions secret `VSCE_PAT` and runs separately from tag creation. Retry a failed publish with **Re-run failed jobs**, or run **Publish Marketplace** on the default branch with an existing Release `tag` to publish its VSIX. See [publishing and retry details](DEV.md#release-notes-assembly).
+Marketplace publishing uses the repository Actions secret `VSCE_PAT` and runs separately from tag creation. Retry a failed publish with **Re-run failed jobs**, or run **Publish Marketplace** on the default branch with `tag` left empty to publish the GitHub Latest stable Release VSIX, or enter an existing Release `tag` to select a specific version. The selected Release must be published and contain its uploaded, nonempty VSIX asset before publishing starts. See [publishing and retry details](DEV.md#release-notes-assembly).
 
 ---
 

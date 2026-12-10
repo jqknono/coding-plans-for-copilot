@@ -548,7 +548,7 @@ npm run test:desktop
 
 详细的开发文档请查看 [DEV.md](DEV.md)，测试分层与命令说明见 [docs/testing.md](docs/testing.md)。
 
-市场发布使用仓库 Actions secret `VSCE_PAT`，作为独立任务运行。发布失败后可选择 **Re-run failed jobs** 重试，也可在默认分支手动运行 **Publish Marketplace**，填写已有 Release 的 `tag`，补发其中的 VSIX。详见[发布与重试说明](DEV.md#release-notes-assembly)。
+市场发布使用仓库 Actions secret `VSCE_PAT`，作为独立任务运行。发布失败后可选择 **Re-run failed jobs** 重试，也可在默认分支手动运行 **Publish Marketplace**，将 `tag` 留空即可发布 GitHub Latest 正式 Release 中的 VSIX，也可填写已有 Release 的 `tag` 指定版本。发布前会确认 Release 已发布且对应版本的非空 VSIX 已上传，缺少安装包时会明确报错。详见[发布与重试说明](DEV.md#release-notes-assembly)。
 
 ---
 

@@ -7,21 +7,49 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "待发布的已有 Release tag，例如 v0.20.5"
-        required: true
+        description: "可选：已有 Release tag；留空发布 GitHub Latest 正式版"
+        required: false
         type: string
 
-concurrency:
-  group: marketplace-${{ inputs.tag }}
-  cancel-in-progress: false
-
 jobs:
-  publish:
-    if: github.ref == 'refs/heads/main'
+  resolve-release:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      asset: ${{ steps.release.outputs.asset }}
+    steps:
+      - name: Resolve release tag
+        id: release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          # 留空时读取 GitHub Latest 正式 Release，固定本次发布版本。
+          if [[ -z "${RELEASE_TAG}" ]]; then
+            RELEASE_TAG="$(gh release view --repo "${GITHUB_REPOSITORY}" --json tagName --jq '.tagName')"
+          fi
+          if [[ ! "${RELEASE_TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Release tag 应为版本号，例如 v0.20.5"
+            exit 1
+          fi
+          VSIX_ASSET="coding-plans-for-copilot-${RELEASE_TAG#v}.vsix"
+          RELEASE_JSON="$(gh release view "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" --json isDraft,assets)"
+          # 确认 Release 已发布且对应安装包已上传，再交给发布任务。
+          if ! jq -e --arg asset "${VSIX_ASSET}" \
+            '.isDraft == false and any(.assets[]; .name == $asset and .state == "uploaded" and .size > 0)' \
+            <<< "${RELEASE_JSON}" > /dev/null; then
+            echo "::error::Release ${RELEASE_TAG} 需已发布并包含已上传的非空安装包 ${VSIX_ASSET}；请补齐后重试。"
+            exit 1
+          fi
+          echo "tag=${RELEASE_TAG}" >> "${GITHUB_OUTPUT}"
+          echo "asset=${VSIX_ASSET}" >> "${GITHUB_OUTPUT}"
+          echo "本次发布 Release：${RELEASE_TAG}" >> "${GITHUB_STEP_SUMMARY}"
+          echo "已确认安装包：${VSIX_ASSET}" >> "${GITHUB_STEP_SUMMARY}"
+
+  publish:
+    runs-on: ubuntu-latest
     steps:
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -33,14 +61,11 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ needs.resolve-release.outputs.tag }}
+          VSIX_ASSET: ${{ needs.resolve-release.outputs.asset }}
         run: |
           set -euo pipefail
-          if [[ ! "${RELEASE_TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "请指定版本 tag，例如 v0.20.5"
-            exit 1
-          fi
-          VSIX_FILE="${RUNNER_TEMP}/marketplace/coding-plans-for-copilot-${RELEASE_TAG#v}.vsix"
+          VSIX_FILE="${RUNNER_TEMP}/marketplace/${VSIX_ASSET}"
           mkdir -p "$(dirname "${VSIX_FILE}")"
           # 使用 Release 中的同一份产物；下载失败时保留 gh 的错误并停止发布。
           gh release download "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" \
