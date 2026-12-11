@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T09:13:04.337Z",
+  "updatedAt": "2026-12-11T17:39:13.252Z",
   "providers": [
     {
       "provider": "aliyun-ai",
@@ -390,7 +390,9 @@
             "存量月付套餐在当前账期内继续有效"
           ]
         }
-      ]
+      ],
+      "staleReason": "最近一次抓取解析失败，当前展示的是上次成功抓取结果，可能信息已过时。",
+      "staleFailure": "chutes-ai: page.waitForFunction: Timeout 12000ms exceeded."
     },
     {
       "provider": "claude-code",
@@ -2058,6 +2060,7 @@
     }
   ],
   "failures": [
-    "stepfun-step-plan: page.waitForFunction: Timeout 25000ms exceeded."
+    "stepfun-step-plan: page.waitForFunction: Timeout 25000ms exceeded.",
+    "chutes-ai: page.waitForFunction: Timeout 12000ms exceeded."
   ]
 }
