@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T01:13:44.348Z",
+  "updatedAt": "2026-12-11T09:13:04.337Z",
   "providers": [
     {
       "provider": "aliyun-ai",
@@ -323,6 +323,54 @@
       ]
     },
     {
+      "provider": "chatgpt-codex",
+      "sourceUrls": [
+        "https://chatgpt.com/pricing/",
+        "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan"
+      ],
+      "plans": [
+        {
+          "name": "ChatGPT Free（Codex）",
+          "currentPrice": 0,
+          "currentPriceText": "$0/月",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": "Codex 基础使用额度，额度有限",
+          "serviceDetails": [
+            "Codex 可在 Free 计划中使用",
+            "使用额度因套餐而异"
+          ]
+        },
+        {
+          "name": "ChatGPT Plus（Codex）",
+          "currentPrice": 20,
+          "currentPriceText": "$20/月",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": "个人月付套餐",
+          "serviceDetails": [
+            "包含 Codex，较 Free 提供更多使用额度",
+            "Codex 客户端可使用 ChatGPT 账号登录"
+          ]
+        },
+        {
+          "name": "ChatGPT Pro（Codex）",
+          "currentPrice": 100,
+          "currentPriceText": "$100/月",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": "高用量个人套餐",
+          "serviceDetails": [
+            "包含 Codex Cloud（按账号资格与开放范围提供）",
+            "Codex 使用额度高于 Plus"
+          ]
+        }
+      ]
+    },
+    {
       "provider": "chutes-ai",
       "sourceUrls": [
         "https://chutes.ai/",
@@ -340,6 +388,53 @@
           "serviceDetails": [
             "按量计费，无订阅、无最低消费",
             "存量月付套餐在当前账期内继续有效"
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "claude-code",
+      "sourceUrls": [
+        "https://claude.com/pricing"
+      ],
+      "plans": [
+        {
+          "name": "Claude Pro（Claude Code）",
+          "currentPrice": 20,
+          "currentPriceText": "$20/月",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": "年付 $200/年（折合 $17/月）",
+          "serviceDetails": [
+            "包含 Claude Code",
+            "包含 Claude Pro 用量与功能"
+          ]
+        },
+        {
+          "name": "Claude Max（Claude Code）",
+          "currentPrice": 100,
+          "currentPriceText": "$100/月",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": "Pro 的 5 倍用量",
+          "serviceDetails": [
+            "包含 Claude Code",
+            "每月 $100 Claude Platform API 额度"
+          ]
+        },
+        {
+          "name": "Claude Ultra（Claude Code）",
+          "currentPrice": 200,
+          "currentPriceText": "$200/月",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": "Pro 的 10 倍周用量；已验证账号无 5 小时上限",
+          "serviceDetails": [
+            "包含 Claude Code",
+            "每月 $200 Claude Platform API 额度"
           ]
         }
       ]
@@ -503,6 +598,65 @@
       ]
     },
     {
+      "provider": "devin-ai",
+      "sourceUrls": [
+        "https://devin.ai/pricing"
+      ],
+      "plans": [
+        {
+          "name": "Devin Free",
+          "currentPrice": 0,
+          "currentPriceText": "$0/月",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": "轻量免费额度",
+          "serviceDetails": [
+            "提供基础 Devin 编码 Agent 使用额度"
+          ]
+        },
+        {
+          "name": "Devin Pro",
+          "currentPrice": 20,
+          "currentPriceText": "$20/月",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": "个人套餐",
+          "serviceDetails": [
+            "用量额度按日和周自动刷新",
+            "额度用尽后可按 API 价格继续使用"
+          ]
+        },
+        {
+          "name": "Devin Max",
+          "currentPrice": 200,
+          "currentPriceText": "$200/月",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": "高用量个人套餐",
+          "serviceDetails": [
+            "包含 Pro 权益并提供更高用量额度",
+            "额度用尽后可按 API 价格继续使用"
+          ]
+        },
+        {
+          "name": "Devin Teams",
+          "currentPrice": 80,
+          "currentPriceText": "$80/月",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": "团队共享额度，最多 100 人",
+          "serviceDetails": [
+            "共享按量额度",
+            "支持 Devin Bots、协作会话、SSO、集中计费与成本控制"
+          ]
+        }
+      ]
+    },
+    {
       "provider": "github-copilot",
       "sourceUrls": [
         "https://github.com/features/copilot/plans"
@@ -517,10 +671,9 @@
           "unit": "月",
           "notes": "个人免费计划",
           "serviceDetails": [
-            "50 agent mode 或 chat requests/月",
             "2,000 completions/月",
-            "支持模型: Haiku 4.5、GPT-5 mini 等",
-            "Copilot CLI",
+            "有限的聊天与 Agent 使用额度",
+            "支持 Copilot CLI 和 Agent mode",
             "无需信用卡"
           ]
         },
@@ -531,15 +684,12 @@
           "originalPrice": null,
           "originalPriceText": null,
           "unit": "月",
-          "notes": "最受欢迎",
+          "notes": "个人套餐",
           "serviceDetails": [
-            "300 premium requests/月（可额外购买）",
-            "无限 agent mode 和 chat（GPT-5 mini）",
-            "无限 inline suggestions",
-            "Copilot cloud agent",
-            "Copilot code review",
-            "Claude 和 Codex on GitHub & VS Code",
-            "支持模型: Anthropic、Google、OpenAI 等，含 Opus 4.6"
+            "代码补全与 next edit suggestions",
+            "Copilot Cloud Agent 与 Code Review",
+            "可使用 Claude Code 和 OpenAI Codex 等第三方 Agent",
+            "每月总计 $15 GitHub AI credits"
           ]
         },
         {
@@ -549,12 +699,28 @@
           "originalPrice": null,
           "originalPriceText": null,
           "unit": "月",
-          "notes": "个人最高级计划",
+          "notes": "个人高级套餐",
           "serviceDetails": [
-            "1,500 premium requests/月（可额外购买）",
-            "全部模型访问，含 Claude Opus 4.6 等",
-            "GitHub Spark 访问",
-            "包含 Pro 全部功能"
+            "可使用高级模型，含 Claude Opus",
+            "每月总计 $70 GitHub AI credits",
+            "比 Pro 多 4 倍以上套餐内用量",
+            "包含 Copilot Fusion Standard、High 和 Max",
+            "包含 Pro 全部权益"
+          ]
+        },
+        {
+          "name": "GitHub Copilot Max",
+          "currentPrice": 100,
+          "currentPriceText": "$100/月",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": "持续高用量 Agent 工作流",
+          "serviceDetails": [
+            "每月总计 $200 GitHub AI credits",
+            "比 Pro+ 多 2.9 倍以上的套餐内用量",
+            "新模型和功能优先使用",
+            "包含 Pro+ 全部权益"
           ]
         },
         {
@@ -564,17 +730,13 @@
           "originalPrice": null,
           "originalPriceText": null,
           "unit": "月/用户",
-          "notes": "团队计划",
+          "notes": "团队套餐",
           "serviceDetails": [
-            "300 premium requests/用户/月（可额外购买）",
-            "无限 agent mode 和 chat（GPT-5 mini）",
-            "无限 inline suggestions",
-            "Copilot cloud agent",
-            "Copilot code review",
-            "Claude 和 Codex on GitHub & VS Code",
-            "用户管理与使用指标",
-            "IP 赔偿与数据隐私",
-            "Copilot CLI"
+            "代码补全与 next edit suggestions",
+            "Cloud Agent、Code Review 和第三方 Agent",
+            "每位用户每月 1,900 GitHub AI credits",
+            "共享额度、访问控制、预算控制与治理",
+            "IP 赔偿与数据隐私"
           ]
         },
         {
@@ -584,12 +746,61 @@
           "originalPrice": null,
           "originalPriceText": null,
           "unit": "月/用户",
-          "notes": "企业计划",
+          "notes": "企业套餐",
           "serviceDetails": [
-            "1,000 premium requests/用户/月（可额外购买）",
-            "全部模型访问，含 Claude Opus 4.6 等",
-            "GitHub Spark 访问",
-            "包含 Business 全部功能"
+            "每位用户每月共 3,900 GitHub AI credits",
+            "新模型和功能优先使用",
+            "包含 Business 全部权益"
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "google-ai",
+      "sourceUrls": [
+        "https://one.google.com/intl/en_us/about/google-ai-plans/"
+      ],
+      "plans": [
+        {
+          "name": "Google AI Plus（Gemini）",
+          "currentPrice": 4.99,
+          "currentPriceText": "$4.99/月",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": "美国官网价格",
+          "serviceDetails": [
+            "Gemini 4 Hydrogen",
+            "提高 Gemini 使用额度",
+            "400 GB 云存储"
+          ]
+        },
+        {
+          "name": "Google AI Pro（Gemini）",
+          "currentPrice": 19.99,
+          "currentPriceText": "$19.99/月",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": "美国官网价格",
+          "serviceDetails": [
+            "Gemini 4 Neon",
+            "Gemini in Google Antigravity 提高速率额度",
+            "5 TB 云存储"
+          ]
+        },
+        {
+          "name": "Google AI Ultra（Gemini）",
+          "currentPrice": 99.99,
+          "currentPriceText": "$99.99 起/月",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": "美国官网起价",
+          "serviceDetails": [
+            "Gemini 4 Carbon，面向编码和复杂工作",
+            "Gemini 使用额度为 Pro 的 5 倍",
+            "Google Antigravity 更高速率额度"
           ]
         }
       ]
@@ -1498,6 +1709,136 @@
             "每 4 小时 2000 Prompts 配额（20x Lite）",
             "购买模型资源包享6折",
             "使用 LingClaw 构建个人助理"
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "xai-grok",
+      "sourceUrls": [
+        "https://docs.grok.com/x-subscription/pricing",
+        "https://docs.grok.com/x-subscription/usage-limits",
+        "https://grok.com/"
+      ],
+      "plans": [
+        {
+          "name": "The X Subscription Free",
+          "currentPrice": 0,
+          "currentPriceText": "$0/月",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": "包含有限的 Grok 使用额度",
+          "serviceDetails": [
+            "套餐内共享周用量: 有限",
+            "包含 Grok 与 Grok Build 的合资格第一方用量",
+            "Grok Build 第三方模型按 Additional Usage 另行计费"
+          ]
+        },
+        {
+          "name": "The X Subscription Plus",
+          "currentPrice": 8,
+          "currentPriceText": "$8/月",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": "年付 $80/年（折合 $7/月）",
+          "serviceDetails": [
+            "套餐内共享周用量: Base",
+            "包含 Grok 与 Grok Build 的合资格第一方用量",
+            "Grok Build 第三方模型按 Additional Usage 另行计费",
+            "连接 X 账号后可使用对应的 X Premium 权益",
+            "不包含 Grok Bot"
+          ]
+        },
+        {
+          "name": "The X Subscription Premium",
+          "currentPrice": 30,
+          "currentPriceText": "$30/月",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": "年付 $300/年（折合 $25/月）",
+          "serviceDetails": [
+            "套餐内共享周用量: 4x",
+            "包含 Grok 与 Grok Build 的合资格第一方用量",
+            "Grok Build 第三方模型按 Additional Usage 另行计费",
+            "连接 X 账号后可使用对应的 X Premium 权益",
+            "包含 Grok Bot，消耗同一共享周用量"
+          ]
+        },
+        {
+          "name": "The X Subscription Super",
+          "currentPrice": 100,
+          "currentPriceText": "$100/月",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": "年付 $1000/年（折合 $84/月）",
+          "serviceDetails": [
+            "套餐内共享周用量: 15x",
+            "包含 Grok 与 Grok Build 的合资格第一方用量",
+            "Grok Build 第三方模型按 Additional Usage 另行计费",
+            "连接 X 账号后可使用对应的 X Premium 权益",
+            "包含 Grok Bot，消耗同一共享周用量"
+          ]
+        },
+        {
+          "name": "The X Subscription Ultra",
+          "currentPrice": 200,
+          "currentPriceText": "$200/月",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": "年付 $2000/年（折合 $167/月）",
+          "serviceDetails": [
+            "套餐内共享周用量: 50x",
+            "包含 Grok 与 Grok Build 的合资格第一方用量",
+            "Grok Build 第三方模型按 Additional Usage 另行计费",
+            "连接 X 账号后可使用对应的 X Premium 权益",
+            "包含 Grok Bot，消耗同一共享周用量"
+          ]
+        },
+        {
+          "name": "The X Subscription Premium 团队席位",
+          "currentPrice": 30,
+          "currentPriceText": "$30/月/席位",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月/用户",
+          "notes": "团队套餐按席位计费",
+          "serviceDetails": [
+            "每个席位拥有与对应个人档相同的周用量",
+            "支持集中计费、管理与用量分析",
+            "可在同一团队中混配不同档位"
+          ]
+        },
+        {
+          "name": "The X Subscription Super 团队席位",
+          "currentPrice": 100,
+          "currentPriceText": "$100/月/席位",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月/用户",
+          "notes": "团队套餐按席位计费",
+          "serviceDetails": [
+            "每个席位拥有与对应个人档相同的周用量",
+            "支持集中计费、管理与用量分析",
+            "可在同一团队中混配不同档位"
+          ]
+        },
+        {
+          "name": "The X Subscription Ultra 团队席位",
+          "currentPrice": 200,
+          "currentPriceText": "$200/月/席位",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月/用户",
+          "notes": "团队套餐按席位计费",
+          "serviceDetails": [
+            "每个席位拥有与对应个人档相同的周用量",
+            "支持集中计费、管理与用量分析",
+            "可在同一团队中混配不同档位"
           ]
         }
       ]

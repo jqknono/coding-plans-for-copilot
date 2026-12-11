@@ -28,6 +28,11 @@ const PROVIDER_LABELS = {
   'synthetic-ai': 'Synthetic',
   'chutes-ai': 'Chutes',
   'kilo-pass': 'Kilo Pass',
+  'chatgpt-codex': 'OpenAI ChatGPT / Codex',
+  'claude-code': 'Anthropic Claude Code',
+  'google-ai': 'Google Gemini',
+  'xai-grok': 'xAI Grok',
+  'devin-ai': 'Devin',
 };
 
 const MODEL_ORG_LABELS = {
@@ -70,6 +75,12 @@ const PROVIDER_BUY_URLS = {
   'synthetic-ai': 'https://synthetic.new/pricing',
   'chutes-ai': 'https://chutes.ai/pricing',
   'kilo-pass': 'https://kilo.ai/features/kilo-pass',
+  'chatgpt-codex': 'https://chatgpt.com/pricing/',
+  'claude-code': 'https://claude.com/pricing',
+  'google-ai': 'https://one.google.com/intl/en_us/about/google-ai-plans/',
+  'xai-grok': 'https://grok.com/',
+  'devin-ai': 'https://devin.ai/pricing',
+  'github-copilot': 'https://github.com/features/copilot/plans',
 };
 
 const PROVIDER_CURRENCY_BUY_URLS = {
@@ -862,6 +873,22 @@ function getProviderBuyUrlForCurrency(provider, primaryPlans, primarySymbol) {
   return provider?.buyUrl || null;
 }
 
+function compareProviderCatalogEntries(left, right) {
+  const leftName = left?.displayName || left?.openrouterName || left?.id || left?.slug || '';
+  const rightName = right?.displayName || right?.openrouterName || right?.id || right?.slug || '';
+  const nameOrder = String(leftName).localeCompare(String(rightName), 'zh-CN', {
+    numeric: true,
+    sensitivity: 'base',
+  });
+  if (nameOrder !== 0) {
+    return nameOrder;
+  }
+  return String(left?.id || left?.slug || '').localeCompare(String(right?.id || right?.slug || ''), 'en-US', {
+    numeric: true,
+    sensitivity: 'base',
+  });
+}
+
 // ─── Tab Rendering: Domestic / Overseas ──────────────────────
 
 function renderCurrencyFilteredTab(gridEl, providers, primarySymbol, foldedLabel) {
@@ -869,9 +896,9 @@ function renderCurrencyFilteredTab(gridEl, providers, primarySymbol, foldedLabel
 
   const hideSourceUrlNotes = primarySymbol === '$';
 
-  const relevant = providers.filter((p) =>
-    (p.plans || []).some((plan) => getPlanCurrencySymbol(plan) === primarySymbol),
-  );
+  const relevant = providers
+    .filter((p) => (p.plans || []).some((plan) => getPlanCurrencySymbol(plan) === primarySymbol))
+    .sort(compareProviderCatalogEntries);
 
   if (relevant.length === 0) {
     gridEl.append(createElement('article', 'empty', '暂无可展示的套餐数据。'));

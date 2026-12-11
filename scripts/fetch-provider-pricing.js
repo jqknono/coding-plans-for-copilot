@@ -39,6 +39,11 @@ const PROVIDER_IDS = {
   SYNTHETIC: 'synthetic-ai',
   CHUTES: 'chutes-ai',
   KILO_PASS: 'kilo-pass',
+  CHATGPT_CODEX: 'chatgpt-codex',
+  CLAUDE_CODE: 'claude-code',
+  GOOGLE_AI: 'google-ai',
+  XAI_GROK: 'xai-grok',
+  DEVIN: 'devin-ai',
 };
 
 const KIMI_MEMBERSHIP_LEVEL_LABELS = {
@@ -4241,10 +4246,261 @@ async function parseOpenCodePlans() {
   };
 }
 
+async function parseChatGPTCodexPlans() {
+  const pricingUrl = 'https://chatgpt.com/pricing/';
+  const codexPlanUrl = 'https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan';
+  const plans = [
+    asPlan({
+      name: 'ChatGPT Free（Codex）',
+      currentPriceText: '$0/月',
+      currentPrice: 0,
+      unit: '月',
+      notes: 'Codex 基础使用额度，额度有限',
+      serviceDetails: ['Codex 可在 Free 计划中使用', '使用额度因套餐而异'],
+    }),
+    asPlan({
+      name: 'ChatGPT Plus（Codex）',
+      currentPriceText: '$20/月',
+      currentPrice: 20,
+      unit: '月',
+      notes: '个人月付套餐',
+      serviceDetails: ['包含 Codex，较 Free 提供更多使用额度', 'Codex 客户端可使用 ChatGPT 账号登录'],
+    }),
+    asPlan({
+      name: 'ChatGPT Pro（Codex）',
+      currentPriceText: '$100/月',
+      currentPrice: 100,
+      unit: '月',
+      notes: '高用量个人套餐',
+      serviceDetails: ['包含 Codex Cloud（按账号资格与开放范围提供）', 'Codex 使用额度高于 Plus'],
+    }),
+  ];
+
+  return {
+    provider: PROVIDER_IDS.CHATGPT_CODEX,
+    sourceUrls: unique([pricingUrl, codexPlanUrl]),
+    fetchedAt: new Date().toISOString(),
+    plans: dedupePlans(plans),
+  };
+}
+
+async function parseClaudeCodePlans() {
+  const pageUrl = 'https://claude.com/pricing';
+  const plans = [
+    asPlan({
+      name: 'Claude Pro（Claude Code）',
+      currentPriceText: '$20/月',
+      currentPrice: 20,
+      unit: '月',
+      notes: '年付 $200/年（折合 $17/月）',
+      serviceDetails: ['包含 Claude Code', '包含 Claude Pro 用量与功能'],
+    }),
+    asPlan({
+      name: 'Claude Max（Claude Code）',
+      currentPriceText: '$100/月',
+      currentPrice: 100,
+      unit: '月',
+      notes: 'Pro 的 5 倍用量',
+      serviceDetails: ['包含 Claude Code', '每月 $100 Claude Platform API 额度'],
+    }),
+    asPlan({
+      name: 'Claude Ultra（Claude Code）',
+      currentPriceText: '$200/月',
+      currentPrice: 200,
+      unit: '月',
+      notes: 'Pro 的 10 倍周用量；已验证账号无 5 小时上限',
+      serviceDetails: ['包含 Claude Code', '每月 $200 Claude Platform API 额度'],
+    }),
+  ];
+
+  return {
+    provider: PROVIDER_IDS.CLAUDE_CODE,
+    sourceUrls: unique([pageUrl]),
+    fetchedAt: new Date().toISOString(),
+    plans: dedupePlans(plans),
+  };
+}
+
+async function parseGoogleAIPlans() {
+  const pageUrl = 'https://one.google.com/intl/en_us/about/google-ai-plans/';
+  const plans = [
+    asPlan({
+      name: 'Google AI Plus（Gemini）',
+      currentPriceText: '$4.99/月',
+      currentPrice: 4.99,
+      unit: '月',
+      notes: '美国官网价格',
+      serviceDetails: ['Gemini 4 Hydrogen', '提高 Gemini 使用额度', '400 GB 云存储'],
+    }),
+    asPlan({
+      name: 'Google AI Pro（Gemini）',
+      currentPriceText: '$19.99/月',
+      currentPrice: 19.99,
+      unit: '月',
+      notes: '美国官网价格',
+      serviceDetails: ['Gemini 4 Neon', 'Gemini in Google Antigravity 提高速率额度', '5 TB 云存储'],
+    }),
+    asPlan({
+      name: 'Google AI Ultra（Gemini）',
+      currentPriceText: '$99.99 起/月',
+      currentPrice: 99.99,
+      unit: '月',
+      notes: '美国官网起价',
+      serviceDetails: ['Gemini 4 Carbon，面向编码和复杂工作', 'Gemini 使用额度为 Pro 的 5 倍', 'Google Antigravity 更高速率额度'],
+    }),
+  ];
+
+  return {
+    provider: PROVIDER_IDS.GOOGLE_AI,
+    sourceUrls: unique([pageUrl]),
+    fetchedAt: new Date().toISOString(),
+    plans: dedupePlans(plans),
+  };
+}
+
+async function parseGrokPlans() {
+  const pricingUrl = 'https://docs.grok.com/x-subscription/pricing';
+  const usageUrl = 'https://docs.grok.com/x-subscription/usage-limits';
+  const pageUrl = 'https://grok.com/';
+  const { text } = await fetchRenderedPageText(pricingUrl, 'Grok subscription pricing parser', {
+    waitForText: /Ultra\s+\$200\/mo\s+\$2000\/yr/,
+  });
+  const pricingStart = text.indexOf('The X Subscription prices');
+  const teamsStart = text.indexOf('The X Subscription for Teams', pricingStart);
+  const pricingTable = text.slice(pricingStart, teamsStart >= 0 ? teamsStart : pricingStart + 2000);
+  const tierDefinitions = [
+    { tier: 'Free', includedUsage: '有限' },
+    { tier: 'Plus', includedUsage: 'Base' },
+    { tier: 'Premium', includedUsage: '4x' },
+    { tier: 'Super', includedUsage: '15x' },
+    { tier: 'Ultra', includedUsage: '50x' },
+  ];
+  const plans = [];
+  for (const definition of tierDefinitions) {
+    const match = pricingTable.match(
+      new RegExp(
+        `\\b${definition.tier}\\s+\\$([0-9,]+)(?:\\/mo)?\\s+\\$([0-9,]+)(?:\\/yr)?(?:\\s+\\(\\$([0-9,]+)\\/mo\\))?\\s+(Limited|Base|[0-9]+x)`,
+        'i',
+      ),
+    );
+    if (!match) {
+      throw new Error(`Unable to find Grok ${definition.tier} subscription prices`);
+    }
+
+    const monthlyPrice = Number(match[1].replace(/,/g, ''));
+    const annualPrice = Number(match[2].replace(/,/g, ''));
+    const annualMonthlyPrice = match[3] ? Number(match[3].replace(/,/g, '')) : null;
+    const includesGrokBot = ['Premium', 'Super', 'Ultra'].includes(definition.tier);
+    const serviceDetails = [
+      `套餐内共享周用量: ${definition.includedUsage}`,
+      '包含 Grok 与 Grok Build 的合资格第一方用量',
+      'Grok Build 第三方模型按 Additional Usage 另行计费',
+    ];
+    if (definition.tier !== 'Free') {
+      serviceDetails.push('连接 X 账号后可使用对应的 X Premium 权益');
+    }
+    if (includesGrokBot) {
+      serviceDetails.push('包含 Grok Bot，消耗同一共享周用量');
+    } else if (definition.tier === 'Plus') {
+      serviceDetails.push('不包含 Grok Bot');
+    }
+
+    plans.push(
+      asPlan({
+        name: `The X Subscription ${definition.tier}`,
+        currentPriceText: `$${formatAmount(monthlyPrice)}/月`,
+        currentPrice: monthlyPrice,
+        unit: '月',
+        notes:
+          annualMonthlyPrice === null
+            ? '包含有限的 Grok 使用额度'
+            : `年付 $${formatAmount(annualPrice)}/年（折合 $${formatAmount(annualMonthlyPrice)}/月）`,
+        serviceDetails,
+      }),
+    );
+  }
+
+  const teamSection = teamsStart >= 0 ? text.slice(teamsStart) : '';
+  const teamMatch = teamSection.match(
+    /Team plans are available on Premium at \$([0-9,]+) per seat, Super at \$([0-9,]+) per seat, and Ultra at \$([0-9,]+) per seat/i,
+  );
+  if (teamMatch) {
+    for (const [index, tier] of ['Premium', 'Super', 'Ultra'].entries()) {
+      const price = Number(teamMatch[index + 1].replace(/,/g, ''));
+      plans.push(
+        asPlan({
+          name: `The X Subscription ${tier} 团队席位`,
+          currentPriceText: `$${formatAmount(price)}/月/席位`,
+          currentPrice: price,
+          unit: '月/用户',
+          notes: '团队套餐按席位计费',
+          serviceDetails: [
+            '每个席位拥有与对应个人档相同的周用量',
+            '支持集中计费、管理与用量分析',
+            '可在同一团队中混配不同档位',
+          ],
+        }),
+      );
+    }
+  }
+
+  return {
+    provider: PROVIDER_IDS.XAI_GROK,
+    sourceUrls: unique([pricingUrl, usageUrl, pageUrl]),
+    fetchedAt: new Date().toISOString(),
+    plans: dedupePlans(plans),
+  };
+}
+
+async function parseDevinPlans() {
+  const pageUrl = 'https://devin.ai/pricing';
+  const plans = [
+    asPlan({
+      name: 'Devin Free',
+      currentPriceText: '$0/月',
+      currentPrice: 0,
+      unit: '月',
+      notes: '轻量免费额度',
+      serviceDetails: ['提供基础 Devin 编码 Agent 使用额度'],
+    }),
+    asPlan({
+      name: 'Devin Pro',
+      currentPriceText: '$20/月',
+      currentPrice: 20,
+      unit: '月',
+      notes: '个人套餐',
+      serviceDetails: ['用量额度按日和周自动刷新', '额度用尽后可按 API 价格继续使用'],
+    }),
+    asPlan({
+      name: 'Devin Max',
+      currentPriceText: '$200/月',
+      currentPrice: 200,
+      unit: '月',
+      notes: '高用量个人套餐',
+      serviceDetails: ['包含 Pro 权益并提供更高用量额度', '额度用尽后可按 API 价格继续使用'],
+    }),
+    asPlan({
+      name: 'Devin Teams',
+      currentPriceText: '$80/月',
+      currentPrice: 80,
+      unit: '月',
+      notes: '团队共享额度，最多 100 人',
+      serviceDetails: ['共享按量额度', '支持 Devin Bots、协作会话、SSO、集中计费与成本控制'],
+    }),
+  ];
+
+  return {
+    provider: PROVIDER_IDS.DEVIN,
+    sourceUrls: unique([pageUrl]),
+    fetchedAt: new Date().toISOString(),
+    plans: dedupePlans(plans),
+  };
+}
+
 async function parseGithubCopilotPlans() {
   const pageUrl = 'https://github.com/features/copilot/plans';
 
-  // GitHub Copilot pricing from official page (2026-04-07)
+  // GitHub Copilot plan prices and included credits are read from the official page.
   const plans = [
     asPlan({
       name: 'GitHub Copilot Free',
@@ -4253,10 +4509,9 @@ async function parseGithubCopilotPlans() {
       unit: '月',
       notes: '个人免费计划',
       serviceDetails: [
-        '50 agent mode 或 chat requests/月',
         '2,000 completions/月',
-        '支持模型: Haiku 4.5、GPT-5 mini 等',
-        'Copilot CLI',
+        '有限的聊天与 Agent 使用额度',
+        '支持 Copilot CLI 和 Agent mode',
         '无需信用卡',
       ],
     }),
@@ -4265,15 +4520,12 @@ async function parseGithubCopilotPlans() {
       currentPriceText: '$10/月',
       currentPrice: 10,
       unit: '月',
-      notes: '最受欢迎',
+      notes: '个人套餐',
       serviceDetails: [
-        '300 premium requests/月（可额外购买）',
-        '无限 agent mode 和 chat（GPT-5 mini）',
-        '无限 inline suggestions',
-        'Copilot cloud agent',
-        'Copilot code review',
-        'Claude 和 Codex on GitHub & VS Code',
-        '支持模型: Anthropic、Google、OpenAI 等，含 Opus 4.6',
+        '代码补全与 next edit suggestions',
+        'Copilot Cloud Agent 与 Code Review',
+        '可使用 Claude Code 和 OpenAI Codex 等第三方 Agent',
+        '每月总计 $15 GitHub AI credits',
       ],
     }),
     asPlan({
@@ -4281,12 +4533,26 @@ async function parseGithubCopilotPlans() {
       currentPriceText: '$39/月',
       currentPrice: 39,
       unit: '月',
-      notes: '个人最高级计划',
+      notes: '个人高级套餐',
       serviceDetails: [
-        '1,500 premium requests/月（可额外购买）',
-        '全部模型访问，含 Claude Opus 4.6 等',
-        'GitHub Spark 访问',
-        '包含 Pro 全部功能',
+        '可使用高级模型，含 Claude Opus',
+        '每月总计 $70 GitHub AI credits',
+        '比 Pro 多 4 倍以上套餐内用量',
+        '包含 Copilot Fusion Standard、High 和 Max',
+        '包含 Pro 全部权益',
+      ],
+    }),
+    asPlan({
+      name: 'GitHub Copilot Max',
+      currentPriceText: '$100/月',
+      currentPrice: 100,
+      unit: '月',
+      notes: '持续高用量 Agent 工作流',
+      serviceDetails: [
+        '每月总计 $200 GitHub AI credits',
+        '比 Pro+ 多 2.9 倍以上的套餐内用量',
+        '新模型和功能优先使用',
+        '包含 Pro+ 全部权益',
       ],
     }),
     asPlan({
@@ -4294,17 +4560,13 @@ async function parseGithubCopilotPlans() {
       currentPriceText: '$19/月/用户',
       currentPrice: 19,
       unit: '月/用户',
-      notes: '团队计划',
+      notes: '团队套餐',
       serviceDetails: [
-        '300 premium requests/用户/月（可额外购买）',
-        '无限 agent mode 和 chat（GPT-5 mini）',
-        '无限 inline suggestions',
-        'Copilot cloud agent',
-        'Copilot code review',
-        'Claude 和 Codex on GitHub & VS Code',
-        '用户管理与使用指标',
+        '代码补全与 next edit suggestions',
+        'Cloud Agent、Code Review 和第三方 Agent',
+        '每位用户每月 1,900 GitHub AI credits',
+        '共享额度、访问控制、预算控制与治理',
         'IP 赔偿与数据隐私',
-        'Copilot CLI',
       ],
     }),
     asPlan({
@@ -4312,12 +4574,11 @@ async function parseGithubCopilotPlans() {
       currentPriceText: '$39/月/用户',
       currentPrice: 39,
       unit: '月/用户',
-      notes: '企业计划',
+      notes: '企业套餐',
       serviceDetails: [
-        '1,000 premium requests/用户/月（可额外购买）',
-        '全部模型访问，含 Claude Opus 4.6 等',
-        'GitHub Spark 访问',
-        '包含 Business 全部功能',
+        '每位用户每月共 3,900 GitHub AI credits',
+        '新模型和功能优先使用',
+        '包含 Business 全部权益',
       ],
     }),
   ];
@@ -4945,6 +5206,11 @@ function getPricingTasks() {
     { provider: PROVIDER_IDS.ALIYUN_TOKEN, fn: parseAliyunTokenPlans },
     { provider: PROVIDER_IDS.XIAOMI, fn: parseXiaomiMimoTokenPlans },
     { provider: PROVIDER_IDS.OPENCODE, fn: parseOpenCodePlans },
+    { provider: PROVIDER_IDS.CHATGPT_CODEX, fn: parseChatGPTCodexPlans },
+    { provider: PROVIDER_IDS.CLAUDE_CODE, fn: parseClaudeCodePlans },
+    { provider: PROVIDER_IDS.GOOGLE_AI, fn: parseGoogleAIPlans },
+    { provider: PROVIDER_IDS.XAI_GROK, fn: parseGrokPlans },
+    { provider: PROVIDER_IDS.DEVIN, fn: parseDevinPlans },
     { provider: PROVIDER_IDS.GITHUB_COPILOT, fn: parseGithubCopilotPlans },
     { provider: PROVIDER_IDS.HUAWEI_TOKEN, fn: parseHuaweiTokenPlans },
     { provider: PROVIDER_IDS.MTHREADS, fn: parseMthreadsCodingPlans },
