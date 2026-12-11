@@ -3,6 +3,9 @@ name: Publish Marketplace
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
+permissions:
+  contents: read
+
 on:
   workflow_dispatch:
     inputs:
@@ -49,6 +52,10 @@ jobs:
           echo "已确认安装包：${VSIX_ASSET}" >> "${GITHUB_STEP_SUMMARY}"
 
   publish:
+    needs: resolve-release
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-latest
     steps:
       - name: Setup Node.js
