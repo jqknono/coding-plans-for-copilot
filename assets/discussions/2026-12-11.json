@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-11",
+  "generatedAt": "2026-12-11T22:58:43.046Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 54,
+    "postsAfterKeywordFilter": 11,
+    "relevantPosts": 2,
+    "discussionsCreated": 2,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "Claude, Codex, DeepSeek, Gemini, OpenRouter, Kimi, GLM, 阿里百炼, OpenCode Go": 1,
+      "NeatClaude": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1264040",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1264040",
+      "title": "我做了一个 iOS App，把 Claude、Codex、DeepSeek 等 AI 编程套餐的额度放进一个仪表盘",
+      "content": "同时开着 Claude、Codex、DeepSeek 好几个套餐的人应该都懂：额度散落在各个控制台里，5 小时窗口、周窗口、重置时间全不一样，写到一半才发现额度用完最难受。 所以我做了 TokenGauge，一个本地优先的 iOS 仪表盘： Claude、Codex、Gemini、DeepSeek、OpenRouter、Kimi、GLM、阿里百炼、OpenCode Go、自建 New API 网关、自定义站点，全部一屏看完，支持多账号 桌面/锁屏小组件、灵动岛实时活动、Apple Watch 表盘组件；额度到 70/80/90/95% 时主动提醒 凭据只存在钥匙串里，App 直连各家官方 API，没有后端、没有账号系统、没有埋点 适配 iPhone Duo：展开是双栏，合上是单栏 30 天用量历史 + 耗尽时间预测 开源（MIT），GitHub 上有预编译包，也可以自己编译： https://github.com/Jenhaoo/TokenGauge 欢迎试用和提 issue，也欢迎 PR 加新的服务商。",
+      "author": "ReputationZh",
+      "createdAt": "2026-12-11T19:26:44.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.95,
+        "supplier": "Claude, Codex, DeepSeek, Gemini, OpenRouter, Kimi, GLM, 阿里百炼, OpenCode Go",
+        "supplierCategory": "aggregator",
+        "sentiment": "positive",
+        "sentimentConfidence": 0.85,
+        "summary": "作者开发了开源 iOS 应用 TokenGauge，将 Claude、Codex、DeepSeek、Kimi、GLM 等多个 AI 编程套餐的额度、重置时间和用量历史集中在一个仪表盘中查看，并支持小组件、额度提醒和耗尽时间预测。",
+        "topics": [
+          "额度管理",
+          "用量监控",
+          "仪表盘",
+          "开源工具",
+          "多账号管理"
+        ],
+        "planMentioned": null,
+        "language": "zh",
+        "category": "Announcements"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/529",
+      "analyzedAt": "2026-12-11T23:03:36.521Z"
+    },
+    {
+      "id": "v2ex-1263999",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1263999",
+      "title": "NeatClaude 上线小福利：50 份$10 额度，求大家帮忙试用",
+      "content": "大家好，我是 NeatClaude 的站长小布。 前几天发了 NeatClaude 正式上线的 帖子 ，谢谢大家的关注。网站上线之后最缺的是真实用户的反馈，所以想请 V 站的友友们来帮忙试用。 大家调用 API 比较担心掺水，我们自己写了一个 检测脚本 ，用思考签名和参数规则检查接口。当然，大家也可以随时用自己喜欢的方式测试。NeatClaude API 上游反代的是 Kiro。 如果想用我们的检测脚本，步骤如下： 在 GitHub 下载 check-channel.mjs 设置三个环境变量：接口地址、你的 Key、模型（比如 claude-opus-5-5） 用 Node.js 18+运行这个脚本 原理和结果分析我们也写在 NeatClaude 的 这篇指南 里 。我们自己每天 4 次用这套方法检测通道，结果公开在官网。 支持 Anthropic Messages 协议的接口都可以用它复测，结果取决于接口支持哪些功能。 为了感谢大家帮忙测试，我们准备了 50 份$10 额度礼物，通过下面的专属链接注册的新账号，完成邮箱验证后，在新用户原有的$1 之外额外赠送$10，一共到账$11： ",
+      "author": "BridgeJoe",
+      "createdAt": "2026-12-11T12:20:50.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.95,
+        "supplier": "NeatClaude",
+        "supplierCategory": "chinese-provider",
+        "sentiment": "positive",
+        "sentimentConfidence": 0.9,
+        "summary": "NeatClaude 为新用户提供 $10 额度礼包，并提供 API 检测脚本和注册链接，鼓励社区试用。",
+        "topics": [
+          "定价",
+          "套餐",
+          "抽奖",
+          "体验卡",
+          "注册",
+          "免费额度"
+        ],
+        "planMentioned": "NeatClaude $10 额度",
+        "language": "zh",
+        "category": "Announcements"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/530",
+      "analyzedAt": "2026-12-11T23:03:41.179Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/latest.rss → 429",
+    "linuxdo: https://linux.do/latest.json → 429",
+    "linuxdo: https://linux.do/latest.json → 429"
+  ]
+}
