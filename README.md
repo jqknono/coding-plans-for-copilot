@@ -285,6 +285,8 @@ The editor schema recommends current fields. Reads convert known historical fiel
 
 `Coding Plans` uses VS Code's native log channel. `coding-plans.logLevel` synchronizes the channel's native level, and Set Log Level in the Output panel can temporarily override it. At `Trace`, the first 1,000 characters of each system/user/assistant message are logged and may contain sensitive context; tool content and image data are excluded from this preview.
 
+Commit-message generation and model selection report results, warnings, and errors in **Output → Coding Plans** (the extension log channel). Generation progress appears in the status bar and is recorded in the same log channel. Set `coding-plans.logLevel` to `info` to include results and progress; the default `warn` level includes warnings and errors. Status-bar progress has no notification Cancel button.
+
 | Config Key | Type | Default Value | Description |
 | --- | --- | --- | --- |
 | `coding-plans.locale` | `string` | Empty | Accepts empty, `zh-CN`, or `en-US`. Adds a system instruction for natural-language responses and emitted reasoning/thinking; empty follows the request. |
@@ -329,7 +331,7 @@ The editor schema recommends current fields. Reads convert known historical fiel
 | `coding-plans.commitMessage.options.maxBodyBulletCount` | `number` | `5` | Maximum number of body bullets. |
 | `coding-plans.commitMessage.options.subjectMaxLength` | `number` | `72` | Maximum subject length. |
 | `coding-plans.commitMessage.options.requireConventionalType` | `boolean` | `true` | Whether to enforce Conventional Commits type. |
-| `coding-plans.commitMessage.options.warnOnValidationFailure` | `boolean` | `true` | Whether to show warning on validation failure. |
+| `coding-plans.commitMessage.options.warnOnValidationFailure` | `boolean` | `true` | Whether to log validation warnings to Output → Coding Plans. |
 
 Store API keys through Set API Key in VS Code Secret Storage, associated with the vendor name. Native provider `configuration.apiKey` also writes to Secret Storage. When no Secret Storage entry exists, the effective same-vendor legacy `apiKey` remains readable; explicitly clearing a key keeps it cleared.
 

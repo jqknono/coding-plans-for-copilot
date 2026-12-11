@@ -280,6 +280,8 @@ code --install-extension techfetch-dev.coding-plans-for-copilot
 
 `Coding Plans` 输出使用 VS Code 原生日志通道；`coding-plans.logLevel` 会同步设置该通道的原生日志等级，也可通过输出面板中的 Set Log Level 临时调整。设为 `Trace` 时，请求中的 system/user/assistant 文本会分别记录前 1000 个字符，可能包含敏感上下文；tool 内容和图片数据不会写入该预览。
 
+提交消息生成与模型选择的结果、警告和错误统一记录在 **输出（Output）→ Coding Plans** 日志通道；生成进度显示在状态栏，并写入同一日志通道。将 `coding-plans.logLevel` 设为 `info` 可查看结果和进度，默认 `warn` 级别记录警告和错误。状态栏进度不提供通知中的取消按钮。
+
 | 配置键 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `coding-plans.locale` | `string` | 空 | 允许空值、`zh-CN`、`en-US`；通过 system 指令指定自然语言响应和模型输出的 reasoning/thinking 语言，留空时跟随请求。 |
@@ -324,7 +326,7 @@ code --install-extension techfetch-dev.coding-plans-for-copilot
 | `coding-plans.commitMessage.options.maxBodyBulletCount` | `number` | `5` | 正文 bullet 最大数量。 |
 | `coding-plans.commitMessage.options.subjectMaxLength` | `number` | `72` | 标题最大长度。 |
 | `coding-plans.commitMessage.options.requireConventionalType` | `boolean` | `true` | 是否强制 Conventional Commits 类型。 |
-| `coding-plans.commitMessage.options.warnOnValidationFailure` | `boolean` | `true` | 校验失败时是否提示告警。 |
+| `coding-plans.commitMessage.options.warnOnValidationFailure` | `boolean` | `true` | 是否在 Output → Coding Plans 日志中记录校验告警。 |
 
 API Key 通过「设置 API Key」写入 VS Code Secret Storage，按供应商名称关联。原生 provider 的 `configuration.apiKey` 同样写入 Secret Storage。Secret Storage 尚无记录时兼容读取当前同名供应商的旧 `apiKey`；显式清除密钥后保持清除状态。
 

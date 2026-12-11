@@ -214,6 +214,7 @@ Minified identifiers (`Lw`, `nY`) change between releases; when they miss, searc
 ## Configuration Contract
 
 - Root settings retain `logLevel`, `locale`, `autoRefreshModels`, `terminalIntent.enabled`, `terminalIntent.maxEntries`, and `vendors`.
+- 提交消息生成及模型选择通过 `logger` 写入 Output → Coding Plans 日志通道。生成进度使用 `ProgressLocation.Window` 并逐阶段记录日志；模型选择继续使用 Quick Pick。
 - Commit-message settings retain `showGenerateCommand`, `language`, `useRecentCommitStyle`, `modelVendor`, `modelId`, and `options` under `coding-plans.commitMessage`.
 - `options` accepts `prompt`, `maxDiffLines`, `pipelineMode`, `summaryTriggerLines`, `summaryChunkLines`, `summaryMaxChunks`, `maxBodyBulletCount`, `subjectMaxLength`, `requireConventionalType`, `warnOnValidationFailure`, and `llmMaxPromptLength`. Numeric options and `terminalIntent.maxEntries` use integer schemas with the validator's minimums.
 - `locale` accepts empty, `zh-CN`, or `en-US`. `logLevel` defaults to `warn`.

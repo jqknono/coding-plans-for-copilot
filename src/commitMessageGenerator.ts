@@ -1244,7 +1244,7 @@ async function selectModel(
         configuredId: id,
       });
       if (allowPrompt) {
-        void vscode.window.showWarningMessage(getMessage('commitMessageConfiguredModelNotFound'));
+        logger.warn(getMessage('commitMessageConfiguredModelNotFound'));
       }
     } else if (selector.vendor) {
       const vendor = selector.vendor;
@@ -1258,7 +1258,7 @@ async function selectModel(
         configuredVendor: selector.vendor,
       });
       if (allowPrompt) {
-        void vscode.window.showWarningMessage(getMessage('commitMessageConfiguredVendorNotFound', selector.vendor));
+        logger.warn(getMessage('commitMessageConfiguredVendorNotFound', selector.vendor));
       }
     }
   }
@@ -1653,9 +1653,7 @@ async function sendPrompt(
   const originalPrompt = normalizeNewlines(prompt);
   let promptForModel = originalPrompt;
   if (originalPrompt.length > safeMaxPromptLength) {
-    void vscode.window.showWarningMessage(
-      getMessage('commitMessagePromptTooLarge', originalPrompt.length, safeMaxPromptLength),
-    );
+    logger.warn(getMessage('commitMessagePromptTooLarge', originalPrompt.length, safeMaxPromptLength));
     const truncationMarker = '\n\n[TRUNCATED] Prompt was shortened due to llmMaxPromptLength.\n\n';
     const budgetWithoutMarker = Math.max(0, safeMaxPromptLength - truncationMarker.length);
     const headLength = Math.min(budgetWithoutMarker, Math.max(120, Math.floor(budgetWithoutMarker * 0.35)));
@@ -1751,12 +1749,10 @@ async function prepareGenerationInput(
       };
     } catch (error: unknown) {
       const detail = error instanceof Error ? error.message : String(error);
-      void vscode.window.showWarningMessage(getMessage('commitMessageSummaryFallback', detail));
+      logger.warn(getMessage('commitMessageSummaryFallback', detail));
       const truncated = truncateDiffForSingleStage(diff, settings.maxDiffLines);
       if (truncated.truncated) {
-        void vscode.window.showWarningMessage(
-          getMessage('commitMessageDiffTooLarge', truncated.originalLines, settings.maxDiffLines),
-        );
+        logger.warn(getMessage('commitMessageDiffTooLarge', truncated.originalLines, settings.maxDiffLines));
       }
       return {
         kind: 'diff',
@@ -1768,9 +1764,7 @@ async function prepareGenerationInput(
 
   const truncated = truncateDiffForSingleStage(diff, settings.maxDiffLines);
   if (truncated.truncated) {
-    void vscode.window.showWarningMessage(
-      getMessage('commitMessageDiffTooLarge', truncated.originalLines, settings.maxDiffLines),
-    );
+    logger.warn(getMessage('commitMessageDiffTooLarge', truncated.originalLines, settings.maxDiffLines));
   }
   return {
     kind: 'diff',
@@ -1792,7 +1786,7 @@ function maybeWarnOnValidationFailure(
   if (issues.length === 0) {
     return;
   }
-  void vscode.window.showWarningMessage(getMessage('commitMessageValidationWarning', issues.join('; ')));
+  logger.warn(getMessage('commitMessageValidationWarning', issues.join('; ')));
 }
 
 function getCommitMessagePreview(message: string): string {
@@ -1815,29 +1809,27 @@ export async function selectCommitMessageModel(): Promise<void> {
       logger.info(`${COMMIT_MESSAGE_MODEL_SELECTION_LOG_PREFIX} command cancelled`, {
         elapsedMs: Date.now() - startedAt,
       });
-      vscode.window.showInformationMessage(getMessage('requestCancelled'));
+      logger.info(getMessage('requestCancelled'));
       return;
     }
     if (selection.kind === 'noModels') {
       logger.warn(`${COMMIT_MESSAGE_MODEL_SELECTION_LOG_PREFIX} command found no models`, {
         elapsedMs: Date.now() - startedAt,
       });
-      vscode.window.showWarningMessage(getMessage('commitMessageNoModel'));
+      logger.warn(getMessage('commitMessageNoModel'));
       return;
     }
     logger.info(`${COMMIT_MESSAGE_MODEL_SELECTION_LOG_PREFIX} command selected model`, {
       elapsedMs: Date.now() - startedAt,
       model: toModelLogPayload(selection.model),
     });
-    vscode.window.showInformationMessage(
-      getMessage('commitMessageModelSaved', `${selection.model.vendor} · ${selection.model.name}`),
-    );
+    logger.info(getMessage('commitMessageModelSaved', `${selection.model.vendor} · ${selection.model.name}`));
   } catch (error: unknown) {
     if (isRequestCancelledError(error)) {
       logger.info(`${COMMIT_MESSAGE_MODEL_SELECTION_LOG_PREFIX} command cancelled by exception`, {
         elapsedMs: Date.now() - startedAt,
       });
-      vscode.window.showInformationMessage(getMessage('requestCancelled'));
+      logger.info(getMessage('requestCancelled'));
       return;
     }
     logger.error(`${COMMIT_MESSAGE_MODEL_SELECTION_LOG_PREFIX} command failed`, {
@@ -1846,7 +1838,7 @@ export async function selectCommitMessageModel(): Promise<void> {
     });
     logger.error('Failed to select commit message model.', error);
     const detail = formatErrorDetail(error);
-    vscode.window.showErrorMessage(getMessage('commitMessageModelSelectionFailed', detail));
+    logger.error(getMessage('commitMessageModelSelectionFailed', detail));
   }
 }
 
@@ -1854,16 +1846,16 @@ export async function generateCommitMessage(commandContext?: unknown): Promise<v
   try {
     await vscode.window.withProgress(
       {
-        location: vscode.ProgressLocation.Notification,
+        location: vscode.ProgressLocation.Window,
         title: getMessage('commitMessageGenerating'),
-        cancellable: true,
       },
       async (progress, token) => {
         const reportProgress = (message: string, increment: number): void => {
+          logger.info(message);
           progress.report({ message, increment });
         };
 
-        // Yield once so progress UI can render immediately after button click.
+        // 让状态栏在开始读取仓库前显示生成进度。
         reportProgress(getMessage('commitMessageProgressCheckingRepo'), 1);
         await Promise.resolve();
         throwIfCancelled(token);
@@ -1871,7 +1863,7 @@ export async function generateCommitMessage(commandContext?: unknown): Promise<v
         const repo = await getGitRepository(commandContext);
         throwIfCancelled(token);
         if (!repo) {
-          vscode.window.showWarningMessage(getMessage('commitMessageNoGitRepo'));
+          logger.warn(getMessage('commitMessageNoGitRepo'));
           return;
         }
 
@@ -1879,7 +1871,7 @@ export async function generateCommitMessage(commandContext?: unknown): Promise<v
         const diff = await getDiff(repo);
         throwIfCancelled(token);
         if (diff.trim().length === 0) {
-          vscode.window.showInformationMessage(getMessage('commitMessageNoChanges'));
+          logger.info(getMessage('commitMessageNoChanges'));
           return;
         }
 
@@ -1887,11 +1879,11 @@ export async function generateCommitMessage(commandContext?: unknown): Promise<v
         const selection = await selectModel(true, false, token);
         throwIfCancelled(token);
         if (selection.kind === 'cancelled') {
-          vscode.window.showInformationMessage(getMessage('requestCancelled'));
+          logger.info(getMessage('requestCancelled'));
           return;
         }
         if (selection.kind === 'noModels') {
-          vscode.window.showWarningMessage(getMessage('commitMessageNoModel'));
+          logger.warn(getMessage('commitMessageNoModel'));
           return;
         }
 
@@ -1947,18 +1939,16 @@ export async function generateCommitMessage(commandContext?: unknown): Promise<v
 
         repo.inputBox.value = normalizedMessage;
         progress.report({ increment: 40 });
-        vscode.window.showInformationMessage(
-          getMessage('commitMessageGenerated', getCommitMessagePreview(normalizedMessage)),
-        );
+        logger.info(getMessage('commitMessageGenerated', getCommitMessagePreview(normalizedMessage)));
       },
     );
   } catch (error: unknown) {
     if (isRequestCancelledError(error)) {
-      vscode.window.showInformationMessage(getMessage('requestCancelled'));
+      logger.info(getMessage('requestCancelled'));
       return;
     }
     logger.error('Failed to generate commit message.', error);
     const detail = formatErrorDetail(error);
-    vscode.window.showErrorMessage(getMessage('commitMessageFailed', detail));
+    logger.error(getMessage('commitMessageFailed', detail));
   }
 }
