@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-09T23:11:09.902Z",
-  "generatedAtBeijing": "2026年12月10日 07:11:09",
-  "sourceGeneratedAt": "2026-12-04T16:42:15.083Z",
-  "sourceGeneratedAtBeijing": "2026年12月5日 00:42:15",
-  "sourceMetricsGeneratedAt": "2026-12-09T23:10:17.977Z",
-  "sourceMetricsGeneratedAtBeijing": "2026年12月10日 07:10:17",
+  "generatedAt": "2026-12-11T01:14:43.620Z",
+  "generatedAtBeijing": "2026年12月11日 09:14:43",
+  "sourceGeneratedAt": "2026-12-11T01:13:44.348Z",
+  "sourceGeneratedAtBeijing": "2026年12月11日 09:13:44",
+  "sourceMetricsGeneratedAt": "2026-12-11T01:13:48.033Z",
+  "sourceMetricsGeneratedAtBeijing": "2026年12月11日 09:13:48",
   "summary": {
-    "openrouterProviderCount": 129,
+    "openrouterProviderCount": 130,
     "metricsProviderCount": 56,
     "resolvedMetricsProviderCount": 56,
     "unresolvedMetricsProviderCount": 0,
@@ -1111,7 +1111,7 @@
       "providerId": null,
       "officialWebsiteUrl": "https://inference.net",
       "pricingPageUrl": "https://inference.net/subscription/",
-      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.103 / $0.007 / $0.60）",
+      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $5 / $0.103 / $0.007）",
       "blocked": false
     },
     {

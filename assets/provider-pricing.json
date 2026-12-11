@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T16:22:24.093Z",
+  "updatedAt": "2026-12-11T01:13:44.348Z",
   "providers": [
     {
       "provider": "aliyun-ai",
@@ -1500,9 +1500,7 @@
             "使用 LingClaw 构建个人助理"
           ]
         }
-      ],
-      "staleReason": "最近一次抓取解析失败，当前展示的是上次成功抓取结果，可能信息已过时。",
-      "staleFailure": "x-aio: fetch failed; Playwright fallback failed: page.goto: net::ERR_NAME_NOT_RESOLVED at https://code.x-aio.com/ Call log: - navigating to \"https://code.x-aio.com/\", waiting until \"domcontentloaded\""
+      ]
     },
     {
       "provider": "xfyun-ai",
@@ -1719,7 +1717,6 @@
     }
   ],
   "failures": [
-    "x-aio: fetch failed; Playwright fallback failed: page.goto: net::ERR_NAME_NOT_RESOLVED at https://code.x-aio.com/\nCall log:\n  - navigating to \"https://code.x-aio.com/\", waiting until \"domcontentloaded\"\n",
     "stepfun-step-plan: page.waitForFunction: Timeout 25000ms exceeded."
   ]
 }
