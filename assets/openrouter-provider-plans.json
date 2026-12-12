@@ -1,18 +1,18 @@
 {
-  "generatedAt": "2026-12-11T01:14:43.620Z",
-  "generatedAtBeijing": "2026年12月11日 09:14:43",
-  "sourceGeneratedAt": "2026-12-11T01:13:44.348Z",
-  "sourceGeneratedAtBeijing": "2026年12月11日 09:13:44",
-  "sourceMetricsGeneratedAt": "2026-12-11T01:13:48.033Z",
-  "sourceMetricsGeneratedAtBeijing": "2026年12月11日 09:13:48",
+  "generatedAt": "2026-12-12T01:17:10.189Z",
+  "generatedAtBeijing": "2026年12月12日 09:17:10",
+  "sourceGeneratedAt": "2026-12-11T17:39:13.252Z",
+  "sourceGeneratedAtBeijing": "2026年12月12日 01:39:13",
+  "sourceMetricsGeneratedAt": "2026-12-12T01:16:16.206Z",
+  "sourceMetricsGeneratedAtBeijing": "2026年12月12日 09:16:16",
   "summary": {
     "openrouterProviderCount": 130,
-    "metricsProviderCount": 56,
-    "resolvedMetricsProviderCount": 56,
+    "metricsProviderCount": 57,
+    "resolvedMetricsProviderCount": 57,
     "unresolvedMetricsProviderCount": 0,
     "structuredProviderCount": 8,
-    "heuristicProviderCount": 8,
-    "providersWithPlans": 16,
+    "heuristicProviderCount": 9,
+    "providersWithPlans": 17,
     "pendingCount": 40,
     "blockedPendingCount": 2,
     "probeConcurrency": 4,
@@ -372,6 +372,58 @@
       "privacyPolicyUrl": "https://fireworks.ai/privacy-policy",
       "termsOfServiceUrl": "https://fireworks.ai/terms-of-service",
       "statusPageUrl": "https://status.fireworks.ai/",
+      "parseMode": "official-website-heuristic"
+    },
+    {
+      "slug": "inference-net",
+      "openrouterName": "InferenceNet",
+      "providerId": null,
+      "plans": [
+        {
+          "name": "Starter",
+          "currentPrice": 20,
+          "currentPriceText": "$20/mo",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": "来源: https://inference.net/subscription/",
+          "serviceDetails": [
+            "deepseek-v4.1-flash (~12,000 turns/month)",
+            "deepseek-v4.1-flash-1017 (~12,000 turns/month)",
+            "deepseek-v4.1-flash-1017-cyber (~10,000 turns/month)",
+            "glm-5.3-flash (~9,100 turns/month)",
+            "+16 more included models",
+            "Up to 2 concurrent full-speed requests"
+          ]
+        },
+        {
+          "name": "Pro",
+          "currentPrice": 100,
+          "currentPriceText": "$100/mo",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": null,
+          "serviceDetails": [
+            "deepseek-v4.1-flash (~12,000 turns/month)",
+            "deepseek-v4.1-flash-1017 (~12,000 turns/month)",
+            "deepseek-v4.1-flash-1017-cyber (~10,000 turns/month)",
+            "glm-5.3-flash (~9,100 turns/month)",
+            "+16 more included models",
+            "Up to 2 concurrent full-speed requests"
+          ]
+        }
+      ],
+      "sourceUrls": [
+        "https://inference.net",
+        "https://inference.net/subscription/"
+      ],
+      "pricingPageUrl": "https://inference.net/subscription/",
+      "officialWebsiteUrl": "https://inference.net",
+      "websiteSource": "terms_of_service_url",
+      "privacyPolicyUrl": "https://inference.net/privacy-policy",
+      "termsOfServiceUrl": "https://inference.net/terms-of-service",
+      "statusPageUrl": "https://status.inference.net",
       "parseMode": "official-website-heuristic"
     },
     {
@@ -1039,7 +1091,7 @@
       "providerId": null,
       "officialWebsiteUrl": "https://deepinfra.com",
       "pricingPageUrl": "https://deepinfra.com/pricing",
-      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $107 / $0.20 / $0.006）",
+      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.20 / $0.006 / $0.098）",
       "blocked": false
     },
     {
@@ -1103,15 +1155,6 @@
       "officialWebsiteUrl": "https://inferact.ai",
       "pricingPageUrl": "https://inferact.ai/pricing",
       "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $1.400 / $0.260 / $4.400）",
-      "blocked": false
-    },
-    {
-      "slug": "inference-net",
-      "openrouterName": "InferenceNet",
-      "providerId": null,
-      "officialWebsiteUrl": "https://inference.net",
-      "pricingPageUrl": "https://inference.net/subscription/",
-      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $5 / $0.103 / $0.007）",
       "blocked": false
     },
     {
@@ -1196,12 +1239,21 @@
       "blocked": false
     },
     {
+      "slug": "open-inference",
+      "openrouterName": "OpenInference",
+      "providerId": null,
+      "officialWebsiteUrl": "https://www.openinference.ai",
+      "pricingPageUrl": "https://www.openinference.ai",
+      "reason": "官网价格页探测失败：https://www.openinference.ai/pricing: HTTP 404",
+      "blocked": false
+    },
+    {
       "slug": "parasail",
       "openrouterName": "Parasail",
       "providerId": null,
       "officialWebsiteUrl": "https://parasail.io",
       "pricingPageUrl": "https://www.parasail.io/pricing",
-      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.30 / $1.20 / $0.006）",
+      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.08 / $0.45 / $0.04）",
       "blocked": false
     },
     {
