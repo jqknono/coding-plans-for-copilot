@@ -22,7 +22,6 @@ const {
   parseJdCloudCodingPlansFromDocsText,
   parseJdCloudCodingPlansFromPageHtml,
   parseJdCloudCodingPlansFromText,
-  parseStepfunPlansFromRenderedText,
   parseXfyunCodingPlansFromHtml,
   parseBaiduCodingPlansFromHtml,
   buildXAioPlansFromBundle,
@@ -79,6 +78,7 @@ test('parseFetchArgs returns help before validating other arguments', () => {
 
 for (const [name, argv, message] of [
   ['an unknown provider id', ['--provider', 'no-such-provider'], /unknown provider id: no-such-provider/],
+  ['the retired StepFun plan id', ['--provider', 'stepfun-step-plan'], /unknown provider id: stepfun-step-plan/],
   ['a missing provider value', ['--provider'], /--provider requires a provider id/],
   ['an empty inline provider value', ['--provider='], /--provider requires a provider id/],
   ['a flag in place of a provider value', ['--provider', '--verbose'], /--provider requires a provider id/],
@@ -1316,43 +1316,6 @@ test('buildXAioPlansFromBundle reads monthly plan prices from app chunk', () => 
       { name: 'Pro（专业版）', currentPriceText: '¥360/月', notes: '首购优惠：¥180/月' },
     ],
   );
-});
-
-test('parseStepfunPlansFromRenderedText reads single-price Credit tiers', () => {
-  const pageText = `
-    Step Plan 套餐方案 月付 Mini ¥49 足量起步 400M Credits月使用量 新用户 15 天内免费体验
-    Plus ¥99 主力日用 首三月专享 1,600M Credits月使用量 优先 API 速率
-    Pro ¥199 专业优选 8000M Credits月使用量
-    Max ¥699 全能尊享 40000M Credits月使用量 统一 Credit 额度体系
-  `;
-  const plans = parseStepfunPlansFromRenderedText(pageText);
-  assert.equal(plans.length, 4);
-  assert.deepEqual(
-    plans.map((plan) => ({
-      name: plan.name,
-      currentPriceText: plan.currentPriceText,
-      originalPriceText: plan.originalPriceText,
-    })),
-    [
-      { name: 'Mini', currentPriceText: '¥49/月', originalPriceText: null },
-      { name: 'Plus', currentPriceText: '¥99/月', originalPriceText: null },
-      { name: 'Pro', currentPriceText: '¥199/月', originalPriceText: null },
-      { name: 'Max', currentPriceText: '¥699/月', originalPriceText: null },
-    ],
-  );
-  assert.match(plans[0].notes, /15 天内免费体验/);
-  assert.match(plans[0].serviceDetails.join('\n'), /400M Credits/);
-  assert.match(plans[1].notes, /首三月专享/);
-  assert.match(plans[1].serviceDetails.join('\n'), /1,600M Credits/);
-});
-
-test('parseStepfunPlansFromRenderedText still reads legacy dual-price layout', () => {
-  const pageText =
-    'Step Plan Flash Mini ¥25 ¥49 每 5 小时 100 次 Prompt Flash Plus ¥49 ¥99 Flash Pro ¥99 ¥199 Flash Max ¥349 ¥699 开发者评价';
-  const plans = parseStepfunPlansFromRenderedText(pageText);
-  assert.equal(plans.length, 4);
-  assert.equal(plans[0].currentPrice, 25);
-  assert.equal(plans[0].originalPrice, 49);
 });
 
 const {

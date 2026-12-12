@@ -32,7 +32,6 @@ const PROVIDER_IDS = {
   GITHUB_COPILOT: 'github-copilot',
   HUAWEI_TOKEN: 'huawei-token-plan',
   MTHREADS: 'mthreads-coding-plan',
-  STEPFUN: 'stepfun-step-plan',
   CUCLOUD: 'cucloud-coding-plan',
   SCNET: 'scnet-coding-plan',
   CEREBRAS_CODE: 'cerebras-code',
@@ -4687,91 +4686,6 @@ async function parseMthreadsCodingPlans() {
   };
 }
 
-function parseStepfunPlansFromRenderedText(pageText) {
-  const text = normalizeText(pageText);
-  if (!/Step\s*Plan/i.test(text) || !/(?:Flash\s+)?Mini/i.test(text)) {
-    return [];
-  }
-
-  const tierSpecs = [
-    ['Mini', ['Plus', '统一 Credit', '开发者评价']],
-    ['Plus', ['Pro', '统一 Credit', '开发者评价']],
-    ['Pro', ['Max', '统一 Credit', '开发者评价']],
-    ['Max', ['统一 Credit', '开发者评价', '如需企业']],
-  ];
-  const plans = [];
-  for (const [tier, nextLabels] of tierSpecs) {
-    const segment = extractPlanSegment(text, tier, nextLabels);
-    if (!segment) {
-      continue;
-    }
-    const dualPriceMatch = segment.match(/¥\s*([0-9]+(?:\.[0-9]+)?)\s*¥\s*([0-9]+(?:\.[0-9]+)?)/);
-    const singlePriceMatch = segment.match(/¥\s*([0-9]+(?:\.[0-9]+)?)/);
-    if (!dualPriceMatch && !singlePriceMatch) {
-      continue;
-    }
-    const currentPrice = Number(dualPriceMatch ? dualPriceMatch[1] : singlePriceMatch[1]);
-    const originalPrice = dualPriceMatch ? Number(dualPriceMatch[2]) : null;
-    const promptMatch = segment.match(/每\s*5\s*小时\s*([0-9,]+)\s*次\s*Prompt/i);
-    const callMatch = segment.match(/[（(]\s*[～~]?\s*([0-9,]+)\s*次模型调用\s*[）)]/);
-    const creditsMatch = segment.match(/([0-9][0-9,]*M)\s*Credits\s*月使用量/i);
-    const notes = [
-      /已售罄/.test(segment) ? '当前页面显示已售罄' : null,
-      /新用户\s*15\s*天内免费体验/.test(segment) ? '新用户 15 天内免费体验' : null,
-      /首三月专享/.test(segment) ? '首三月专享' : null,
-      !/已售罄|免费体验|首三月/.test(segment) && dualPriceMatch ? '限时优惠' : null,
-    ]
-      .filter(Boolean)
-      .join('；');
-
-    plans.push(
-      asPlan({
-        name: tier,
-        currentPriceText: `¥${formatAmount(currentPrice)}/月`,
-        currentPrice,
-        originalPriceText: Number.isFinite(originalPrice) ? `¥${formatAmount(originalPrice)}/月` : null,
-        originalPrice: Number.isFinite(originalPrice) ? originalPrice : null,
-        unit: '月',
-        notes: notes || null,
-        serviceDetails: [
-          '支持所有旗舰模型',
-          '支持智能路由',
-          creditsMatch ? `月使用量: ${creditsMatch[1]} Credits` : null,
-          promptMatch ? `每 5 小时 ${promptMatch[1]} 次 Prompt` : null,
-          callMatch ? `约 ${callMatch[1]} 次模型调用` : null,
-          '覆盖多款 MCP 工具',
-          /2\s*倍\s*OpenAI\s*Go/.test(segment) ? '2 倍 OpenAI Go 套餐用量' : null,
-          /优先 API 速率/.test(segment) ? '优先 API 速率' : null,
-          /优先技术支持/.test(segment) ? '优先技术支持' : null,
-          /多设备登录/.test(segment) ? '多设备登录' : null,
-        ],
-      }),
-    );
-  }
-  return dedupePlans(plans);
-}
-
-async function parseStepfunStepPlans() {
-  const pageUrl = 'https://platform.stepfun.com/step-plan?channel=step-dev';
-  const { text } = await fetchRenderedPageText(pageUrl, 'StepFun Step Plan parser', {
-    waitForText:
-      /(?:Flash\s+)?Mini[\s\S]*¥\s*[0-9]+[\s\S]*(?:Flash\s+)?Max[\s\S]*¥\s*[0-9]+/,
-    waitForTimeoutMs: 25_000,
-    timeoutMs: 30_000,
-  });
-  const plans = parseStepfunPlansFromRenderedText(text);
-  if (plans.length === 0) {
-    throw new Error('Unable to parse StepFun monthly plan cards');
-  }
-
-  return {
-    provider: PROVIDER_IDS.STEPFUN,
-    sourceUrls: unique([pageUrl]),
-    fetchedAt: new Date().toISOString(),
-    plans,
-  };
-}
-
 async function parseCucloudCodingPlans() {
   const pageUrl = 'https://www.cucloud.cn/activity/kickoffseason.html';
   const activityPattern = /Coding\s*Plan免费领|万份Coding\s*Plan/;
@@ -5214,7 +5128,6 @@ function getPricingTasks() {
     { provider: PROVIDER_IDS.GITHUB_COPILOT, fn: parseGithubCopilotPlans },
     { provider: PROVIDER_IDS.HUAWEI_TOKEN, fn: parseHuaweiTokenPlans },
     { provider: PROVIDER_IDS.MTHREADS, fn: parseMthreadsCodingPlans },
-    { provider: PROVIDER_IDS.STEPFUN, fn: parseStepfunStepPlans },
     { provider: PROVIDER_IDS.CUCLOUD, fn: parseCucloudCodingPlans },
     { provider: PROVIDER_IDS.SCNET, fn: parseScnetCodingPlans },
     { provider: PROVIDER_IDS.CEREBRAS_CODE, fn: parseCerebrasCodePlans },
@@ -5469,7 +5382,6 @@ module.exports = {
   parseJdCloudCodingPlansFromDocsText,
   parseJdCloudCodingPlansFromPageHtml,
   parseJdCloudCodingPlansFromText,
-  parseStepfunPlansFromRenderedText,
   parseVolcPlansFromUidlJson,
   parseXfyunCodingPlansFromHtml,
   parseBaiduCodingPlansFromHtml,

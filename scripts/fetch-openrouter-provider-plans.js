@@ -40,7 +40,6 @@ const OPENROUTER_TO_PRICING_PROVIDER = {
   qianfan: 'baidu-qianfan-ai',
   tencent: 'tencent-cloud-ai',
   hunyuan: 'tencent-cloud-ai',
-  stepfun: 'stepfun-step-plan',
   chutes: 'chutes-ai',
   cerebras: 'cerebras-code',
 };
@@ -65,6 +64,7 @@ const PRICING_PAGE_OVERRIDES = {
 const PROVIDER_PENDING_OVERRIDES = {
   gmicloud: '仅提供 GPU 云计算按时计费（$/GPU-hour），无套餐订阅',
   'google-vertex': '云平台按量计费 + $300 免费试用额度，无套餐订阅',
+  stepfun: 'StepFun Step Plan 已停止抓取',
 };
 
 const PRICING_PATH_CANDIDATES = [
