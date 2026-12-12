@@ -1,0 +1,112 @@
+{
+  "date": "2026-12-12",
+  "generatedAt": "2026-12-12T21:43:28.556Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 58,
+    "postsAfterKeywordFilter": 27,
+    "relevantPosts": 2,
+    "discussionsCreated": 2,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "Google Gemini": 1,
+      "GLM, Kimi": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1264179",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1264179",
+      "title": "编程中使用 Gemini neon，Pro 套餐额度不够用，我是怎么缓解的？",
+      "content": "99 刀拿下哈基米的 Pro 套餐，高强度使用了一周的 Gemini，体感上挺不错，但额度消耗得有点快，不够用。 于是就研究了这么一个网页端结合本地的协同工作流，尽量减少本地 agy 的额度消耗。 首先，谷歌的 Pro 套餐，网页端额度和 agy 额度是分开的。同时 Pro 套餐提供了一个 5TB 的云盘。 我把代码实时同步到云盘当中，二者就可以协同对一个项目进行协作了。 我会通过网页端进行整体思考规划， 让 neon 去读取我同步到的项目，高强度 neon 进行对话，把执行的思路完全理清楚，不使用本地 agy 进行思考， 这样子可以把思考和执行给分开， 减少本地额度的消耗。最后把思考的产物，也就是我们要执行的过程，写入保存到云盘，并同步到本地项目中。 我再让本地的 agy 去读取执行手册，完成任务目标， 最后去检查效果，同时代码也同步到网盘，再和网页端的 neon 去沟通。这样一个项目的两端协同工作流就转起来了。 刚开始执行的时候有一个小问题：本地的谷歌云盘同步是进行文件夹全量同步的，无法排除指定文件夹，如果使用云盘同步，它会把一些 node_module 类似的、被 Git 排除掉",
+      "author": "narmgalaxy",
+      "createdAt": "2026-12-12T13:18:27.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.85,
+        "supplier": "Google Gemini",
+        "supplierCategory": "international-provider",
+        "sentiment": "positive",
+        "sentimentConfidence": 0.65,
+        "summary": "作者分享99美元购买Gemini Pro套餐后高强度编程一周额度不足的体验，并介绍了利用网页端与本地agy分离额度、通过云盘同步代码的协同工作流来缓解额度消耗的方法。",
+        "topics": [
+          "Pro套餐",
+          "额度消耗",
+          "使用体验",
+          "协同工作流",
+          "经验分享"
+        ],
+        "planMentioned": "Gemini Pro套餐",
+        "language": "zh",
+        "category": "经验分享"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/532",
+      "analyzedAt": "2026-12-12T21:54:19.656Z"
+    },
+    {
+      "id": "v2ex-1264144",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1264144",
+      "title": "GLM V2 Pro 套餐有人要吗？",
+      "content": "GLM Coding Plan V2 Pro ，如题，需要联系 am9ubnk2MDE1QGljbG91ZC5jb20= 工作变动，用不上了，可以出了，可以带价问 我也不清楚多少价格合适，v 友们可以给点建议 另，还有一个 Kimi 的老套餐，好像说是都可以升级老套餐",
+      "author": "jonny6015",
+      "createdAt": "2026-12-12T10:30:55.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.9,
+        "supplier": "GLM, Kimi",
+        "supplierCategory": "chinese-provider",
+        "sentiment": "neutral",
+        "sentimentConfidence": 0.8,
+        "summary": "有人要GLM V2 Pro套餐，询问价格并请教建议，还提到可升级老Kimi套餐",
+        "topics": [
+          "定价",
+          "套餐",
+          "升级"
+        ],
+        "planMentioned": "GLM V2 Pro",
+        "language": "zh",
+        "category": "社区资讯"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/533",
+      "analyzedAt": "2026-12-12T21:54:24.315Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/t/3351639.json → 403",
+    "linuxdo: https://linux.do/t/3351635.json → 403",
+    "linuxdo: https://linux.do/t/3351622.json → 403",
+    "linuxdo: https://linux.do/t/3351611.json → 403",
+    "linuxdo: https://linux.do/t/3351603.json → 403",
+    "linuxdo: https://linux.do/t/3351597.json → 403",
+    "linuxdo: https://linux.do/t/3351596.json → 403",
+    "linuxdo: https://linux.do/t/3351594.json → 403",
+    "linuxdo: https://linux.do/t/3351586.json → 403",
+    "linuxdo: https://linux.do/t/3351542.json → 403",
+    "linuxdo: https://linux.do/t/3351519.json → 403"
+  ]
+}
