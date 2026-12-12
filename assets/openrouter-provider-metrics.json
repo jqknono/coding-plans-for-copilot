@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-12T01:16:16.206Z",
-  "generatedAtBeijing": "2026年12月12日 09:16:16",
+  "generatedAt": "2026-12-12T23:46:43.032Z",
+  "generatedAtBeijing": "2026年12月13日 07:46:43",
   "captureWindow": {
     "timezone": "Asia/Shanghai",
     "targetLocalTime": "16:00",
@@ -22,14 +22,14 @@
     ],
     "modelsPerOrganization": 5,
     "modelMaxAgeDays": 180,
-    "modelCreatedAfter": "2026-06-15T01:16:14.000Z",
+    "modelCreatedAfter": "2026-06-15T23:46:40.000Z",
     "endpointConcurrency": 4,
     "baseUrl": "https://openrouter.ai/api/v1"
   },
   "summary": {
     "organizationCount": 11,
     "modelCount": 25,
-    "providerEndpointCount": 203
+    "providerEndpointCount": 201
   },
   "exchangeRates": {
     "USD_CNY": {
@@ -37,7 +37,7 @@
       "quote": "CNY",
       "rate": 6.692041,
       "source": "https://open.er-api.com/v6/latest/USD",
-      "fetchedAt": "2026-12-12T01:16:14.572Z",
+      "fetchedAt": "2026-12-12T23:46:40.705Z",
       "providerTimestamp": "Sat, 12 Dec 2026 00:02:32 +0000"
     }
   },
@@ -57,33 +57,33 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 599,
-            "p75": 896,
-            "p90": 1747.800000000001,
-            "p99": 4582.09
+            "p50": 4247,
+            "p75": 4381,
+            "p90": 8223,
+            "p99": 8552.720000000001
           },
           "throughput_last_30m": {
-            "p50": 113,
-            "p75": 82,
-            "p90": 59,
-            "p99": 19
+            "p50": 5,
+            "p75": 4,
+            "p90": 4,
+            "p99": 3
           },
           "context_length": 1000000,
           "max_completion_tokens": 393216,
           "pricing": {
-            "prompt": 1.698e-7,
-            "input_cache_read": 3.6e-9,
+            "prompt": 8.46e-8,
+            "input_cache_read": 1.8e-9,
             "input_cache_write": null,
-            "completion": 6.786e-7,
+            "completion": 3.39e-7,
             "has_input_cache_read_discount": true,
-            "input_cache_read_discount_rate": 0.9787985865724381,
+            "input_cache_read_discount_rate": 0.9787234042553191,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 0.0000011363085618,
-              "input_cache_read": 2.40913476e-8,
+              "prompt": 5.661466686e-7,
+              "input_cache_read": 1.20456738e-8,
               "input_cache_write": null,
-              "completion": 0.0000045412190226
+              "completion": 0.000002268601899
             }
           },
           "supports_implicit_caching": true
@@ -96,16 +96,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 828,
-            "p75": 1249,
-            "p90": 1817,
-            "p99": 4271.450000000001
+            "p50": 328,
+            "p75": 510,
+            "p90": 1055,
+            "p99": 3533.9000000000015
           },
           "throughput_last_30m": {
-            "p50": 30,
-            "p75": 20,
-            "p90": 17,
-            "p99": 13
+            "p50": 82,
+            "p75": 67,
+            "p90": 56,
+            "p99": 32
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -135,33 +135,33 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1138,
-            "p75": 2547,
-            "p90": 3940,
-            "p99": 7276.260000000002
+            "p50": 1818,
+            "p75": 3059.25,
+            "p90": 4057,
+            "p99": 9234.440000000002
           },
           "throughput_last_30m": {
-            "p50": 125,
-            "p75": 83,
-            "p90": 52,
-            "p99": 20
+            "p50": 133,
+            "p75": 79,
+            "p90": 42,
+            "p99": 15
           },
           "context_length": 1048576,
           "max_completion_tokens": 393216,
           "pricing": {
-            "prompt": 1.498e-7,
-            "input_cache_read": 3.21e-9,
+            "prompt": 7.98e-8,
+            "input_cache_read": 1.71e-9,
             "input_cache_write": null,
-            "completion": 6.0455e-7,
+            "completion": 3.2205e-7,
             "has_input_cache_read_discount": true,
             "input_cache_read_discount_rate": 0.9785714285714285,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 0.0000010024677418,
-              "input_cache_read": 2.148145161e-8,
+              "prompt": 5.340248718e-7,
+              "input_cache_read": 1.144339011e-8,
               "input_cache_write": null,
-              "completion": 0.0000040456733865499996
+              "completion": 0.00000215517180405
             }
           },
           "supports_implicit_caching": true
@@ -174,16 +174,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 217,
-            "p75": 334,
-            "p90": 522,
-            "p99": 1454.7000000000007
+            "p50": 255,
+            "p75": 384,
+            "p90": 648.9000000000005,
+            "p99": 2675.419999999993
           },
           "throughput_last_30m": {
-            "p50": 687,
-            "p75": 424,
-            "p90": 249,
-            "p99": 60.5
+            "p50": 699,
+            "p75": 406,
+            "p90": 241,
+            "p99": 99
           },
           "context_length": 1048576,
           "max_completion_tokens": 262144,
@@ -213,16 +213,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 929.5,
-            "p75": 1315,
-            "p90": 1911,
-            "p99": 7035.490000000009
+            "p50": 1030,
+            "p75": 1461,
+            "p90": 2232,
+            "p99": 9602.54
           },
           "throughput_last_30m": {
-            "p50": 111,
-            "p75": 83,
-            "p90": 55,
-            "p99": 25
+            "p50": 116,
+            "p75": 82,
+            "p90": 51.10000000000002,
+            "p99": 18
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -252,16 +252,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 390,
-            "p75": 642.25,
-            "p90": 1053.9000000000005,
-            "p99": 2717.7100000000028
+            "p50": 405,
+            "p75": 651,
+            "p90": 1019.9000000000005,
+            "p99": 3193.0800000000017
           },
           "throughput_last_30m": {
-            "p50": 83.5,
-            "p75": 63,
+            "p50": 82,
+            "p75": 62,
             "p90": 50,
-            "p99": 29
+            "p99": 22
           },
           "context_length": 1048576,
           "max_completion_tokens": 384000,
@@ -291,16 +291,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 543.5,
-            "p75": 850,
-            "p90": 1276.9000000000005,
-            "p99": 2662.5300000000025
+            "p50": 504,
+            "p75": 826,
+            "p90": 1286.9000000000005,
+            "p99": 2757.1600000000035
           },
           "throughput_last_30m": {
-            "p50": 257,
+            "p50": 248,
             "p75": 202,
-            "p90": 134,
-            "p99": 61
+            "p90": 138,
+            "p99": 54
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -330,16 +330,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 443,
-            "p75": 625.25,
-            "p90": 823.1999999999998,
-            "p99": 1354.1500000000005
+            "p50": 937,
+            "p75": 1358,
+            "p90": 1786.800000000001,
+            "p99": 3324.7999999999993
           },
           "throughput_last_30m": {
-            "p50": 411,
-            "p75": 237,
-            "p90": 162,
-            "p99": 74
+            "p50": 298,
+            "p75": 175,
+            "p90": 109,
+            "p99": 46
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -369,16 +369,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 630,
-            "p75": 951,
-            "p90": 1378.800000000001,
-            "p99": 3118.260000000002
+            "p50": 536,
+            "p75": 883.25,
+            "p90": 1359,
+            "p99": 3375
           },
           "throughput_last_30m": {
-            "p50": 116,
-            "p75": 92,
-            "p90": 71,
-            "p99": 42
+            "p50": 133,
+            "p75": 102,
+            "p90": 78,
+            "p99": 43
           },
           "context_length": 1048576,
           "max_completion_tokens": 393216,
@@ -408,16 +408,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 950,
-            "p75": 1194,
-            "p90": 1442,
-            "p99": 2182.3600000000006
+            "p50": 768,
+            "p75": 1005,
+            "p90": 1284,
+            "p99": 2361.2700000000004
           },
           "throughput_last_30m": {
-            "p50": 166,
-            "p75": 120,
-            "p90": 87,
-            "p99": 45
+            "p50": 191,
+            "p75": 132,
+            "p90": 89,
+            "p99": 47
           },
           "context_length": 1048576,
           "max_completion_tokens": 393216,
@@ -447,16 +447,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 627,
-            "p75": 1008,
-            "p90": 1470,
-            "p99": 5491.810000000001
+            "p50": 683,
+            "p75": 1070,
+            "p90": 2124.7000000000016,
+            "p99": 10503.54
           },
           "throughput_last_30m": {
-            "p50": 180,
-            "p75": 128,
+            "p50": 185,
+            "p75": 131,
             "p90": 85,
-            "p99": 38
+            "p99": 21
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -486,33 +486,33 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 205,
-            "p75": 320,
-            "p90": 602,
-            "p99": 1930.170000000002
+            "p50": 324,
+            "p75": 533,
+            "p90": 865,
+            "p99": 2565.170000000002
           },
           "throughput_last_30m": {
-            "p50": 208,
-            "p75": 147,
-            "p90": 99,
-            "p99": 45
+            "p50": 213,
+            "p75": 161,
+            "p90": 120,
+            "p99": 64
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
           "pricing": {
-            "prompt": 2.8e-7,
-            "input_cache_read": 5.6e-9,
+            "prompt": 1.8e-7,
+            "input_cache_read": 3.6e-9,
             "input_cache_write": null,
-            "completion": 0.00000112,
+            "completion": 7.2e-7,
             "has_input_cache_read_discount": true,
             "input_cache_read_discount_rate": 0.98,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 0.00000187377148,
-              "input_cache_read": 3.7475429599999994e-8,
+              "prompt": 0.00000120456738,
+              "input_cache_read": 2.40913476e-8,
               "input_cache_write": null,
-              "completion": 0.00000749508592
+              "completion": 0.00000481826952
             }
           },
           "supports_implicit_caching": true
@@ -523,18 +523,18 @@
           "tag": "featherless/fp8",
           "quantization": "fp8",
           "status": 0,
-          "uptime_last_30m": null,
+          "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 2137.5,
-            "p75": 2488.25,
-            "p90": 3647.3999999999996,
-            "p99": 10595.550000000007
+            "p50": 1440,
+            "p75": 1916.75,
+            "p90": 2364.1,
+            "p99": 4143.159999999998
           },
           "throughput_last_30m": {
-            "p50": 24,
-            "p75": 21.25,
-            "p90": 18.3,
-            "p99": 11.04
+            "p50": 62.5,
+            "p75": 48.25,
+            "p90": 34.3,
+            "p99": 21.43
           },
           "context_length": 262144,
           "max_completion_tokens": 32768,
@@ -559,38 +559,38 @@
         {
           "providerName": "Fireworks",
           "providerSlug": "fireworks",
-          "tag": "fireworks/us",
+          "tag": "fireworks/ultrafast",
           "quantization": "unknown",
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 418,
-            "p75": 629.25,
-            "p90": 941.6999999999998,
-            "p99": 2416.34
+            "p50": 288,
+            "p75": 554,
+            "p90": 849,
+            "p99": 1307.4
           },
           "throughput_last_30m": {
-            "p50": 186,
-            "p75": 141,
-            "p90": 107,
-            "p99": 58.61
+            "p50": 295,
+            "p75": 155,
+            "p90": 107.4,
+            "p99": 91
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
           "pricing": {
-            "prompt": 4.5e-7,
-            "input_cache_read": 9e-9,
+            "prompt": 0.0000012,
+            "input_cache_read": 2.4e-8,
             "input_cache_write": null,
-            "completion": 0.0000018,
+            "completion": 0.0000048,
             "has_input_cache_read_discount": true,
             "input_cache_read_discount_rate": 0.98,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 0.00000301141845,
-              "input_cache_read": 6.022836899999999e-8,
+              "prompt": 0.000008030449199999999,
+              "input_cache_read": 1.60608984e-7,
               "input_cache_write": null,
-              "completion": 0.0000120456738
+              "completion": 0.000032121796799999997
             }
           },
           "supports_implicit_caching": true
@@ -603,16 +603,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 418,
-            "p75": 455.25,
-            "p90": 632,
-            "p99": 3530.610000000004
+            "p50": 454,
+            "p75": 644,
+            "p90": 970.8000000000011,
+            "p99": 4317.9000000000015
           },
           "throughput_last_30m": {
-            "p50": 104,
-            "p75": 84,
-            "p90": 64,
-            "p99": 31.909999999999997
+            "p50": 95,
+            "p75": 69,
+            "p90": 53,
+            "p99": 37
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -642,16 +642,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 350,
-            "p75": 778,
-            "p90": 1410,
-            "p99": 3217.800000000003
+            "p50": 300,
+            "p75": 646,
+            "p90": 1027,
+            "p99": 2734.9900000000016
           },
           "throughput_last_30m": {
-            "p50": 124,
-            "p75": 94,
-            "p90": 69,
-            "p99": 29.11
+            "p50": 149,
+            "p75": 114,
+            "p90": 84,
+            "p99": 35
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -681,33 +681,33 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 273,
-            "p75": 468,
-            "p90": 727,
-            "p99": 1931.4500000000007
+            "p50": 189,
+            "p75": 340,
+            "p90": 561.9000000000005,
+            "p99": 1485.7200000000012
           },
           "throughput_last_30m": {
-            "p50": 158,
-            "p75": 127,
-            "p90": 99,
-            "p99": 54
+            "p50": 155,
+            "p75": 126,
+            "p90": 101,
+            "p99": 60
           },
           "context_length": 1040000,
           "max_completion_tokens": 943718,
           "pricing": {
-            "prompt": 8e-8,
-            "input_cache_read": 8e-9,
+            "prompt": 8.8e-8,
+            "input_cache_read": 9e-9,
             "input_cache_write": null,
-            "completion": 6.35e-7,
+            "completion": 6.98e-7,
             "has_input_cache_read_discount": true,
-            "input_cache_read_discount_rate": 0.9,
+            "input_cache_read_discount_rate": 0.8977272727272727,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 5.3536328e-7,
-              "input_cache_read": 5.3536328e-8,
+              "prompt": 5.888996079999999e-7,
+              "input_cache_read": 6.022836899999999e-8,
               "input_cache_write": null,
-              "completion": 0.000004249446035
+              "completion": 0.000004671044618
             }
           },
           "supports_implicit_caching": true
@@ -720,16 +720,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 448,
-            "p75": 618,
-            "p90": 930,
-            "p99": 2159.9900000000016
+            "p50": 470,
+            "p75": 709,
+            "p90": 1059,
+            "p99": 2745.7100000000028
           },
           "throughput_last_30m": {
-            "p50": 205,
-            "p75": 155,
-            "p90": 112,
-            "p99": 54
+            "p50": 241.5,
+            "p75": 175,
+            "p90": 119,
+            "p99": 50
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -759,16 +759,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 714,
-            "p75": 1163,
-            "p90": 1724,
-            "p99": 3804.519999999987
+            "p50": 592.5,
+            "p75": 1024.75,
+            "p90": 1730,
+            "p99": 4078.25
           },
           "throughput_last_30m": {
-            "p50": 137,
-            "p75": 99,
-            "p90": 68,
-            "p99": 25.939999999999998
+            "p50": 172,
+            "p75": 121,
+            "p90": 74,
+            "p99": 26.43
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -798,16 +798,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1126,
-            "p75": 1594.75,
-            "p90": 2054.5,
-            "p99": 4871.1999999999825
+            "p50": 372,
+            "p75": 1112,
+            "p90": 1688,
+            "p99": 2674.299999999994
           },
           "throughput_last_30m": {
-            "p50": 127,
-            "p75": 80,
-            "p90": 54,
-            "p99": 24.39
+            "p50": 173,
+            "p75": 108.25,
+            "p90": 71.30000000000001,
+            "p99": 35.730000000000004
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -837,16 +837,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 301,
-            "p75": 375,
-            "p90": 582,
-            "p99": 1940.3500000000022
+            "p50": 310,
+            "p75": 416,
+            "p90": 647.9000000000005,
+            "p99": 2001.7200000000012
           },
           "throughput_last_30m": {
-            "p50": 415,
-            "p75": 306,
-            "p90": 188.30000000000007,
-            "p99": 76.83
+            "p50": 321,
+            "p75": 258,
+            "p90": 193,
+            "p99": 86
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -876,16 +876,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1090,
-            "p75": 1437,
-            "p90": 1985,
-            "p99": 7019.330000000005
+            "p50": 553,
+            "p75": 773,
+            "p90": 1209,
+            "p99": 4370.990000000002
           },
           "throughput_last_30m": {
-            "p50": 109,
-            "p75": 80,
-            "p90": 55,
-            "p99": 22
+            "p50": 133,
+            "p75": 110,
+            "p90": 84,
+            "p99": 40
           },
           "context_length": 1048576,
           "max_completion_tokens": 131072,
@@ -910,38 +910,38 @@
         {
           "providerName": "Morph",
           "providerSlug": "morph",
-          "tag": "morph/fast",
+          "tag": "morph/fp8",
           "quantization": "fp8",
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 296,
-            "p75": 389,
-            "p90": 591,
-            "p99": 2103.630000000001
+            "p50": 385,
+            "p75": 533,
+            "p90": 782.9000000000005,
+            "p99": 2340.630000000001
           },
           "throughput_last_30m": {
-            "p50": 387,
-            "p75": 296,
-            "p90": 211,
-            "p99": 85
+            "p50": 199,
+            "p75": 157,
+            "p90": 116,
+            "p99": 58
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
           "pricing": {
-            "prompt": 6e-7,
-            "input_cache_read": 1.4e-8,
+            "prompt": 5.9e-8,
+            "input_cache_read": 5e-9,
             "input_cache_write": null,
-            "completion": 0.0000024,
+            "completion": 5.2e-7,
             "has_input_cache_read_discount": true,
-            "input_cache_read_discount_rate": 0.9766666666666667,
+            "input_cache_read_discount_rate": 0.9152542372881356,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 0.0000040152245999999996,
-              "input_cache_read": 9.368857399999999e-8,
+              "prompt": 3.94830419e-7,
+              "input_cache_read": 3.3460205e-8,
               "input_cache_write": null,
-              "completion": 0.000016060898399999998
+              "completion": 0.00000347986132
             }
           },
           "supports_implicit_caching": true
@@ -952,18 +952,18 @@
           "tag": "near-ai",
           "quantization": "unknown",
           "status": 0,
-          "uptime_last_30m": 100,
+          "uptime_last_30m": null,
           "latency_last_30m": {
-            "p50": 1388,
-            "p75": 1898,
-            "p90": 2331.8,
-            "p99": 4411.54
+            "p50": 1859,
+            "p75": 2324,
+            "p90": 3276,
+            "p99": 4950.479999999997
           },
           "throughput_last_30m": {
-            "p50": 44.5,
-            "p75": 42,
-            "p90": 37.2,
-            "p99": 22.76
+            "p50": 44,
+            "p75": 33,
+            "p90": 23.400000000000002,
+            "p99": 18
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -993,16 +993,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 318,
-            "p75": 525,
-            "p90": 868.9000000000005,
-            "p99": 2119.260000000002
+            "p50": 359,
+            "p75": 590.25,
+            "p90": 944,
+            "p99": 1945.260000000002
           },
           "throughput_last_30m": {
-            "p50": 334,
-            "p75": 237,
+            "p50": 314,
+            "p75": 235,
             "p90": 163,
-            "p99": 60
+            "p99": 54
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -1032,15 +1032,15 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 871,
-            "p75": 1109,
-            "p90": 1449.9000000000005,
-            "p99": 3802.9900000000016
+            "p50": 567,
+            "p75": 785,
+            "p90": 1120,
+            "p99": 3661.600000000006
           },
           "throughput_last_30m": {
-            "p50": 148,
-            "p75": 108,
-            "p90": 69,
+            "p50": 180,
+            "p75": 118,
+            "p90": 73,
             "p99": 30
           },
           "context_length": 1048576,
@@ -1071,16 +1071,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1537,
-            "p75": 2152.25,
-            "p90": 3253.5000000000027,
-            "p99": 8132.700000000019
+            "p50": 867.5,
+            "p75": 1170,
+            "p90": 1642.800000000001,
+            "p99": 3885.9900000000016
           },
           "throughput_last_30m": {
-            "p50": 54,
-            "p75": 40,
-            "p90": 27,
-            "p99": 11
+            "p50": 105,
+            "p75": 78,
+            "p90": 59,
+            "p99": 33
           },
           "context_length": 1048576,
           "max_completion_tokens": 131072,
@@ -1105,38 +1105,38 @@
         {
           "providerName": "Particle AI",
           "providerSlug": "particle-ai",
-          "tag": "particle-ai/us/fast",
+          "tag": "particle-ai/us/flex",
           "quantization": "unknown",
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 269,
-            "p75": 371,
-            "p90": 543,
-            "p99": 1511.3600000000006
+            "p50": 185,
+            "p75": 312,
+            "p90": 686.9000000000005,
+            "p99": 3735.720000000001
           },
           "throughput_last_30m": {
-            "p50": 411,
-            "p75": 313,
-            "p90": 223,
-            "p99": 110
+            "p50": 311,
+            "p75": 215,
+            "p90": 148,
+            "p99": 50.91
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
           "pricing": {
-            "prompt": 6e-7,
-            "input_cache_read": 1.2e-8,
+            "prompt": 4e-8,
+            "input_cache_read": 3e-9,
             "input_cache_write": null,
-            "completion": 0.0000024,
+            "completion": 7.5e-7,
             "has_input_cache_read_discount": true,
-            "input_cache_read_discount_rate": 0.98,
+            "input_cache_read_discount_rate": 0.925,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 0.0000040152245999999996,
-              "input_cache_read": 8.0304492e-8,
+              "prompt": 2.6768164e-7,
+              "input_cache_read": 2.0076123e-8,
               "input_cache_write": null,
-              "completion": 0.000016060898399999998
+              "completion": 0.00000501903075
             }
           },
           "supports_implicit_caching": true
@@ -1149,16 +1149,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 881,
-            "p75": 1239,
-            "p90": 1704,
-            "p99": 4582.810000000001
+            "p50": 1003,
+            "p75": 1308,
+            "p90": 1693,
+            "p99": 4389.060000000005
           },
           "throughput_last_30m": {
-            "p50": 150.5,
-            "p75": 107.75,
-            "p90": 76,
-            "p99": 36
+            "p50": 161,
+            "p75": 111,
+            "p90": 77,
+            "p99": 35
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -1188,16 +1188,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 595,
-            "p75": 829,
-            "p90": 1139,
-            "p99": 2501.2700000000004
+            "p50": 787,
+            "p75": 1096,
+            "p90": 1627.9000000000005,
+            "p99": 3531.0700000000033
           },
           "throughput_last_30m": {
-            "p50": 176,
-            "p75": 130,
-            "p90": 94,
-            "p99": 52
+            "p50": 164,
+            "p75": 118,
+            "p90": 83,
+            "p99": 42
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -1228,15 +1228,15 @@
           "uptime_last_30m": 100,
           "latency_last_30m": {
             "p50": 314,
-            "p75": 442,
-            "p90": 655.9000000000005,
-            "p99": 1715.3600000000006
+            "p75": 480.25,
+            "p90": 778,
+            "p99": 2159.0800000000017
           },
           "throughput_last_30m": {
-            "p50": 181,
-            "p75": 131,
-            "p90": 104,
-            "p99": 59
+            "p50": 229,
+            "p75": 161,
+            "p90": 121,
+            "p99": 60
           },
           "context_length": 1048576,
           "max_completion_tokens": 131072,
@@ -1266,16 +1266,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 797,
-            "p75": 1234,
-            "p90": 1901,
-            "p99": 6968.27
+            "p50": 695,
+            "p75": 1061.75,
+            "p90": 2093.5,
+            "p99": 6978.599999999995
           },
           "throughput_last_30m": {
-            "p50": 123,
-            "p75": 94,
-            "p90": 69,
-            "p99": 19
+            "p50": 129,
+            "p75": 100,
+            "p90": 70,
+            "p99": 23.310000000000002
           },
           "context_length": 1048576,
           "max_completion_tokens": 393216,
@@ -1300,38 +1300,38 @@
         {
           "providerName": "Relace",
           "providerSlug": "relace",
-          "tag": "relace/fp4",
+          "tag": "relace/prime",
           "quantization": "fp4",
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 399,
-            "p75": 647,
-            "p90": 999,
-            "p99": 2488.5100000000057
+            "p50": 343,
+            "p75": 563,
+            "p90": 896,
+            "p99": 2001.3600000000006
           },
           "throughput_last_30m": {
-            "p50": 209,
-            "p75": 158,
-            "p90": 113,
-            "p99": 56
+            "p50": 217,
+            "p75": 155,
+            "p90": 114,
+            "p99": 62
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
           "pricing": {
-            "prompt": 8e-8,
-            "input_cache_read": 2e-9,
+            "prompt": 2e-8,
+            "input_cache_read": 1.5e-8,
             "input_cache_write": null,
-            "completion": 3.3e-7,
+            "completion": 5e-7,
             "has_input_cache_read_discount": true,
-            "input_cache_read_discount_rate": 0.975,
+            "input_cache_read_discount_rate": 0.2500000000000001,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 5.3536328e-7,
-              "input_cache_read": 1.3384082e-8,
+              "prompt": 1.3384082e-7,
+              "input_cache_read": 1.0038061499999998e-7,
               "input_cache_write": null,
-              "completion": 0.00000220837353
+              "completion": 0.0000033460204999999996
             }
           },
           "supports_implicit_caching": true
@@ -1344,16 +1344,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 475,
-            "p75": 726.25,
-            "p90": 1194.7000000000016,
-            "p99": 4101.720000000001
+            "p50": 495,
+            "p75": 748.25,
+            "p90": 1165,
+            "p99": 4162.080000000002
           },
           "throughput_last_30m": {
-            "p50": 159,
-            "p75": 126,
-            "p90": 93,
-            "p99": 42
+            "p50": 161,
+            "p75": 130,
+            "p90": 98,
+            "p99": 46
           },
           "context_length": 1048576,
           "max_completion_tokens": 393216,
@@ -1383,16 +1383,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 836,
-            "p75": 1120,
-            "p90": 1528.800000000001,
-            "p99": 3440.1800000000003
+            "p50": 537.5,
+            "p75": 815,
+            "p90": 1427,
+            "p99": 3897.09
           },
           "throughput_last_30m": {
-            "p50": 123,
-            "p75": 85,
-            "p90": 62,
-            "p99": 32
+            "p50": 161,
+            "p75": 110.75,
+            "p90": 73,
+            "p99": 26
           },
           "context_length": 1048576,
           "max_completion_tokens": 384000,
@@ -1422,16 +1422,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 761,
-            "p75": 1032,
-            "p90": 1461.4000000000005,
-            "p99": 2408.8799999999965
+            "p50": 595.5,
+            "p75": 890,
+            "p90": 1173.7,
+            "p99": 2042.5299999999993
           },
           "throughput_last_30m": {
-            "p50": 74,
-            "p75": 55,
-            "p90": 43,
-            "p99": 24
+            "p50": 68,
+            "p75": 52,
+            "p90": 33.400000000000006,
+            "p99": 25.34
           },
           "context_length": 1048576,
           "max_completion_tokens": 393216,
@@ -1461,33 +1461,33 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 553,
-            "p75": 844,
-            "p90": 1380.9000000000005,
-            "p99": 4572.760000000009
+            "p50": 672,
+            "p75": 1090.25,
+            "p90": 2053,
+            "p99": 8127.09
           },
           "throughput_last_30m": {
-            "p50": 163,
-            "p75": 117,
-            "p90": 81,
-            "p99": 28
+            "p50": 167,
+            "p75": 116,
+            "p90": 75,
+            "p99": 20
           },
           "context_length": 1000000,
           "max_completion_tokens": 384000,
           "pricing": {
-            "prompt": 1.05e-7,
-            "input_cache_read": 2.1e-9,
+            "prompt": 7.5e-8,
+            "input_cache_read": 1.5e-9,
             "input_cache_write": null,
-            "completion": 4.2e-7,
+            "completion": 3e-7,
             "has_input_cache_read_discount": true,
             "input_cache_read_discount_rate": 0.98,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 7.02664305e-7,
-              "input_cache_read": 1.40532861e-8,
+              "prompt": 5.019030749999999e-7,
+              "input_cache_read": 1.00380615e-8,
               "input_cache_write": null,
-              "completion": 0.00000281065722
+              "completion": 0.0000020076122999999998
             }
           },
           "supports_implicit_caching": true
@@ -1500,16 +1500,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1638,
-            "p75": 2376.5,
-            "p90": 3484.2,
-            "p99": 7092.060000000002
+            "p50": 1620,
+            "p75": 2743,
+            "p90": 3595.6000000000004,
+            "p99": 9107.060000000001
           },
           "throughput_last_30m": {
-            "p50": 61,
-            "p75": 44,
-            "p90": 33,
-            "p99": 17
+            "p50": 66,
+            "p75": 49,
+            "p90": 37,
+            "p99": 18.51
           },
           "context_length": 1024000,
           "max_completion_tokens": 384000,
@@ -1539,16 +1539,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 965,
-            "p75": 1885.25,
-            "p90": 3645.600000000002,
-            "p99": 13323.500000000007
+            "p50": 878,
+            "p75": 1274.5,
+            "p90": 2023,
+            "p99": 5634.58
           },
           "throughput_last_30m": {
-            "p50": 69,
-            "p75": 47,
-            "p90": 32,
-            "p99": 11
+            "p50": 99,
+            "p75": 82,
+            "p90": 65,
+            "p99": 32
           },
           "context_length": 1048576,
           "max_completion_tokens": 393216,
@@ -1573,38 +1573,38 @@
         {
           "providerName": "Together",
           "providerSlug": "together",
-          "tag": "together/spot",
+          "tag": "together/us",
           "quantization": "unknown",
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 490,
-            "p75": 903,
-            "p90": 1637.9000000000005,
-            "p99": 8738.66000000001
+            "p50": 536.5,
+            "p75": 944.25,
+            "p90": 1394,
+            "p99": 2436.459999999999
           },
           "throughput_last_30m": {
-            "p50": 200,
-            "p75": 134,
-            "p90": 81.10000000000002,
-            "p99": 31
+            "p50": 187,
+            "p75": 123,
+            "p90": 82.60000000000002,
+            "p99": 47
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
           "pricing": {
-            "prompt": 2e-7,
-            "input_cache_read": 4e-9,
+            "prompt": 3.75e-7,
+            "input_cache_read": 7.5e-9,
             "input_cache_write": null,
-            "completion": 8e-7,
+            "completion": 0.0000015,
             "has_input_cache_read_discount": true,
             "input_cache_read_discount_rate": 0.98,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 0.0000013384081999999999,
-              "input_cache_read": 2.6768164e-8,
+              "prompt": 0.000002509515375,
+              "input_cache_read": 5.019030749999999e-8,
               "input_cache_write": null,
-              "completion": 0.000005353632799999999
+              "completion": 0.0000100380615
             }
           },
           "supports_implicit_caching": true
@@ -1617,16 +1617,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 950,
-            "p75": 1229.25,
-            "p90": 1807.800000000001,
-            "p99": 5763.18
+            "p50": 964,
+            "p75": 1690,
+            "p90": 3171.4000000000015,
+            "p99": 9674.319999999996
           },
           "throughput_last_30m": {
-            "p50": 172,
-            "p75": 125,
-            "p90": 84,
-            "p99": 37
+            "p50": 111,
+            "p75": 70,
+            "p90": 47,
+            "p99": 18
           },
           "context_length": 1000000,
           "max_completion_tokens": 262144,
@@ -1656,16 +1656,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 265,
-            "p75": 414.25,
-            "p90": 762.9000000000005,
-            "p99": 2925.0300000000097
+            "p50": 282,
+            "p75": 406,
+            "p90": 789.9000000000005,
+            "p99": 2624.1800000000003
           },
           "throughput_last_30m": {
-            "p50": 143,
-            "p75": 114,
-            "p90": 87,
-            "p99": 38
+            "p50": 127,
+            "p75": 102,
+            "p90": 79,
+            "p99": 31
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -1831,16 +1831,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 2970,
-            "p75": 5450,
-            "p90": 7372.999999999998,
-            "p99": 9956.480000000001
+            "p50": 3173,
+            "p75": 4279.25,
+            "p90": 5683.800000000001,
+            "p99": 11152.950000000015
           },
           "throughput_last_30m": {
-            "p50": 51,
-            "p75": 33,
-            "p90": 22,
-            "p99": 8.94
+            "p50": 39,
+            "p75": 25,
+            "p90": 17,
+            "p99": 9.96
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -1880,33 +1880,33 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 812,
-            "p75": 1319,
-            "p90": 2359.9000000000005,
-            "p99": 5343.710000000003
+            "p50": 696,
+            "p75": 939.25,
+            "p90": 1439.9000000000005,
+            "p99": 3959.1800000000003
           },
           "throughput_last_30m": {
-            "p50": 113,
-            "p75": 69,
-            "p90": 50,
-            "p99": 22
+            "p50": 117,
+            "p75": 74,
+            "p90": 53,
+            "p99": 30
           },
           "context_length": 1000000,
           "max_completion_tokens": 393216,
           "pricing": {
-            "prompt": 1.8e-7,
-            "input_cache_read": 3.6e-9,
+            "prompt": 9e-8,
+            "input_cache_read": 1.8e-9,
             "input_cache_write": null,
-            "completion": 7.2e-7,
+            "completion": 3.6e-7,
             "has_input_cache_read_discount": true,
             "input_cache_read_discount_rate": 0.98,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 0.00000120456738,
-              "input_cache_read": 2.40913476e-8,
+              "prompt": 6.0228369e-7,
+              "input_cache_read": 1.20456738e-8,
               "input_cache_write": null,
-              "completion": 0.00000481826952
+              "completion": 0.00000240913476
             }
           },
           "supports_implicit_caching": true
@@ -1919,16 +1919,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 919,
-            "p75": 1236,
-            "p90": 1696.9000000000005,
-            "p99": 3196.7000000000044
+            "p50": 1083,
+            "p75": 1588,
+            "p90": 2126.9000000000005,
+            "p99": 3785.0800000000017
           },
           "throughput_last_30m": {
-            "p50": 109,
-            "p75": 70,
-            "p90": 50,
-            "p99": 31
+            "p50": 108,
+            "p75": 68,
+            "p90": 47,
+            "p99": 28
           },
           "context_length": 1048576,
           "max_completion_tokens": 393216,
@@ -1953,21 +1953,21 @@
         {
           "providerName": "BaseTen",
           "providerSlug": "baseten",
-          "tag": "baseten/us",
+          "tag": "baseten",
           "quantization": "unknown",
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 438,
-            "p75": 860.75,
-            "p90": 1415.5000000000005,
-            "p99": 6633.53
+            "p50": 348,
+            "p75": 594.25,
+            "p90": 1002.3000000000002,
+            "p99": 2272.1899999999987
           },
           "throughput_last_30m": {
-            "p50": 139,
-            "p75": 102,
-            "p90": 66,
-            "p99": 22.64
+            "p50": 223,
+            "p75": 152,
+            "p90": 117,
+            "p99": 55
           },
           "context_length": 1048576,
           "max_completion_tokens": 262144,
@@ -1997,15 +1997,15 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 550,
-            "p75": 1137,
-            "p90": 1859.9000000000005,
-            "p99": 3733.3600000000006
+            "p50": 681,
+            "p75": 1108,
+            "p90": 1641,
+            "p99": 3539.2700000000004
           },
           "throughput_last_30m": {
-            "p50": 181,
-            "p75": 132,
-            "p90": 90,
+            "p50": 183,
+            "p75": 133,
+            "p90": 93,
             "p99": 36
           },
           "context_length": 1048576,
@@ -2036,16 +2036,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 583,
-            "p75": 751.25,
-            "p90": 1001,
-            "p99": 2214.170000000002
+            "p50": 440,
+            "p75": 554,
+            "p90": 712,
+            "p99": 1903.3600000000006
           },
           "throughput_last_30m": {
-            "p50": 216,
-            "p75": 139,
-            "p90": 92,
-            "p99": 58
+            "p50": 226,
+            "p75": 170,
+            "p90": 109,
+            "p99": 64
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -2075,16 +2075,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 273,
-            "p75": 399,
-            "p90": 578,
-            "p99": 1509.7999999999975
+            "p50": 461,
+            "p75": 865,
+            "p90": 1097.4,
+            "p99": 1662.4799999999987
           },
           "throughput_last_30m": {
-            "p50": 256,
-            "p75": 174,
-            "p90": 131,
-            "p99": 79.33
+            "p50": 162.5,
+            "p75": 109.75,
+            "p90": 85,
+            "p99": 61.910000000000004
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -2114,16 +2114,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 332,
-            "p75": 532,
-            "p90": 882.9000000000005,
-            "p99": 2478.0800000000017
+            "p50": 276,
+            "p75": 435,
+            "p90": 689,
+            "p99": 1922
           },
           "throughput_last_30m": {
-            "p50": 157,
-            "p75": 125.75,
-            "p90": 99,
-            "p99": 61
+            "p50": 164,
+            "p75": 130,
+            "p90": 106,
+            "p99": 66
           },
           "context_length": 1048576,
           "max_completion_tokens": 393216,
@@ -2153,16 +2153,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 700.5,
-            "p75": 972,
-            "p90": 1565,
-            "p99": 5751.170000000002
+            "p50": 747,
+            "p75": 970,
+            "p90": 1678,
+            "p99": 7490.430000000004
           },
           "throughput_last_30m": {
-            "p50": 217,
-            "p75": 146.75,
-            "p90": 88,
-            "p99": 35
+            "p50": 185,
+            "p75": 87,
+            "p90": 59,
+            "p99": 23
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -2192,16 +2192,16 @@
           "status": 0,
           "uptime_last_30m": null,
           "latency_last_30m": {
-            "p50": 610,
-            "p75": 989,
-            "p90": 1079.8,
-            "p99": 1577.2799999999995
+            "p50": 559.5,
+            "p75": 722.75,
+            "p90": 982.0000000000001,
+            "p99": 1761.1800000000007
           },
           "throughput_last_30m": {
-            "p50": 108,
-            "p75": 84.5,
-            "p90": 63.800000000000004,
-            "p99": 51.38
+            "p50": 103,
+            "p75": 84,
+            "p90": 59.400000000000006,
+            "p99": 43.739999999999995
           },
           "context_length": 262144,
           "max_completion_tokens": 32768,
@@ -2226,38 +2226,38 @@
         {
           "providerName": "Fireworks",
           "providerSlug": "fireworks",
-          "tag": "fireworks/us/spot",
+          "tag": "fireworks/us",
           "quantization": "unknown",
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 313,
-            "p75": 520,
-            "p90": 909,
-            "p99": 2629.630000000001
+            "p50": 272,
+            "p75": 373,
+            "p90": 538,
+            "p99": 1445.2000000000003
           },
           "throughput_last_30m": {
-            "p50": 210,
-            "p75": 162,
-            "p90": 119,
-            "p99": 56
+            "p50": 196,
+            "p75": 147,
+            "p90": 121,
+            "p99": 82
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
           "pricing": {
-            "prompt": 2.25e-7,
-            "input_cache_read": 4.5e-9,
+            "prompt": 4.5e-7,
+            "input_cache_read": 9e-9,
             "input_cache_write": null,
-            "completion": 9e-7,
+            "completion": 0.0000018,
             "has_input_cache_read_discount": true,
             "input_cache_read_discount_rate": 0.98,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 0.000001505709225,
-              "input_cache_read": 3.0114184499999995e-8,
+              "prompt": 0.00000301141845,
+              "input_cache_read": 6.022836899999999e-8,
               "input_cache_write": null,
-              "completion": 0.0000060228369
+              "completion": 0.0000120456738
             }
           },
           "supports_implicit_caching": true
@@ -2270,16 +2270,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 903.5,
-            "p75": 1186.75,
-            "p90": 1781,
-            "p99": 7182
+            "p50": 546,
+            "p75": 796.5,
+            "p90": 1229.9999999999998,
+            "p99": 8840.73999999996
           },
           "throughput_last_30m": {
-            "p50": 76,
-            "p75": 56,
-            "p90": 41,
-            "p99": 19
+            "p50": 135,
+            "p75": 97,
+            "p90": 62,
+            "p99": 30
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -2309,16 +2309,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 161,
-            "p75": 272,
-            "p90": 479.90000000000055,
-            "p99": 1454.3600000000006
+            "p50": 220,
+            "p75": 305,
+            "p90": 438,
+            "p99": 1344.1800000000003
           },
           "throughput_last_30m": {
-            "p50": 195,
-            "p75": 153,
-            "p90": 119,
-            "p99": 67
+            "p50": 165,
+            "p75": 138,
+            "p90": 115,
+            "p99": 72
           },
           "context_length": 1040000,
           "max_completion_tokens": 943718,
@@ -2348,16 +2348,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 398,
-            "p75": 616.25,
-            "p90": 964,
-            "p99": 2394.9600000000064
+            "p50": 372.5,
+            "p75": 634.5,
+            "p90": 1095.9000000000005,
+            "p99": 2594.2500000000036
           },
           "throughput_last_30m": {
-            "p50": 206,
-            "p75": 141,
-            "p90": 99,
-            "p99": 54
+            "p50": 208,
+            "p75": 152,
+            "p90": 113,
+            "p99": 60
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -2387,16 +2387,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 526,
-            "p75": 900.25,
-            "p90": 1433,
-            "p99": 18862.81999999999
+            "p50": 494,
+            "p75": 790.5,
+            "p90": 1308.6000000000004,
+            "p99": 10851.82
           },
           "throughput_last_30m": {
-            "p50": 205,
-            "p75": 144,
-            "p90": 95,
-            "p99": 9
+            "p50": 175,
+            "p75": 114,
+            "p90": 71,
+            "p99": 20
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -2424,18 +2424,18 @@
           "tag": "modal",
           "quantization": "unknown",
           "status": 0,
-          "uptime_last_30m": 100,
+          "uptime_last_30m": null,
           "latency_last_30m": {
-            "p50": 522,
-            "p75": 677,
-            "p90": 1060.1999999999998,
-            "p99": 1996.4000000000017
+            "p50": 373,
+            "p75": 392,
+            "p90": 466.59999999999997,
+            "p99": 638.2600000000001
           },
           "throughput_last_30m": {
-            "p50": 95,
-            "p75": 72.5,
-            "p90": 57.400000000000006,
-            "p99": 42.7
+            "p50": 77.5,
+            "p75": 68.75,
+            "p90": 61.5,
+            "p99": 58.449999999999996
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -2465,16 +2465,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 353,
-            "p75": 547.25,
-            "p90": 865.3999999999996,
-            "p99": 1726.079999999998
+            "p50": 709,
+            "p75": 1423.5,
+            "p90": 3046.0000000000005,
+            "p99": 14582.340000000004
           },
           "throughput_last_30m": {
-            "p50": 189,
-            "p75": 132,
-            "p90": 100,
-            "p99": 42
+            "p50": 178.5,
+            "p75": 110,
+            "p90": 55,
+            "p99": 12
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -2504,16 +2504,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 615.5,
-            "p75": 834,
-            "p90": 1246,
-            "p99": 2609.540000000001
+            "p50": 615,
+            "p75": 788,
+            "p90": 1132.9000000000005,
+            "p99": 2862.6200000000026
           },
           "throughput_last_30m": {
-            "p50": 188,
-            "p75": 126,
-            "p90": 83,
-            "p99": 45
+            "p50": 187,
+            "p75": 122,
+            "p90": 80,
+            "p99": 46
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -2543,16 +2543,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 398,
-            "p75": 683,
-            "p90": 1055,
-            "p99": 2511.09
+            "p50": 795,
+            "p75": 1717,
+            "p90": 2915.2000000000003,
+            "p99": 5600.240000000002
           },
           "throughput_last_30m": {
-            "p50": 137,
-            "p75": 105,
-            "p90": 80,
-            "p99": 42.59
+            "p50": 91,
+            "p75": 68,
+            "p90": 47,
+            "p99": 19.52
           },
           "context_length": 1048576,
           "max_completion_tokens": 393216,
@@ -2582,16 +2582,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 220,
-            "p75": 295,
-            "p90": 470,
-            "p99": 1151.9000000000015
+            "p50": 241.5,
+            "p75": 354,
+            "p90": 643,
+            "p99": 1316.3600000000006
           },
           "throughput_last_30m": {
-            "p50": 197,
-            "p75": 143,
-            "p90": 108,
-            "p99": 64.91
+            "p50": 202,
+            "p75": 145,
+            "p90": 104,
+            "p99": 60
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -2621,16 +2621,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 474,
-            "p75": 697,
-            "p90": 1014.8000000000011,
-            "p99": 3083.4400000000023
+            "p50": 466,
+            "p75": 706,
+            "p90": 1048,
+            "p99": 3283.4500000000007
           },
           "throughput_last_30m": {
-            "p50": 184.5,
-            "p75": 134,
+            "p50": 181,
+            "p75": 133,
             "p90": 93,
-            "p99": 47
+            "p99": 48
           },
           "context_length": 1048576,
           "max_completion_tokens": 393216,
@@ -2660,16 +2660,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 689,
-            "p75": 1237.25,
-            "p90": 1433.8,
-            "p99": 2660.7900000000013
+            "p50": 810,
+            "p75": 1243,
+            "p90": 1553.0000000000002,
+            "p99": 2740.5400000000004
           },
           "throughput_last_30m": {
-            "p50": 59,
-            "p75": 39.5,
-            "p90": 34,
-            "p99": 17.9
+            "p50": 67,
+            "p75": 39,
+            "p90": 31,
+            "p99": 17.22
           },
           "context_length": 1048576,
           "max_completion_tokens": 393216,
@@ -2699,16 +2699,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 232,
-            "p75": 331,
-            "p90": 899.8000000000011,
-            "p99": 19615.300000000025
+            "p50": 246,
+            "p75": 392,
+            "p90": 1109.7000000000016,
+            "p99": 33686.310000000056
           },
           "throughput_last_30m": {
-            "p50": 227,
-            "p75": 170,
-            "p90": 96,
-            "p99": 19
+            "p50": 218,
+            "p75": 142,
+            "p90": 76,
+            "p99": 18
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -2738,16 +2738,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 911,
-            "p75": 1838,
-            "p90": 4199.799999999998,
-            "p99": 7961.440000000001
+            "p50": 524.5,
+            "p75": 873.5,
+            "p90": 1358.2000000000007,
+            "p99": 2568.4400000000005
           },
           "throughput_last_30m": {
-            "p50": 139,
-            "p75": 85,
-            "p90": 54,
-            "p99": 16
+            "p50": 161,
+            "p75": 131,
+            "p90": 97,
+            "p99": 45
           },
           "context_length": 1000000,
           "max_completion_tokens": 262144,
@@ -2777,16 +2777,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 214,
-            "p75": 312,
-            "p90": 570,
-            "p99": 1529
+            "p50": 215,
+            "p75": 314,
+            "p90": 533.9000000000005,
+            "p99": 1930.4500000000007
           },
           "throughput_last_30m": {
-            "p50": 163,
-            "p75": 128,
-            "p90": 97,
-            "p99": 46.91
+            "p50": 162,
+            "p75": 122,
+            "p90": 92,
+            "p99": 38.91
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -2923,16 +2923,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 834,
-            "p75": 1220,
-            "p90": 1796.9000000000005,
-            "p99": 5297.440000000002
+            "p50": 1070,
+            "p75": 1272,
+            "p90": 1684.2000000000007,
+            "p99": 6008.87999999999
           },
           "throughput_last_30m": {
-            "p50": 154,
-            "p75": 114,
-            "p90": 83,
-            "p99": 35
+            "p50": 70,
+            "p75": 59,
+            "p90": 49,
+            "p99": 17
           },
           "context_length": 1048576,
           "max_completion_tokens": 262144,
@@ -2962,16 +2962,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 796,
-            "p75": 1646,
-            "p90": 3450,
-            "p99": 8794.96
+            "p50": 596,
+            "p75": 758.25,
+            "p90": 2718.7000000000016,
+            "p99": 7369.5300000000025
           },
           "throughput_last_30m": {
-            "p50": 98,
-            "p75": 66,
-            "p90": 47,
-            "p99": 17
+            "p50": 80,
+            "p75": 67,
+            "p90": 58,
+            "p99": 19.909999999999997
           },
           "context_length": 1000000,
           "max_completion_tokens": 131072,
@@ -3001,33 +3001,33 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 3061,
-            "p75": 5930,
-            "p90": 14857,
-            "p99": 37992.3
+            "p50": 3496,
+            "p75": 5914.5,
+            "p90": 16337.400000000009,
+            "p99": 40843.70999999998
           },
           "throughput_last_30m": {
-            "p50": 49,
-            "p75": 29,
-            "p90": 15,
-            "p99": 5
+            "p50": 57,
+            "p75": 32,
+            "p90": 16.400000000000006,
+            "p99": 5.74
           },
           "context_length": 1048576,
           "max_completion_tokens": 65536,
           "pricing": {
-            "prompt": 3.9e-8,
-            "input_cache_read": 2.925e-9,
+            "prompt": 2.9e-8,
+            "input_cache_read": 1.45e-9,
             "input_cache_write": null,
-            "completion": 2.9e-7,
+            "completion": 1.75e-7,
             "has_input_cache_read_discount": true,
-            "input_cache_read_discount_rate": 0.925,
+            "input_cache_read_discount_rate": 0.95,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 2.60989599e-7,
-              "input_cache_read": 1.9574219925e-8,
+              "prompt": 1.94069189e-7,
+              "input_cache_read": 9.70345945e-9,
               "input_cache_write": null,
-              "completion": 0.00000194069189
+              "completion": 0.000001171107175
             }
           },
           "supports_implicit_caching": true
@@ -3040,15 +3040,15 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 628,
-            "p75": 1164,
-            "p90": 2578.5000000000027,
-            "p99": 15588.520000000004
+            "p50": 634,
+            "p75": 1056,
+            "p90": 1951.7000000000016,
+            "p99": 20137.45000000003
           },
           "throughput_last_30m": {
-            "p50": 86,
-            "p75": 66,
-            "p90": 41,
+            "p50": 83,
+            "p75": 64,
+            "p90": 43,
             "p99": 10
           },
           "context_length": 1048576,
@@ -3074,21 +3074,21 @@
         {
           "providerName": "DeepInfra",
           "providerSlug": "deepinfra",
-          "tag": "deepinfra/bf16",
-          "quantization": "bf16",
+          "tag": "deepinfra/fp4",
+          "quantization": "fp4",
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 10366.5,
-            "p75": 12226,
-            "p90": 13980.1,
-            "p99": 19718.27
+            "p50": 322,
+            "p75": 439,
+            "p90": 685.9000000000005,
+            "p99": 2369.430000000004
           },
           "throughput_last_30m": {
-            "p50": 1,
-            "p75": 1,
-            "p90": 1,
-            "p99": 0
+            "p50": 187,
+            "p75": 138,
+            "p90": 100,
+            "p99": 36.91
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -3118,16 +3118,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1225,
-            "p75": 1816.75,
-            "p90": 3482.5,
-            "p99": 7033.850000000004
+            "p50": 945,
+            "p75": 1376,
+            "p90": 2062,
+            "p99": 6053.600000000006
           },
           "throughput_last_30m": {
-            "p50": 96,
-            "p75": 67,
-            "p90": 47,
-            "p99": 20
+            "p50": 86,
+            "p75": 63,
+            "p90": 44,
+            "p99": 17.15
           },
           "context_length": 1048576,
           "max_completion_tokens": 32768,
@@ -3157,16 +3157,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 861,
-            "p75": 1172,
-            "p90": 1522,
-            "p99": 2459.7999999999884
+            "p50": 583,
+            "p75": 736,
+            "p90": 966.9000000000005,
+            "p99": 2533.0800000000017
           },
           "throughput_last_30m": {
-            "p50": 114,
-            "p75": 87,
-            "p90": 67,
-            "p99": 38
+            "p50": 104,
+            "p75": 81,
+            "p90": 64,
+            "p99": 34
           },
           "context_length": 262144,
           "max_completion_tokens": 65536,
@@ -3196,16 +3196,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 311,
-            "p75": 415,
-            "p90": 556,
-            "p99": 1066.2700000000004
+            "p50": 209,
+            "p75": 281,
+            "p90": 422,
+            "p99": 1172.1800000000003
           },
           "throughput_last_30m": {
-            "p50": 178,
-            "p75": 139,
-            "p90": 107,
-            "p99": 62
+            "p50": 199,
+            "p75": 159,
+            "p90": 122,
+            "p99": 47
           },
           "context_length": 1048576,
           "max_completion_tokens": 262144,
@@ -3235,16 +3235,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 356,
-            "p75": 510,
-            "p90": 791,
-            "p99": 2222.2500000000036
+            "p50": 431,
+            "p75": 545,
+            "p90": 748,
+            "p99": 7573.440000000002
           },
           "throughput_last_30m": {
-            "p50": 153,
-            "p75": 81,
-            "p90": 47,
-            "p99": 20
+            "p50": 74,
+            "p75": 47,
+            "p90": 30,
+            "p99": 11
           },
           "context_length": 1048576,
           "max_completion_tokens": 262144,
@@ -3271,10 +3271,20 @@
           "providerSlug": "morph",
           "tag": "morph/fp8",
           "quantization": "fp8",
-          "status": -5,
-          "uptime_last_30m": 0,
-          "latency_last_30m": null,
-          "throughput_last_30m": null,
+          "status": 0,
+          "uptime_last_30m": 100,
+          "latency_last_30m": {
+            "p50": 286,
+            "p75": 382,
+            "p90": 518,
+            "p99": 1195.1800000000003
+          },
+          "throughput_last_30m": {
+            "p50": 79,
+            "p75": 62,
+            "p90": 49,
+            "p99": 30
+          },
           "context_length": 1048576,
           "max_completion_tokens": 131072,
           "pricing": {
@@ -3298,38 +3308,38 @@
         {
           "providerName": "PrimeIntellect",
           "providerSlug": "primeintellect",
-          "tag": "primeintellect/flex",
+          "tag": "primeintellect/fast",
           "quantization": "fp8",
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 303,
-            "p75": 408,
-            "p90": 576,
-            "p99": 1822.119999999999
+            "p50": 362,
+            "p75": 429.5,
+            "p90": 589.2,
+            "p99": 1474.299999999999
           },
           "throughput_last_30m": {
-            "p50": 234,
-            "p75": 184,
-            "p90": 144,
-            "p99": 83
+            "p50": 112,
+            "p75": 88.5,
+            "p90": 70,
+            "p99": 43.28
           },
           "context_length": 1048576,
           "max_completion_tokens": 65536,
           "pricing": {
-            "prompt": 3e-8,
-            "input_cache_read": 1.5e-9,
+            "prompt": 1.2e-7,
+            "input_cache_read": 6e-9,
             "input_cache_write": null,
-            "completion": 1.8e-7,
+            "completion": 7.2e-7,
             "has_input_cache_read_discount": true,
             "input_cache_read_discount_rate": 0.95,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 2.0076122999999997e-7,
-              "input_cache_read": 1.00380615e-8,
+              "prompt": 8.030449199999999e-7,
+              "input_cache_read": 4.0152246e-8,
               "input_cache_write": null,
-              "completion": 0.00000120456738
+              "completion": 0.00000481826952
             }
           },
           "supports_implicit_caching": true
@@ -3342,16 +3352,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 960,
-            "p75": 1672,
-            "p90": 2880.5,
-            "p99": 6140.899999999998
+            "p50": 662,
+            "p75": 880.25,
+            "p90": 1469,
+            "p99": 3505.4400000000023
           },
           "throughput_last_30m": {
-            "p50": 182,
-            "p75": 111,
-            "p90": 67,
-            "p99": 25
+            "p50": 189,
+            "p75": 119,
+            "p90": 79,
+            "p99": 35
           },
           "context_length": 500000,
           "max_completion_tokens": 65536,
@@ -3391,33 +3401,33 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 3388,
-            "p75": 5684,
-            "p90": 18618.999999999996,
-            "p99": 43873.37999999996
+            "p50": 3286,
+            "p75": 4900.25,
+            "p90": 11428,
+            "p99": 36927.73
           },
           "throughput_last_30m": {
-            "p50": 66,
-            "p75": 32,
-            "p90": 15,
-            "p99": 4
+            "p50": 31,
+            "p75": 21,
+            "p90": 13,
+            "p99": 3
           },
           "context_length": 1048576,
           "max_completion_tokens": 65536,
           "pricing": {
-            "prompt": 3.9e-8,
-            "input_cache_read": 2.925e-9,
+            "prompt": 2.9e-8,
+            "input_cache_read": 1.45e-9,
             "input_cache_write": null,
-            "completion": 2.9e-7,
+            "completion": 1.75e-7,
             "has_input_cache_read_discount": true,
-            "input_cache_read_discount_rate": 0.925,
+            "input_cache_read_discount_rate": 0.95,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 2.60989599e-7,
-              "input_cache_read": 1.9574219925e-8,
+              "prompt": 1.94069189e-7,
+              "input_cache_read": 9.70345945e-9,
               "input_cache_write": null,
-              "completion": 0.00000194069189
+              "completion": 0.000001171107175
             }
           },
           "supports_implicit_caching": true
@@ -3440,16 +3450,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1240,
-            "p75": 1874.25,
-            "p90": 2840.9000000000005,
-            "p99": 10756.770000000037
+            "p50": 1204,
+            "p75": 1765,
+            "p90": 2452,
+            "p99": 7149.410000000007
           },
           "throughput_last_30m": {
-            "p50": 65,
-            "p75": 52,
-            "p90": 39,
-            "p99": 18
+            "p50": 67,
+            "p75": 56,
+            "p90": 42,
+            "p99": 21
           },
           "context_length": 1000000,
           "max_completion_tokens": 131072,
@@ -3487,18 +3497,18 @@
           "tag": "alibaba",
           "quantization": "unknown",
           "status": 0,
-          "uptime_last_30m": null,
+          "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 796,
-            "p75": 1280,
-            "p90": 1699.0000000000002,
-            "p99": 4167.420000000002
+            "p50": 1308.5,
+            "p75": 1528.5,
+            "p90": 3238.2000000000007,
+            "p99": 7585.29
           },
           "throughput_last_30m": {
-            "p50": 79,
-            "p75": 65,
-            "p90": 46.6,
-            "p99": 37.959999999999994
+            "p50": 110,
+            "p75": 59,
+            "p90": 45.6,
+            "p99": 31
           },
           "context_length": 1000000,
           "max_completion_tokens": 131072,
@@ -3538,16 +3548,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 3261,
-            "p75": 3675,
-            "p90": 4594.900000000001,
-            "p99": 10272.820000000014
+            "p50": 1450,
+            "p75": 3499,
+            "p90": 5466.400000000003,
+            "p99": 10796.18
           },
           "throughput_last_30m": {
-            "p50": 62,
-            "p75": 48,
-            "p90": 31,
-            "p99": 9
+            "p50": 48,
+            "p75": 41,
+            "p90": 19,
+            "p99": 6
           },
           "context_length": 1000000,
           "max_completion_tokens": 131072,
@@ -3585,18 +3595,18 @@
           "tag": "akashml/fp4",
           "quantization": "fp4",
           "status": 0,
-          "uptime_last_30m": 100,
+          "uptime_last_30m": null,
           "latency_last_30m": {
-            "p50": 1030,
-            "p75": 1334.25,
-            "p90": 2859.2000000000003,
-            "p99": 3609.7599999999975
+            "p50": 854,
+            "p75": 1226.5,
+            "p90": 1417,
+            "p99": 1553.07
           },
           "throughput_last_30m": {
-            "p50": 50.5,
-            "p75": 20,
-            "p90": 17.7,
-            "p99": 15
+            "p50": 58,
+            "p75": 23,
+            "p90": 19,
+            "p99": 15.280000000000001
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -3626,16 +3636,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 407,
-            "p75": 614,
-            "p90": 1396,
-            "p99": 4567.799999999989
+            "p50": 2248.5,
+            "p75": 3213,
+            "p90": 4455,
+            "p99": 17690.700000000033
           },
           "throughput_last_30m": {
-            "p50": 103,
-            "p75": 89,
-            "p90": 75,
-            "p99": 29
+            "p50": 81,
+            "p75": 63.5,
+            "p90": 37,
+            "p99": 17.34
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -3660,38 +3670,38 @@
         {
           "providerName": "Amazon Bedrock",
           "providerSlug": "amazon-bedrock",
-          "tag": "amazon-bedrock/us-east-2",
+          "tag": "amazon-bedrock/us-east-1",
           "quantization": "unknown",
           "status": 0,
-          "uptime_last_30m": 100,
+          "uptime_last_30m": null,
           "latency_last_30m": {
-            "p50": 1716,
-            "p75": 3442,
-            "p90": 4997.800000000001,
-            "p99": 8522.800000000005
+            "p50": 1061,
+            "p75": 1265.25,
+            "p90": 3489.3000000000006,
+            "p99": 16866.290000000008
           },
           "throughput_last_30m": {
-            "p50": 56,
-            "p75": 44.25,
-            "p90": 28,
-            "p99": 21.560000000000002
+            "p50": 159.5,
+            "p75": 123.75,
+            "p90": 50.400000000000006,
+            "p99": 30.24
           },
           "context_length": 1048576,
           "max_completion_tokens": 128000,
           "pricing": {
-            "prompt": 0.000004,
-            "input_cache_read": 2e-7,
-            "input_cache_write": 0.000005,
-            "completion": 0.00002,
+            "prompt": 0.0000044,
+            "input_cache_read": 2.2e-7,
+            "input_cache_write": 0.0000055,
+            "completion": 0.000022,
             "has_input_cache_read_discount": true,
             "input_cache_read_discount_rate": 0.95,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 0.000026768163999999997,
-              "input_cache_read": 0.0000013384081999999999,
-              "input_cache_write": 0.000033460205,
-              "completion": 0.00013384082
+              "prompt": 0.0000294449804,
+              "input_cache_read": 0.00000147224902,
+              "input_cache_write": 0.0000368062255,
+              "completion": 0.000147224902
             }
           },
           "supports_implicit_caching": false
@@ -3704,16 +3714,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 881.5,
-            "p75": 1464.75,
-            "p90": 2506.7,
-            "p99": 4455.969999999993
+            "p50": 841,
+            "p75": 1545,
+            "p90": 2043.3999999999999,
+            "p99": 3017.360000000002
           },
           "throughput_last_30m": {
-            "p50": 87,
-            "p75": 72,
-            "p90": 58,
-            "p99": 26.29
+            "p50": 96,
+            "p75": 54.75,
+            "p90": 39,
+            "p99": 26
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -3743,16 +3753,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 3012,
-            "p75": 5687.5,
-            "p90": 11109,
-            "p99": 40778.90000000001
+            "p50": 938,
+            "p75": 1730.5,
+            "p90": 2910.3000000000006,
+            "p99": 18989.359999999884
           },
           "throughput_last_30m": {
-            "p50": 27,
-            "p75": 20,
-            "p90": 12,
-            "p99": 5
+            "p50": 44,
+            "p75": 31,
+            "p90": 18,
+            "p99": 8
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -3782,16 +3792,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 10960,
-            "p75": 18815.5,
-            "p90": 23240,
-            "p99": 32110.710000000003
+            "p50": 1883,
+            "p75": 3484.75,
+            "p90": 7059.500000000003,
+            "p99": 15095.170000000002
           },
           "throughput_last_30m": {
-            "p50": 46,
-            "p75": 21,
-            "p90": 10,
-            "p99": 4
+            "p50": 106.5,
+            "p75": 64,
+            "p90": 33,
+            "p99": 9
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -3821,16 +3831,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 513,
-            "p75": 793.75,
-            "p90": 1600,
-            "p99": 3832.2999999999993
+            "p50": 614,
+            "p75": 1089.25,
+            "p90": 1734.800000000001,
+            "p99": 3932.350000000002
           },
           "throughput_last_30m": {
-            "p50": 85,
-            "p75": 70,
+            "p50": 84,
+            "p75": 72,
             "p90": 59,
-            "p99": 22.36
+            "p99": 33
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -3855,38 +3865,38 @@
         {
           "providerName": "Fireworks",
           "providerSlug": "fireworks",
-          "tag": "fireworks",
+          "tag": "fireworks/spot",
           "quantization": "unknown",
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1062,
-            "p75": 1782,
-            "p90": 2848,
-            "p99": 8737.000000000233
+            "p50": 1063,
+            "p75": 1806.25,
+            "p90": 3576.800000000001,
+            "p99": 29044.280000000013
           },
           "throughput_last_30m": {
-            "p50": 53,
-            "p75": 45,
-            "p90": 36,
-            "p99": 18
+            "p50": 46,
+            "p75": 38,
+            "p90": 28,
+            "p99": 10
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
           "pricing": {
-            "prompt": 0.000002,
-            "input_cache_read": 2e-7,
+            "prompt": 0.000001,
+            "input_cache_read": 1e-7,
             "input_cache_write": null,
-            "completion": 0.00001,
+            "completion": 0.000005,
             "has_input_cache_read_discount": true,
             "input_cache_read_discount_rate": 0.9,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 0.000013384081999999999,
-              "input_cache_read": 0.0000013384081999999999,
+              "prompt": 0.000006692040999999999,
+              "input_cache_read": 6.692040999999999e-7,
               "input_cache_write": null,
-              "completion": 0.00006692041
+              "completion": 0.000033460205
             }
           },
           "supports_implicit_caching": true
@@ -3899,16 +3909,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 615,
-            "p75": 795,
-            "p90": 1095,
-            "p99": 2514.7500000000055
+            "p50": 752,
+            "p75": 1086,
+            "p90": 1919,
+            "p99": 3388.16
           },
           "throughput_last_30m": {
-            "p50": 66,
-            "p75": 52,
-            "p90": 42,
-            "p99": 29
+            "p50": 83,
+            "p75": 65,
+            "p90": 52,
+            "p99": 33
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -3938,33 +3948,33 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 629,
-            "p75": 918,
-            "p90": 1469.6999999999998,
-            "p99": 7038.210000000005
+            "p50": 439.5,
+            "p75": 726.75,
+            "p90": 1613.3000000000034,
+            "p99": 9583.909999999896
           },
           "throughput_last_30m": {
-            "p50": 95,
-            "p75": 76,
-            "p90": 57,
-            "p99": 17
+            "p50": 139,
+            "p75": 107,
+            "p90": 82.4,
+            "p99": 41
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
           "pricing": {
-            "prompt": 0.0000027,
+            "prompt": 0.00000297,
             "input_cache_read": 2.7e-7,
             "input_cache_write": null,
-            "completion": 0.0000135,
+            "completion": 0.00001485,
             "has_input_cache_read_discount": true,
-            "input_cache_read_discount_rate": 0.9,
+            "input_cache_read_discount_rate": 0.9090909090909091,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 0.0000180685107,
+              "prompt": 0.00001987536177,
               "input_cache_read": 0.00000180685107,
               "input_cache_write": null,
-              "completion": 0.0000903425535
+              "completion": 0.00009937680884999999
             }
           },
           "supports_implicit_caching": true
@@ -3975,18 +3985,18 @@
           "tag": "kt",
           "quantization": "unknown",
           "status": 0,
-          "uptime_last_30m": null,
+          "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 8384,
-            "p75": 12659.5,
-            "p90": 14828.000000000004,
-            "p99": 17830.32000000001
+            "p50": 2476,
+            "p75": 5182,
+            "p90": 7563,
+            "p99": 12606.159999999993
           },
           "throughput_last_30m": {
-            "p50": 32,
-            "p75": 14,
-            "p90": 9,
-            "p99": 8
+            "p50": 74,
+            "p75": 25,
+            "p90": 14,
+            "p99": 6.78
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -4016,16 +4026,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 745,
-            "p75": 1154.75,
-            "p90": 2521.2000000000003,
-            "p99": 13990.009999999998
+            "p50": 876,
+            "p75": 1642.25,
+            "p90": 2914.6000000000017,
+            "p99": 4943.189999999917
           },
           "throughput_last_30m": {
-            "p50": 48,
-            "p75": 37,
-            "p90": 27.10000000000001,
-            "p99": 14
+            "p50": 87.5,
+            "p75": 45.75,
+            "p90": 31.3,
+            "p99": 20.83
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -4055,16 +4065,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 475,
-            "p75": 672,
-            "p90": 990,
-            "p99": 15964.700000000004
+            "p50": 1068,
+            "p75": 1926,
+            "p90": 5475.000000000004,
+            "p99": 40877.119999999835
           },
           "throughput_last_30m": {
-            "p50": 98,
-            "p75": 82,
-            "p90": 68,
-            "p99": 21
+            "p50": 93,
+            "p75": 69,
+            "p90": 35,
+            "p99": 5.609999999999999
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -4094,16 +4104,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 3183,
-            "p75": 4896,
-            "p90": 7236.399999999998,
-            "p99": 15245.399999999983
+            "p50": 2338,
+            "p75": 2763,
+            "p90": 3022,
+            "p99": 3584.1900000000005
           },
           "throughput_last_30m": {
-            "p50": 104,
-            "p75": 52,
-            "p90": 34,
-            "p99": 14.58
+            "p50": 67,
+            "p75": 48,
+            "p90": 39,
+            "p99": 29.57
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -4133,33 +4143,33 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1249,
-            "p75": 1838,
-            "p90": 2794.6000000000004,
-            "p99": 10165.399999999994
+            "p50": 1293,
+            "p75": 2265,
+            "p90": 4021.2000000000007,
+            "p99": 32089.25999999998
           },
           "throughput_last_30m": {
-            "p50": 97,
-            "p75": 67,
-            "p90": 45.400000000000034,
-            "p99": 15
+            "p50": 92,
+            "p75": 63,
+            "p90": 31,
+            "p99": 6
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
           "pricing": {
-            "prompt": 0.000001567,
-            "input_cache_read": 1.96e-7,
+            "prompt": 0.0000017,
+            "input_cache_read": 2.13e-7,
             "input_cache_write": null,
-            "completion": 0.000010258,
+            "completion": 0.000011127,
             "has_input_cache_read_discount": true,
-            "input_cache_read_discount_rate": 0.8749202297383536,
+            "input_cache_read_discount_rate": 0.8747058823529412,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 0.000010486428247,
-              "input_cache_read": 0.000001311640036,
+              "prompt": 0.0000113764697,
+              "input_cache_read": 0.0000014254047329999998,
               "input_cache_write": null,
-              "completion": 0.000068646956578
+              "completion": 0.000074462340207
             }
           },
           "supports_implicit_caching": true
@@ -4172,16 +4182,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 621,
-            "p75": 1138.5,
-            "p90": 2069,
-            "p99": 14672.710000000003
+            "p50": 848,
+            "p75": 1645.5,
+            "p90": 3207,
+            "p99": 6440.230000000021
           },
           "throughput_last_30m": {
-            "p50": 130,
-            "p75": 97.75,
+            "p50": 131,
+            "p75": 99,
             "p90": 67,
-            "p99": 17
+            "p99": 23.909999999999997
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -4211,16 +4221,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 2600,
-            "p75": 4485,
-            "p90": 9148,
-            "p99": 36423
+            "p50": 1626,
+            "p75": 2139.75,
+            "p90": 2996.2000000000003,
+            "p99": 6249.900000000008
           },
           "throughput_last_30m": {
-            "p50": 54,
-            "p75": 35,
-            "p90": 23,
-            "p99": 8
+            "p50": 62,
+            "p75": 42,
+            "p90": 30,
+            "p99": 19
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -4250,16 +4260,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 839,
-            "p75": 1343.25,
-            "p90": 2284,
-            "p99": 5276.16
+            "p50": 948,
+            "p75": 1414,
+            "p90": 2398,
+            "p99": 5511
           },
           "throughput_last_30m": {
-            "p50": 50,
-            "p75": 41,
-            "p90": 31,
-            "p99": 16
+            "p50": 56,
+            "p75": 46,
+            "p90": 36,
+            "p99": 20
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -4284,38 +4294,38 @@
         {
           "providerName": "Particle AI",
           "providerSlug": "particle-ai",
-          "tag": "particle-ai/mxfp4",
+          "tag": "particle-ai/mxfp4/fast",
           "quantization": "mxfp4",
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 395,
-            "p75": 570,
-            "p90": 943.9000000000005,
-            "p99": 2056.720000000001
+            "p50": 608,
+            "p75": 900.25,
+            "p90": 1352.800000000001,
+            "p99": 3081.9000000000015
           },
           "throughput_last_30m": {
-            "p50": 133,
-            "p75": 108,
-            "p90": 83,
-            "p99": 39
+            "p50": 150,
+            "p75": 119,
+            "p90": 92,
+            "p99": 48
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
           "pricing": {
-            "prompt": 0.00000145,
-            "input_cache_read": 1.45e-7,
+            "prompt": 0.000003294,
+            "input_cache_read": 2.21e-7,
             "input_cache_write": null,
-            "completion": 0.00000725,
+            "completion": 0.00001458,
             "has_input_cache_read_discount": true,
-            "input_cache_read_discount_rate": 0.9,
+            "input_cache_read_discount_rate": 0.9329083181542198,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 0.00000970345945,
-              "input_cache_read": 9.70345945e-7,
+              "prompt": 0.000022043583054,
+              "input_cache_read": 0.000001478941061,
               "input_cache_write": null,
-              "completion": 0.00004851729725
+              "completion": 0.00009756995777999999
             }
           },
           "supports_implicit_caching": true
@@ -4323,38 +4333,38 @@
         {
           "providerName": "PrimaLabs",
           "providerSlug": "primalabs",
-          "tag": "primalabs/fast",
+          "tag": "primalabs/mxfp4",
           "quantization": "mxfp4",
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1104,
-            "p75": 1473,
-            "p90": 2081.2000000000003,
-            "p99": 7486.360000000022
+            "p50": 1534,
+            "p75": 2041,
+            "p90": 3177.8000000000025,
+            "p99": 7192.68
           },
           "throughput_last_30m": {
-            "p50": 97,
-            "p75": 71,
-            "p90": 50,
-            "p99": 20.82
+            "p50": 92,
+            "p75": 54,
+            "p90": 33,
+            "p99": 14
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
           "pricing": {
-            "prompt": 0.0000025,
-            "input_cache_read": 2.5e-7,
+            "prompt": 0.000002,
+            "input_cache_read": 2e-7,
             "input_cache_write": null,
-            "completion": 0.0000125,
+            "completion": 0.00001,
             "has_input_cache_read_discount": true,
             "input_cache_read_discount_rate": 0.9,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 0.0000167301025,
-              "input_cache_read": 0.0000016730102499999998,
+              "prompt": 0.000013384081999999999,
+              "input_cache_read": 0.0000013384081999999999,
               "input_cache_write": null,
-              "completion": 0.0000836505125
+              "completion": 0.00006692041
             }
           },
           "supports_implicit_caching": true
@@ -4367,16 +4377,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1304,
-            "p75": 2481,
-            "p90": 4311.800000000003,
-            "p99": 8792.060000000007
+            "p50": 2715.5,
+            "p75": 5631.5,
+            "p90": 9825.900000000001,
+            "p99": 16819.5
           },
           "throughput_last_30m": {
-            "p50": 74,
-            "p75": 41,
-            "p90": 17.5,
-            "p99": 6
+            "p50": 19,
+            "p75": 11,
+            "p90": 7,
+            "p99": 4
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -4406,16 +4416,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1357.5,
-            "p75": 2033.25,
-            "p90": 3405.600000000002,
-            "p99": 15151.740000000013
+            "p50": 1514,
+            "p75": 2317.25,
+            "p90": 4084.300000000004,
+            "p99": 18881.09
           },
           "throughput_last_30m": {
-            "p50": 71,
-            "p75": 52,
-            "p90": 34,
-            "p99": 13
+            "p50": 67,
+            "p75": 53,
+            "p90": 36,
+            "p99": 10
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -4443,18 +4453,18 @@
           "tag": "river",
           "quantization": "unknown",
           "status": 0,
-          "uptime_last_30m": null,
+          "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 5886.5,
-            "p75": 7998.5,
-            "p90": 11466.800000000003,
-            "p99": 29374.879999999997
+            "p50": 377.5,
+            "p75": 520.25,
+            "p90": 801.0000000000002,
+            "p99": 2189.640000000002
           },
           "throughput_last_30m": {
-            "p50": 32,
-            "p75": 17,
-            "p90": 12.2,
-            "p99": 6.04
+            "p50": 62,
+            "p75": 48,
+            "p90": 42.099999999999994,
+            "p99": 18.91
           },
           "context_length": 1048576,
           "max_completion_tokens": 1048575,
@@ -4479,21 +4489,21 @@
         {
           "providerName": "Sail Research",
           "providerSlug": "sail-research",
-          "tag": "sail-research/fp4/us",
+          "tag": "sail-research/fp4",
           "quantization": "fp4",
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1536,
-            "p75": 1905,
-            "p90": 2360.8,
-            "p99": 3836.0399999999963
+            "p50": 1407.5,
+            "p75": 1667.25,
+            "p90": 2036.1000000000006,
+            "p99": 3466.4600000000037
           },
           "throughput_last_30m": {
-            "p50": 57,
-            "p75": 44.75,
-            "p90": 35,
-            "p99": 22.79
+            "p50": 91,
+            "p75": 71,
+            "p90": 57,
+            "p99": 36.78
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -4523,16 +4533,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1672,
-            "p75": 2198,
-            "p90": 2932.9000000000005,
-            "p99": 6836.27
+            "p50": 988,
+            "p75": 1273,
+            "p90": 1665,
+            "p99": 4005.780000000006
           },
           "throughput_last_30m": {
-            "p50": 49,
-            "p75": 42,
-            "p90": 36,
-            "p99": 21
+            "p50": 65,
+            "p75": 57,
+            "p90": 51,
+            "p99": 37
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -4562,16 +4572,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 597,
-            "p75": 915.25,
-            "p90": 1522.9000000000005,
-            "p99": 3740.30000000001
+            "p50": 522,
+            "p75": 1078,
+            "p90": 2614.9000000000005,
+            "p99": 18649.410000000065
           },
           "throughput_last_30m": {
-            "p50": 104,
-            "p75": 87,
-            "p90": 65,
-            "p99": 30
+            "p50": 102,
+            "p75": 64,
+            "p90": 34,
+            "p99": 11
           },
           "context_length": 770000,
           "max_completion_tokens": 693000,
@@ -4677,18 +4687,18 @@
           "tag": "alibaba",
           "quantization": "unknown",
           "status": 0,
-          "uptime_last_30m": 100,
+          "uptime_last_30m": null,
           "latency_last_30m": {
-            "p50": 1760,
-            "p75": 4601.5,
-            "p90": 7824.000000000004,
-            "p99": 12813.66
+            "p50": 1014.5,
+            "p75": 1556,
+            "p90": 2281.5,
+            "p99": 6846
           },
           "throughput_last_30m": {
-            "p50": 46,
-            "p75": 32,
-            "p90": 14,
-            "p99": 7.800000000000001
+            "p50": 55,
+            "p75": 43,
+            "p90": 38,
+            "p99": 29.72
           },
           "context_length": 1000000,
           "max_completion_tokens": 900000,
@@ -4718,16 +4728,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1899,
-            "p75": 2582.75,
-            "p90": 4897.099999999999,
-            "p99": 14620.109999999933
+            "p50": 1640,
+            "p75": 2114.5,
+            "p90": 4972.4000000000015,
+            "p99": 7029
           },
           "throughput_last_30m": {
-            "p50": 76,
-            "p75": 49,
-            "p90": 36,
-            "p99": 21
+            "p50": 84,
+            "p75": 55.75,
+            "p90": 37,
+            "p99": 18.5
           },
           "context_length": 1048576,
           "max_completion_tokens": 128000,
@@ -4757,16 +4767,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 936,
-            "p75": 2301,
-            "p90": 4587.399999999999,
-            "p99": 7398.539999999997
+            "p50": 874,
+            "p75": 1716,
+            "p90": 3437.7999999999993,
+            "p99": 6275.799999999998
           },
           "throughput_last_30m": {
-            "p50": 133,
-            "p75": 97,
-            "p90": 49.1,
-            "p99": 17.62
+            "p50": 156,
+            "p75": 128,
+            "p90": 85.80000000000001,
+            "p99": 39.39
           },
           "context_length": 1048576,
           "max_completion_tokens": 262144,
@@ -4796,16 +4806,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 2627.5,
-            "p75": 2998,
-            "p90": 4388.900000000002,
-            "p99": 7095.529999999999
+            "p50": 3276,
+            "p75": 6538.5,
+            "p90": 16498.000000000004,
+            "p99": 27424.51999999999
           },
           "throughput_last_30m": {
-            "p50": 26.5,
-            "p75": 21.25,
-            "p90": 16,
-            "p99": 12.399999999999999
+            "p50": 33,
+            "p75": 17.25,
+            "p90": 15,
+            "p99": 6.59
           },
           "context_length": 1048576,
           "max_completion_tokens": 65535,
@@ -4835,16 +4845,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 845.5,
-            "p75": 1291,
-            "p90": 3396.4000000000015,
-            "p99": 8303.519999999991
+            "p50": 1011,
+            "p75": 1840.5,
+            "p90": 5091.6,
+            "p99": 26694.33999999986
           },
           "throughput_last_30m": {
-            "p50": 84,
-            "p75": 60,
-            "p90": 44,
-            "p99": 29
+            "p50": 63,
+            "p75": 45,
+            "p90": 30,
+            "p99": 10
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -4874,16 +4884,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1456,
-            "p75": 2029,
-            "p90": 4880.199999999995,
-            "p99": 54733.7999999998
+            "p50": 1237,
+            "p75": 1645,
+            "p90": 3232.0000000000005,
+            "p99": 12709.159999999998
           },
           "throughput_last_30m": {
-            "p50": 38,
-            "p75": 30,
-            "p90": 20.800000000000004,
-            "p99": 3.79
+            "p50": 46,
+            "p75": 35.5,
+            "p90": 27,
+            "p99": 17.740000000000002
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -4908,38 +4918,38 @@
         {
           "providerName": "Fireworks",
           "providerSlug": "fireworks",
-          "tag": "fireworks/spot",
+          "tag": "fireworks/fast",
           "quantization": "unknown",
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 795,
-            "p75": 1109,
-            "p90": 2642.5999999999985,
-            "p99": 10662.200000000003
+            "p50": 952,
+            "p75": 1441,
+            "p90": 2082,
+            "p99": 5455.8399999999965
           },
           "throughput_last_30m": {
-            "p50": 45,
-            "p75": 40,
-            "p90": 35,
-            "p99": 12
+            "p50": 103,
+            "p75": 71,
+            "p90": 50,
+            "p99": 18.12
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
           "pricing": {
-            "prompt": 0.0000015,
-            "input_cache_read": 1.5e-7,
+            "prompt": 0.0000045,
+            "input_cache_read": 4.5e-7,
             "input_cache_write": null,
-            "completion": 0.0000075,
+            "completion": 0.0000225,
             "has_input_cache_read_discount": true,
             "input_cache_read_discount_rate": 0.9,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 0.0000100380615,
-              "input_cache_read": 0.0000010038061499999999,
+              "prompt": 0.000030114184499999998,
+              "input_cache_read": 0.00000301141845,
               "input_cache_write": null,
-              "completion": 0.0000501903075
+              "completion": 0.0001505709225
             }
           },
           "supports_implicit_caching": true
@@ -4947,38 +4957,38 @@
         {
           "providerName": "InferenceNet",
           "providerSlug": "inference-net",
-          "tag": "inference-net/us/fast",
+          "tag": "inference-net/fp4",
           "quantization": "fp4",
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 463,
-            "p75": 855,
-            "p90": 2791,
-            "p99": 9786.30000000001
+            "p50": 400,
+            "p75": 807,
+            "p90": 2617,
+            "p99": 15901.800000000021
           },
           "throughput_last_30m": {
-            "p50": 116.5,
-            "p75": 83,
-            "p90": 49.7,
-            "p99": 15
+            "p50": 73,
+            "p75": 51,
+            "p90": 30,
+            "p99": 10
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
           "pricing": {
-            "prompt": 0.00000187,
-            "input_cache_read": 1.87e-7,
+            "prompt": 0.00000118,
+            "input_cache_read": 1.18e-7,
             "input_cache_write": null,
-            "completion": 0.000018,
+            "completion": 0.00001575,
             "has_input_cache_read_discount": true,
             "input_cache_read_discount_rate": 0.9,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 0.00001251411667,
-              "input_cache_read": 0.0000012514116669999999,
+              "prompt": 0.000007896608379999999,
+              "input_cache_read": 7.89660838e-7,
               "input_cache_write": null,
-              "completion": 0.00012045673799999999
+              "completion": 0.00010539964574999999
             }
           },
           "supports_implicit_caching": true
@@ -4991,16 +5001,16 @@
           "status": 0,
           "uptime_last_30m": null,
           "latency_last_30m": {
-            "p50": 2400,
-            "p75": 3651,
-            "p90": 4692,
-            "p99": 7027.69999999999
+            "p50": 3975,
+            "p75": 5076,
+            "p90": 6324.6,
+            "p99": 10422.619999999994
           },
           "throughput_last_30m": {
-            "p50": 93,
-            "p75": 75,
-            "p90": 59.599999999999994,
-            "p99": 22.04
+            "p50": 49,
+            "p75": 35.5,
+            "p90": 24.3,
+            "p99": 11.120000000000001
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -5030,16 +5040,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 971,
-            "p75": 1368,
-            "p90": 1955.2,
-            "p99": 7272.800000000001
+            "p50": 759.5,
+            "p75": 1428.5,
+            "p90": 2250,
+            "p99": 13068.250000000013
           },
           "throughput_last_30m": {
-            "p50": 60,
-            "p75": 51,
-            "p90": 43,
-            "p99": 20.93
+            "p50": 49,
+            "p75": 30,
+            "p90": 11.4,
+            "p99": 8
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -5067,18 +5077,18 @@
           "tag": "modal/mxfp4",
           "quantization": "mxfp4",
           "status": 0,
-          "uptime_last_30m": null,
+          "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 2659,
-            "p75": 2879,
-            "p90": 5233.100000000001,
-            "p99": 7031.139999999999
+            "p50": 2707,
+            "p75": 3979.5,
+            "p90": 9834.800000000001,
+            "p99": 63234.400000000154
           },
           "throughput_last_30m": {
-            "p50": 34.5,
-            "p75": 26.5,
-            "p90": 20.400000000000002,
-            "p99": 15.420000000000002
+            "p50": 49,
+            "p75": 35,
+            "p90": 22,
+            "p99": 10.38
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -5105,19 +5115,19 @@
           "providerSlug": "moonshotai",
           "tag": "moonshotai",
           "quantization": "unknown",
-          "status": -2,
-          "uptime_last_30m": 80,
+          "status": 0,
+          "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 2831,
-            "p75": 6315,
-            "p90": 12744.400000000003,
-            "p99": 31193.100000000006
+            "p50": 2492,
+            "p75": 3378.5,
+            "p90": 4741.900000000001,
+            "p99": 22884.70999999999
           },
           "throughput_last_30m": {
-            "p50": 36,
-            "p75": 23,
-            "p90": 12,
-            "p99": 3
+            "p50": 32,
+            "p75": 28,
+            "p90": 22,
+            "p99": 6.460000000000001
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -5145,18 +5155,18 @@
           "tag": "nebius/fp4",
           "quantization": "fp4",
           "status": 0,
-          "uptime_last_30m": 100,
+          "uptime_last_30m": null,
           "latency_last_30m": {
-            "p50": 848,
-            "p75": 1640,
-            "p90": 3773.8,
-            "p99": 18708.92000000001
+            "p50": 392,
+            "p75": 497.5,
+            "p90": 3444.600000000002,
+            "p99": 7353.659999999996
           },
           "throughput_last_30m": {
-            "p50": 58,
-            "p75": 47,
-            "p90": 36,
-            "p99": 13
+            "p50": 70,
+            "p75": 62.5,
+            "p90": 54,
+            "p99": 51.3
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -5181,38 +5191,38 @@
         {
           "providerName": "Parasail",
           "providerSlug": "parasail",
-          "tag": "parasail/fast",
+          "tag": "parasail/fp4",
           "quantization": "fp4",
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 707,
-            "p75": 819,
-            "p90": 1901.1999999999996,
-            "p99": 2759.759999999999
+            "p50": 646,
+            "p75": 1136.5,
+            "p90": 2482.400000000001,
+            "p99": 14903.300000000003
           },
           "throughput_last_30m": {
-            "p50": 101.5,
-            "p75": 85.25,
-            "p90": 72.5,
-            "p99": 52.95
+            "p50": 101,
+            "p75": 75,
+            "p90": 52.60000000000002,
+            "p99": 10
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
           "pricing": {
-            "prompt": 0.0000045,
-            "input_cache_read": 4.5e-7,
+            "prompt": 0.000003,
+            "input_cache_read": 3e-7,
             "input_cache_write": null,
-            "completion": 0.0000225,
+            "completion": 0.000015,
             "has_input_cache_read_discount": true,
             "input_cache_read_discount_rate": 0.9,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 0.000030114184499999998,
-              "input_cache_read": 0.00000301141845,
+              "prompt": 0.000020076123,
+              "input_cache_read": 0.0000020076122999999998,
               "input_cache_write": null,
-              "completion": 0.0001505709225
+              "completion": 0.000100380615
             }
           },
           "supports_implicit_caching": true
@@ -5225,16 +5235,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1080,
-            "p75": 1588,
-            "p90": 2183.400000000001,
-            "p99": 7973.079999999997
+            "p50": 1084.5,
+            "p75": 1686.5,
+            "p90": 3360.300000000005,
+            "p99": 13886.080000000024
           },
           "throughput_last_30m": {
-            "p50": 82,
-            "p75": 63,
-            "p90": 47,
-            "p99": 22.56
+            "p50": 63,
+            "p75": 49,
+            "p90": 35,
+            "p99": 14.870000000000001
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -5264,16 +5274,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 241,
-            "p75": 313,
-            "p90": 598.1000000000001,
-            "p99": 1629.2599999999989
+            "p50": 339,
+            "p75": 650,
+            "p90": 1404,
+            "p99": 10951.600000000022
           },
           "throughput_last_30m": {
-            "p50": 165,
-            "p75": 147,
-            "p90": 129,
-            "p99": 70.28999999999999
+            "p50": 141.5,
+            "p75": 110,
+            "p90": 79,
+            "p99": 33.78
           },
           "context_length": 1048576,
           "max_completion_tokens": 1048575,
@@ -5303,16 +5313,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1210,
-            "p75": 1783,
-            "p90": 2594.4000000000005,
-            "p99": 4720.039999999999
+            "p50": 867,
+            "p75": 1342,
+            "p90": 2427.800000000001,
+            "p99": 4847.920000000001
           },
           "throughput_last_30m": {
-            "p50": 62,
-            "p75": 50,
-            "p90": 34,
-            "p99": 24
+            "p50": 83,
+            "p75": 70,
+            "p90": 49,
+            "p99": 22.42
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -5342,16 +5352,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1956,
-            "p75": 2241,
-            "p90": 2674.6,
-            "p99": 5144.87999999999
+            "p50": 3723,
+            "p75": 5206,
+            "p90": 6365.700000000002,
+            "p99": 8120.260000000002
           },
           "throughput_last_30m": {
-            "p50": 49,
-            "p75": 40,
-            "p90": 29,
-            "p99": 20
+            "p50": 70,
+            "p75": 60,
+            "p90": 51,
+            "p99": 46
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -5376,38 +5386,38 @@
         {
           "providerName": "Wafer",
           "providerSlug": "wafer",
-          "tag": "wafer",
+          "tag": "wafer/us",
           "quantization": "mxfp4",
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 626,
-            "p75": 1003,
-            "p90": 1562.4000000000005,
-            "p99": 4206.63999999999
+            "p50": 617,
+            "p75": 1438.5,
+            "p90": 5010,
+            "p99": 24890.30000000004
           },
           "throughput_last_30m": {
-            "p50": 97,
-            "p75": 79,
-            "p90": 61,
-            "p99": 31.240000000000002
+            "p50": 54,
+            "p75": 37,
+            "p90": 24,
+            "p99": 8
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
           "pricing": {
-            "prompt": 1.92e-7,
-            "input_cache_read": 1.82e-7,
+            "prompt": 2.76e-7,
+            "input_cache_read": 1.3e-7,
             "input_cache_write": null,
-            "completion": 0.0000159,
+            "completion": 0.0000096,
             "has_input_cache_read_discount": true,
-            "input_cache_read_discount_rate": 0.05208333333333337,
+            "input_cache_read_discount_rate": 0.5289855072463767,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 0.000001284871872,
-              "input_cache_read": 0.000001217951462,
+              "prompt": 0.0000018470033159999998,
+              "input_cache_read": 8.6996533e-7,
               "input_cache_write": null,
-              "completion": 0.0001064034519
+              "completion": 0.00006424359359999999
             }
           },
           "supports_implicit_caching": true
@@ -5469,16 +5479,16 @@
           "status": 0,
           "uptime_last_30m": null,
           "latency_last_30m": {
-            "p50": 762,
-            "p75": 825.25,
-            "p90": 4136,
-            "p99": 5685.599999999992
+            "p50": 1147,
+            "p75": 1217,
+            "p90": 1905.8000000000002,
+            "p99": 2319.08
           },
           "throughput_last_30m": {
-            "p50": 43,
-            "p75": 38,
-            "p90": 33,
-            "p99": 27.4
+            "p50": 38,
+            "p75": 37,
+            "p90": 29.2,
+            "p99": 24.52
           },
           "context_length": 1048576,
           "max_completion_tokens": 131072,
@@ -5503,67 +5513,28 @@
         {
           "providerName": "Amazon Bedrock",
           "providerSlug": "amazon-bedrock",
-          "tag": "amazon-bedrock/us",
+          "tag": "amazon-bedrock/global",
           "quantization": "unknown",
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1106.5,
-            "p75": 1593,
-            "p90": 2521.0000000000045,
-            "p99": 12290.159999999854
+            "p50": 470,
+            "p75": 728.75,
+            "p90": 1721,
+            "p99": 7454.479999999996
           },
           "throughput_last_30m": {
-            "p50": 78,
-            "p75": 62,
-            "p90": 47,
-            "p99": 27.67
-          },
-          "context_length": 1048576,
-          "max_completion_tokens": 131072,
-          "pricing": {
-            "prompt": 0.00000154,
-            "input_cache_read": 2.86e-7,
-            "input_cache_write": 0.000001925,
-            "completion": 0.00000484,
-            "has_input_cache_read_discount": true,
-            "input_cache_read_discount_rate": 0.8142857142857143,
-            "currency": "USD",
-            "cny": {
-              "exchange_rate": 6.692041,
-              "prompt": 0.00001030574314,
-              "input_cache_read": 0.000001913923726,
-              "input_cache_write": 0.000012882178925,
-              "completion": 0.00003238947844
-            }
-          },
-          "supports_implicit_caching": false
-        },
-        {
-          "providerName": "Baidu",
-          "providerSlug": "baidu",
-          "tag": "baidu",
-          "quantization": "unknown",
-          "status": 0,
-          "uptime_last_30m": 100,
-          "latency_last_30m": {
-            "p50": 1404,
-            "p75": 2252.5,
-            "p90": 3919.4000000000005,
-            "p99": 5325.700000000001
-          },
-          "throughput_last_30m": {
-            "p50": 86,
-            "p75": 65,
-            "p90": 55,
-            "p99": 33.82
+            "p50": 69,
+            "p75": 60,
+            "p90": 52,
+            "p99": 20
           },
           "context_length": 1048576,
           "max_completion_tokens": 131072,
           "pricing": {
             "prompt": 0.0000014,
             "input_cache_read": 2.6e-7,
-            "input_cache_write": null,
+            "input_cache_write": 0.00000175,
             "completion": 0.0000044,
             "has_input_cache_read_discount": true,
             "input_cache_read_discount_rate": 0.8142857142857143,
@@ -5572,11 +5543,11 @@
               "exchange_rate": 6.692041,
               "prompt": 0.0000093688574,
               "input_cache_read": 0.00000173993066,
-              "input_cache_write": null,
+              "input_cache_write": 0.00001171107175,
               "completion": 0.0000294449804
             }
           },
-          "supports_implicit_caching": true
+          "supports_implicit_caching": false
         },
         {
           "providerName": "BaseTen",
@@ -5586,16 +5557,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 671,
-            "p75": 1491.5,
-            "p90": 2907.2000000000007,
-            "p99": 5967.799999999998
+            "p50": 976,
+            "p75": 2023,
+            "p90": 2909.4000000000005,
+            "p99": 4951.299999999997
           },
           "throughput_last_30m": {
-            "p50": 120,
-            "p75": 94,
-            "p90": 62,
-            "p99": 24
+            "p50": 109,
+            "p75": 87,
+            "p90": 52,
+            "p99": 20.4
           },
           "context_length": 1048576,
           "max_completion_tokens": 262144,
@@ -5625,16 +5596,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 476,
-            "p75": 659.25,
-            "p90": 1507.7000000000012,
-            "p99": 7208.830000000022
+            "p50": 807,
+            "p75": 1254.5,
+            "p90": 1971.5999999999995,
+            "p99": 6295.82
           },
           "throughput_last_30m": {
-            "p50": 107,
-            "p75": 97,
-            "p90": 81,
-            "p99": 26.36
+            "p50": 103,
+            "p75": 78.5,
+            "p90": 55.6,
+            "p99": 22.64
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -5664,16 +5635,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 413,
-            "p75": 519,
-            "p90": 715,
-            "p99": 3255.3300000000054
+            "p50": 520.5,
+            "p75": 1004.25,
+            "p90": 1609.9000000000005,
+            "p99": 2951.29
           },
           "throughput_last_30m": {
-            "p50": 140,
-            "p75": 112,
-            "p90": 91,
-            "p99": 53
+            "p50": 139,
+            "p75": 109,
+            "p90": 83,
+            "p99": 44
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -5703,16 +5674,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 415,
-            "p75": 524,
-            "p90": 845,
-            "p99": 7130.810000000001
+            "p50": 553,
+            "p75": 686,
+            "p90": 934.9000000000005,
+            "p99": 2016.630000000001
           },
           "throughput_last_30m": {
-            "p50": 214,
-            "p75": 176,
-            "p90": 120.10000000000002,
-            "p99": 47
+            "p50": 221,
+            "p75": 154,
+            "p90": 107,
+            "p99": 60
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -5742,16 +5713,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 798,
-            "p75": 1229,
-            "p90": 1625.4,
-            "p99": 3644.2
+            "p50": 1033,
+            "p75": 1803.75,
+            "p90": 3428.200000000002,
+            "p99": 49406.45999999992
           },
           "throughput_last_30m": {
             "p50": 91,
-            "p75": 79,
-            "p90": 63,
-            "p99": 36.54
+            "p75": 58,
+            "p90": 14,
+            "p99": 2
           },
           "context_length": 1048576,
           "max_completion_tokens": 131072,
@@ -5781,16 +5752,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 391,
-            "p75": 532,
-            "p90": 839,
-            "p99": 3393.1800000000003
+            "p50": 411,
+            "p75": 622,
+            "p90": 966.8000000000011,
+            "p99": 2699.800000000003
           },
           "throughput_last_30m": {
-            "p50": 230,
-            "p75": 180,
-            "p90": 129,
-            "p99": 58.91
+            "p50": 221,
+            "p75": 174,
+            "p90": 127,
+            "p99": 52.91
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -5820,16 +5791,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1193,
-            "p75": 1696.5,
-            "p90": 2367.4000000000005,
-            "p99": 7236.539999999985
+            "p50": 1550,
+            "p75": 2224,
+            "p90": 3560.8,
+            "p99": 24338.95999999994
           },
           "throughput_last_30m": {
-            "p50": 63,
-            "p75": 48,
-            "p90": 33,
-            "p99": 19
+            "p50": 80,
+            "p75": 61,
+            "p90": 46.800000000000004,
+            "p99": 12.280000000000001
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -5856,19 +5827,19 @@
           "providerSlug": "primeintellect",
           "tag": "primeintellect",
           "quantization": "unknown",
-          "status": -2,
-          "uptime_last_30m": 86.66666666666667,
+          "status": 0,
+          "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 690,
-            "p75": 1255.5,
-            "p90": 1848.6,
-            "p99": 4711.9400000000005
+            "p50": 641,
+            "p75": 831.25,
+            "p90": 1163.9000000000005,
+            "p99": 2945.1800000000003
           },
           "throughput_last_30m": {
-            "p50": 195.5,
-            "p75": 139,
-            "p90": 97.7,
-            "p99": 38.480000000000004
+            "p50": 181,
+            "p75": 135,
+            "p90": 99,
+            "p99": 43.91
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -5898,16 +5869,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1641,
-            "p75": 2614,
-            "p90": 4633.200000000001,
-            "p99": 13523.760000000015
+            "p50": 1652.5,
+            "p75": 2630.5,
+            "p90": 3929.900000000003,
+            "p99": 8295.620000000006
           },
           "throughput_last_30m": {
-            "p50": 85,
+            "p50": 83,
             "p75": 61,
-            "p90": 38,
-            "p99": 10.73
+            "p90": 42,
+            "p99": 16
           },
           "context_length": 1048576,
           "max_completion_tokens": 131072,
@@ -5930,7 +5901,7 @@
           "supports_implicit_caching": true
         }
       ],
-      "providerCount": 12
+      "providerCount": 11
     },
     {
       "organization": "z-ai",
@@ -5947,16 +5918,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 713,
-            "p75": 866,
-            "p90": 1689,
-            "p99": 3668.6
+            "p50": 834,
+            "p75": 1412.5,
+            "p90": 2987.4,
+            "p99": 8742.660000000003
           },
           "throughput_last_30m": {
-            "p50": 102,
-            "p75": 81,
-            "p90": 67,
-            "p99": 41.28
+            "p50": 165,
+            "p75": 94,
+            "p90": 55.1,
+            "p99": 18.330000000000002
           },
           "context_length": 1048576,
           "max_completion_tokens": 131072,
@@ -5996,16 +5967,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1343,
-            "p75": 5151.25,
-            "p90": 6360.5,
-            "p99": 9619.720000000005
+            "p50": 591,
+            "p75": 678,
+            "p90": 1479,
+            "p99": 1929
           },
           "throughput_last_30m": {
-            "p50": 59,
-            "p75": 27,
-            "p90": 15.5,
-            "p99": 11
+            "p50": 107.5,
+            "p75": 89,
+            "p90": 61.4,
+            "p99": 30.74
           },
           "context_length": 1000000,
           "max_completion_tokens": 131072,
@@ -6045,16 +6016,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1110,
-            "p75": 1367,
-            "p90": 3512,
-            "p99": 5124.099999999995
+            "p50": 1065,
+            "p75": 1377,
+            "p90": 2659.6000000000004,
+            "p99": 6254.439999999999
           },
           "throughput_last_30m": {
-            "p50": 89,
-            "p75": 61,
-            "p90": 38,
-            "p99": 16
+            "p50": 103,
+            "p75": 75,
+            "p90": 42,
+            "p99": 11
           },
           "context_length": 1048576,
           "max_completion_tokens": 131072,
@@ -6092,18 +6063,18 @@
           "tag": "baidu/fp8",
           "quantization": "fp8",
           "status": 0,
-          "uptime_last_30m": 100,
+          "uptime_last_30m": null,
           "latency_last_30m": {
-            "p50": 1766,
-            "p75": 2315,
-            "p90": 2875,
-            "p99": 6827.720000000004
+            "p50": 1854,
+            "p75": 2788,
+            "p90": 3767.800000000001,
+            "p99": 6423.519999999999
           },
           "throughput_last_30m": {
-            "p50": 33,
-            "p75": 25,
-            "p90": 22,
-            "p99": 14.959999999999999
+            "p50": 36,
+            "p75": 28,
+            "p90": 24.8,
+            "p99": 17
           },
           "context_length": 1048576,
           "max_completion_tokens": 131072,
@@ -6133,33 +6104,33 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 262,
-            "p75": 435.25,
-            "p90": 665.9000000000005,
-            "p99": 2092.630000000001
+            "p50": 221,
+            "p75": 354,
+            "p90": 579,
+            "p99": 1817.4900000000089
           },
           "throughput_last_30m": {
-            "p50": 90,
-            "p75": 80,
-            "p90": 68,
-            "p99": 37
+            "p50": 126,
+            "p75": 115,
+            "p90": 98,
+            "p99": 49
           },
           "context_length": 1048576,
           "max_completion_tokens": 131072,
           "pricing": {
-            "prompt": 1.5e-7,
-            "input_cache_read": 3e-8,
+            "prompt": 1.95e-7,
+            "input_cache_read": 3.9e-8,
             "input_cache_write": null,
-            "completion": 5e-7,
+            "completion": 6.5e-7,
             "has_input_cache_read_discount": true,
             "input_cache_read_discount_rate": 0.8,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 0.0000010038061499999999,
-              "input_cache_read": 2.0076122999999997e-7,
+              "prompt": 0.000001304947995,
+              "input_cache_read": 2.60989599e-7,
               "input_cache_write": null,
-              "completion": 0.0000033460204999999996
+              "completion": 0.00000434982665
             }
           },
           "supports_implicit_caching": true
@@ -6172,16 +6143,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 902,
-            "p75": 1271,
-            "p90": 2293.4000000000033,
-            "p99": 5032.620000000003
+            "p50": 990,
+            "p75": 1547.25,
+            "p90": 3116.800000000001,
+            "p99": 5682.620000000003
           },
           "throughput_last_30m": {
-            "p50": 128,
-            "p75": 83,
-            "p90": 54,
-            "p99": 20
+            "p50": 139,
+            "p75": 84,
+            "p90": 49,
+            "p99": 16
           },
           "context_length": 1048576,
           "max_completion_tokens": 131072,
@@ -6211,16 +6182,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 611,
-            "p75": 966,
-            "p90": 2322,
-            "p99": 5972.610000000004
+            "p50": 549.5,
+            "p75": 760,
+            "p90": 1689.7000000000016,
+            "p99": 7986.280000000013
           },
           "throughput_last_30m": {
-            "p50": 163,
-            "p75": 102,
-            "p90": 61,
-            "p99": 18.909999999999997
+            "p50": 181,
+            "p75": 119,
+            "p90": 78,
+            "p99": 18
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -6250,16 +6221,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 865,
-            "p75": 1222,
-            "p90": 1533,
-            "p99": 3862.4000000000083
+            "p50": 753,
+            "p75": 962,
+            "p90": 1297,
+            "p99": 4744.719999999999
           },
           "throughput_last_30m": {
-            "p50": 102,
-            "p75": 78,
-            "p90": 56,
-            "p99": 26
+            "p50": 111,
+            "p75": 86,
+            "p90": 63,
+            "p99": 24.68
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -6289,16 +6260,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 2083,
-            "p75": 3630.5,
-            "p90": 5595.399999999998,
-            "p99": 10664.140000000003
+            "p50": 1608,
+            "p75": 3521,
+            "p90": 5125.8,
+            "p99": 12974.539999999968
           },
           "throughput_last_30m": {
-            "p50": 27.5,
-            "p75": 16,
-            "p90": 12,
-            "p99": 6.970000000000001
+            "p50": 41,
+            "p75": 25,
+            "p90": 17,
+            "p99": 11
           },
           "context_length": 32768,
           "max_completion_tokens": 29491,
@@ -6328,16 +6299,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 647,
-            "p75": 1056.5,
-            "p90": 1712.2000000000003,
-            "p99": 4475.820000000005
+            "p50": 688,
+            "p75": 1172,
+            "p90": 1809.4000000000005,
+            "p99": 3410.219999999971
           },
           "throughput_last_30m": {
-            "p50": 92,
-            "p75": 75,
-            "p90": 55,
-            "p99": 27
+            "p50": 121,
+            "p75": 93,
+            "p90": 66,
+            "p99": 28
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -6367,16 +6338,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 769,
-            "p75": 1104,
-            "p90": 1712,
-            "p99": 9265.27999999999
+            "p50": 899,
+            "p75": 1590.5,
+            "p90": 9324.699999999997,
+            "p99": 14258.609999999993
           },
           "throughput_last_30m": {
-            "p50": 117,
-            "p75": 79,
-            "p90": 54,
-            "p99": 19.07
+            "p50": 121,
+            "p75": 71,
+            "p90": 31.100000000000023,
+            "p99": 6
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -6404,18 +6375,18 @@
           "tag": "doubleword/fp4",
           "quantization": "fp4",
           "status": 0,
-          "uptime_last_30m": null,
+          "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 826,
-            "p75": 4050.5,
-            "p90": 14734.200000000083,
-            "p99": 53227.5
+            "p50": 449,
+            "p75": 756,
+            "p90": 1628.6000000000004,
+            "p99": 5132.360000000006
           },
           "throughput_last_30m": {
-            "p50": 41,
-            "p75": 29,
-            "p90": 21.6,
-            "p99": 11
+            "p50": 198,
+            "p75": 135,
+            "p90": 79,
+            "p99": 34.370000000000005
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -6440,38 +6411,38 @@
         {
           "providerName": "Fireworks",
           "providerSlug": "fireworks",
-          "tag": "fireworks",
+          "tag": "fireworks/us/spot",
           "quantization": "unknown",
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 451.5,
-            "p75": 634,
-            "p90": 1088.7000000000003,
-            "p99": 2618.4400000000023
+            "p50": 411,
+            "p75": 707,
+            "p90": 1332,
+            "p99": 4139.710000000003
           },
           "throughput_last_30m": {
-            "p50": 143,
-            "p75": 102.5,
-            "p90": 70,
-            "p99": 32.1
+            "p50": 175,
+            "p75": 123,
+            "p90": 78,
+            "p99": 23
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
           "pricing": {
-            "prompt": 1.5e-7,
-            "input_cache_read": 3e-8,
+            "prompt": 1.125e-7,
+            "input_cache_read": 2.25e-8,
             "input_cache_write": null,
-            "completion": 5e-7,
+            "completion": 3.75e-7,
             "has_input_cache_read_discount": true,
             "input_cache_read_discount_rate": 0.8,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 0.0000010038061499999999,
-              "input_cache_read": 2.0076122999999997e-7,
+              "prompt": 7.528546125e-7,
+              "input_cache_read": 1.505709225e-7,
               "input_cache_write": null,
-              "completion": 0.0000033460204999999996
+              "completion": 0.000002509515375
             }
           },
           "supports_implicit_caching": true
@@ -6484,16 +6455,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 309.5,
-            "p75": 399,
-            "p90": 629.8000000000011,
-            "p99": 3462.3600000000006
+            "p50": 345,
+            "p75": 815,
+            "p90": 1506.6,
+            "p99": 4632.179999999968
           },
           "throughput_last_30m": {
-            "p50": 217,
-            "p75": 182,
-            "p90": 135,
-            "p99": 36
+            "p50": 261,
+            "p75": 162,
+            "p90": 99,
+            "p99": 36.75
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -6523,16 +6494,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 402,
-            "p75": 664,
-            "p90": 1026,
-            "p99": 3392.0800000000017
+            "p50": 426,
+            "p75": 725,
+            "p90": 1161,
+            "p99": 4181.960000000006
           },
           "throughput_last_30m": {
-            "p50": 126,
-            "p75": 93,
-            "p90": 65,
-            "p99": 25
+            "p50": 89,
+            "p75": 68,
+            "p90": 49,
+            "p99": 18
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -6562,15 +6533,15 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 396,
-            "p75": 617,
-            "p90": 1037,
-            "p99": 2995.170000000002
+            "p50": 348,
+            "p75": 540,
+            "p90": 905,
+            "p99": 3151.5300000000025
           },
           "throughput_last_30m": {
-            "p50": 112,
-            "p75": 86,
-            "p90": 64,
+            "p50": 94,
+            "p75": 66,
+            "p90": 50,
             "p99": 30
           },
           "context_length": 1048576,
@@ -6601,16 +6572,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1616,
-            "p75": 2880,
-            "p90": 3245.9000000000005,
-            "p99": 7515.39000000001
+            "p50": 1013.5,
+            "p75": 1556,
+            "p90": 2295.1000000000004,
+            "p99": 4838.859999999993
           },
           "throughput_last_30m": {
-            "p50": 73,
-            "p75": 65,
+            "p50": 118,
+            "p75": 83,
             "p90": 58,
-            "p99": 29
+            "p99": 30.4
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -6640,16 +6611,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 490,
-            "p75": 756,
-            "p90": 1151,
-            "p99": 2728.3100000000086
+            "p50": 498,
+            "p75": 853,
+            "p90": 1540.7000000000016,
+            "p99": 4775.09
           },
           "throughput_last_30m": {
-            "p50": 141,
-            "p75": 103,
-            "p90": 74,
-            "p99": 38
+            "p50": 146,
+            "p75": 107,
+            "p90": 80,
+            "p99": 39
           },
           "context_length": 1048576,
           "max_completion_tokens": 131072,
@@ -6679,16 +6650,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 717,
-            "p75": 1022.25,
-            "p90": 1488,
-            "p99": 4163.340000000004
+            "p50": 990.5,
+            "p75": 2072.25,
+            "p90": 4150.900000000001,
+            "p99": 9811.820000000014
           },
           "throughput_last_30m": {
-            "p50": 189,
-            "p75": 132,
-            "p90": 84,
-            "p99": 37
+            "p50": 161,
+            "p75": 91,
+            "p90": 43,
+            "p99": 12
           },
           "context_length": 1048576,
           "max_completion_tokens": 131072,
@@ -6718,16 +6689,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 419,
-            "p75": 664,
-            "p90": 1226,
-            "p99": 3341.1800000000003
+            "p50": 345,
+            "p75": 398,
+            "p90": 690,
+            "p99": 5505.630000000001
           },
           "throughput_last_30m": {
-            "p50": 131,
-            "p75": 94,
-            "p90": 66,
-            "p99": 27
+            "p50": 161,
+            "p75": 119,
+            "p90": 84,
+            "p99": 20
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -6757,16 +6728,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 326,
-            "p75": 415,
-            "p90": 556.5,
-            "p99": 1967.7000000000003
+            "p50": 444,
+            "p75": 662,
+            "p90": 1267,
+            "p99": 2392.96
           },
           "throughput_last_30m": {
-            "p50": 159,
-            "p75": 120.75,
-            "p90": 96,
-            "p99": 60
+            "p50": 213.5,
+            "p75": 180.25,
+            "p90": 149.3,
+            "p99": 88
           },
           "context_length": 393216,
           "max_completion_tokens": 32768,
@@ -6796,15 +6767,15 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 2056,
-            "p75": 3407.5,
-            "p90": 5220.900000000001,
-            "p99": 9633.440000000002
+            "p50": 1829,
+            "p75": 3334,
+            "p90": 5219,
+            "p99": 9190.45
           },
           "throughput_last_30m": {
-            "p50": 46,
-            "p75": 36,
-            "p90": 26,
+            "p50": 50,
+            "p75": 40,
+            "p90": 29,
             "p99": 12
           },
           "context_length": 1048576,
@@ -6835,16 +6806,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 432.5,
-            "p75": 596.25,
-            "p90": 753.4000000000005,
-            "p99": 4636.25000000004
+            "p50": 523,
+            "p75": 636,
+            "p90": 849.0000000000003,
+            "p99": 5135.199999999983
           },
           "throughput_last_30m": {
-            "p50": 76,
-            "p75": 56.25,
-            "p90": 50,
-            "p99": 6.85
+            "p50": 152,
+            "p75": 85.25,
+            "p90": 58.5,
+            "p99": 29
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -6867,45 +6838,6 @@
           "supports_implicit_caching": true
         },
         {
-          "providerName": "OpenInference",
-          "providerSlug": "open-inference",
-          "tag": "open-inference/fp4",
-          "quantization": "fp4",
-          "status": 0,
-          "uptime_last_30m": 100,
-          "latency_last_30m": {
-            "p50": 1946,
-            "p75": 2534,
-            "p90": 3364,
-            "p99": 14739.079999999994
-          },
-          "throughput_last_30m": {
-            "p50": 69,
-            "p75": 42,
-            "p90": 31,
-            "p99": 15.48
-          },
-          "context_length": 1048576,
-          "max_completion_tokens": 943718,
-          "pricing": {
-            "prompt": 7.5e-8,
-            "input_cache_read": 1.5e-8,
-            "input_cache_write": null,
-            "completion": 2.5e-7,
-            "has_input_cache_read_discount": true,
-            "input_cache_read_discount_rate": 0.8,
-            "currency": "USD",
-            "cny": {
-              "exchange_rate": 6.692041,
-              "prompt": 5.019030749999999e-7,
-              "input_cache_read": 1.0038061499999998e-7,
-              "input_cache_write": null,
-              "completion": 0.0000016730102499999998
-            }
-          },
-          "supports_implicit_caching": true
-        },
-        {
           "providerName": "Parasail",
           "providerSlug": "parasail",
           "tag": "parasail/fast",
@@ -6913,16 +6845,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 443.5,
-            "p75": 581.75,
-            "p90": 857,
-            "p99": 2294.7599999999984
+            "p50": 415.5,
+            "p75": 642.75,
+            "p90": 1212,
+            "p99": 5617.150000000003
           },
           "throughput_last_30m": {
-            "p50": 224,
-            "p75": 150.5,
-            "p90": 107,
-            "p99": 58.65
+            "p50": 162,
+            "p75": 108.5,
+            "p90": 64.2,
+            "p99": 14.1
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -6952,16 +6884,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1335,
-            "p75": 1935,
-            "p90": 2597.800000000001,
-            "p99": 8498.530000000002
+            "p50": 1341,
+            "p75": 1915,
+            "p90": 2595,
+            "p99": 11151.670000000024
           },
           "throughput_last_30m": {
-            "p50": 53,
-            "p75": 39,
-            "p90": 28,
-            "p99": 14
+            "p50": 58,
+            "p75": 41,
+            "p90": 29,
+            "p99": 11
           },
           "context_length": 1048576,
           "max_completion_tokens": 131072,
@@ -6991,16 +6923,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 239,
-            "p75": 292,
-            "p90": 383,
-            "p99": 1002.9900000000016
+            "p50": 186,
+            "p75": 258,
+            "p90": 404.90000000000055,
+            "p99": 1658.4400000000023
           },
           "throughput_last_30m": {
-            "p50": 241,
-            "p75": 190,
-            "p90": 141,
-            "p99": 79
+            "p50": 403,
+            "p75": 304,
+            "p90": 205,
+            "p99": 104.91
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -7030,16 +6962,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 324,
-            "p75": 605,
-            "p90": 1156,
-            "p99": 3323.0700000000033
+            "p50": 340,
+            "p75": 574,
+            "p90": 995,
+            "p99": 4530.159999999993
           },
           "throughput_last_30m": {
-            "p50": 232,
-            "p75": 167,
-            "p90": 116,
-            "p99": 43.92
+            "p50": 236,
+            "p75": 160.75,
+            "p90": 114,
+            "p99": 32.07
           },
           "context_length": 1048576,
           "max_completion_tokens": 131072,
@@ -7069,16 +7001,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 594,
-            "p75": 741,
-            "p90": 1063,
-            "p99": 2558.2700000000004
+            "p50": 700,
+            "p75": 894,
+            "p90": 1305.9000000000005,
+            "p99": 4971.1600000000035
           },
           "throughput_last_30m": {
-            "p50": 84,
-            "p75": 65,
-            "p90": 52,
-            "p99": 35
+            "p50": 56,
+            "p75": 46,
+            "p90": 37,
+            "p99": 26
           },
           "context_length": 1048576,
           "max_completion_tokens": 131072,
@@ -7108,16 +7040,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 658,
-            "p75": 1111,
-            "p90": 2393.5000000000027,
-            "p99": 7935.610000000004
+            "p50": 882,
+            "p75": 2379.5,
+            "p90": 5563.9,
+            "p99": 8006.489999999998
           },
           "throughput_last_30m": {
-            "p50": 105,
-            "p75": 70,
-            "p90": 42,
-            "p99": 14
+            "p50": 89,
+            "p75": 54,
+            "p90": 26,
+            "p99": 9
           },
           "context_length": 1048576,
           "max_completion_tokens": 131072,
@@ -7145,18 +7077,18 @@
           "tag": "sail-research/fp4",
           "quantization": "fp4",
           "status": 0,
-          "uptime_last_30m": 100,
+          "uptime_last_30m": null,
           "latency_last_30m": {
-            "p50": 2127,
-            "p75": 2539,
-            "p90": 3161.4,
-            "p99": 11831.840000000033
+            "p50": 1452,
+            "p75": 1905,
+            "p90": 2258.8,
+            "p99": 3381.6999999999966
           },
           "throughput_last_30m": {
             "p50": 18,
-            "p75": 15,
-            "p90": 12,
-            "p99": 9.120000000000001
+            "p75": 17.25,
+            "p90": 14.9,
+            "p99": 14.09
           },
           "context_length": 1048576,
           "max_completion_tokens": 131072,
@@ -7186,16 +7118,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1296,
-            "p75": 2081,
-            "p90": 3032.2,
-            "p99": 4080.66
+            "p50": 1113,
+            "p75": 1389.5,
+            "p90": 1711.7000000000003,
+            "p99": 2720.2200000000244
           },
           "throughput_last_30m": {
-            "p50": 49,
-            "p75": 37,
-            "p90": 23,
-            "p99": 12.93
+            "p50": 47,
+            "p75": 38,
+            "p90": 30,
+            "p99": 25
           },
           "context_length": 1048576,
           "max_completion_tokens": 262144,
@@ -7225,16 +7157,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 480,
-            "p75": 744,
-            "p90": 1197.9000000000005,
-            "p99": 4318.380000000012
+            "p50": 370,
+            "p75": 478,
+            "p90": 728.9000000000005,
+            "p99": 6558.340000000004
           },
           "throughput_last_30m": {
-            "p50": 160,
-            "p75": 131,
-            "p90": 98,
-            "p99": 44
+            "p50": 162,
+            "p75": 140,
+            "p90": 119,
+            "p99": 56
           },
           "context_length": 1048575,
           "max_completion_tokens": 943717,
@@ -7264,16 +7196,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 591.5,
-            "p75": 1179.75,
-            "p90": 3074.0999999999995,
-            "p99": 8384.849999999999
+            "p50": 588,
+            "p75": 1175.5,
+            "p90": 2498.8000000000025,
+            "p99": 9145.159999999998
           },
           "throughput_last_30m": {
-            "p50": 85.5,
-            "p75": 63,
-            "p90": 34.7,
-            "p99": 12.370000000000001
+            "p50": 117,
+            "p75": 89,
+            "p90": 51,
+            "p99": 10.61
           },
           "context_length": 1048576,
           "max_completion_tokens": 131072,
@@ -7303,16 +7235,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 384,
-            "p75": 707.25,
-            "p90": 1299.800000000001,
-            "p99": 4319.5300000000025
+            "p50": 351,
+            "p75": 616,
+            "p90": 1127.9000000000005,
+            "p99": 4538.070000000003
           },
           "throughput_last_30m": {
-            "p50": 207,
-            "p75": 143,
-            "p90": 93,
-            "p99": 28
+            "p50": 213,
+            "p75": 159,
+            "p90": 116,
+            "p99": 30.909999999999997
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -7342,16 +7274,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1485.5,
-            "p75": 2176.25,
-            "p90": 3588.9000000000005,
-            "p99": 9231.470000000012
+            "p50": 1466,
+            "p75": 2097,
+            "p90": 3374.9000000000005,
+            "p99": 8504.45
           },
           "throughput_last_30m": {
-            "p50": 50,
-            "p75": 41,
+            "p50": 51,
+            "p75": 42,
             "p90": 34,
-            "p99": 21
+            "p99": 22
           },
           "context_length": 1048576,
           "max_completion_tokens": 131072,
@@ -7374,7 +7306,7 @@
           "supports_implicit_caching": true
         }
       ],
-      "providerCount": 33
+      "providerCount": 32
     },
     {
       "organization": "minimax",
@@ -7391,16 +7323,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1594,
-            "p75": 2324,
-            "p90": 3163,
-            "p99": 4908.620000000003
+            "p50": 1656,
+            "p75": 2405.25,
+            "p90": 3451,
+            "p99": 5813.27
           },
           "throughput_last_30m": {
-            "p50": 73,
-            "p75": 57,
-            "p90": 44,
-            "p99": 24
+            "p50": 79,
+            "p75": 55,
+            "p90": 37,
+            "p99": 18
           },
           "context_length": 1000000,
           "max_completion_tokens": 524288,
@@ -7440,16 +7372,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 750,
-            "p75": 1426,
-            "p90": 3268.6000000000004,
-            "p99": 7376.6799999999985
+            "p50": 978,
+            "p75": 1569.5,
+            "p90": 2497,
+            "p99": 12914.699999999928
           },
           "throughput_last_30m": {
-            "p50": 180,
-            "p75": 133,
-            "p90": 81,
-            "p99": 20.3
+            "p50": 230,
+            "p75": 137,
+            "p90": 64,
+            "p99": 12.26
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -7479,33 +7411,33 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 197,
-            "p75": 250,
-            "p90": 447.3000000000002,
-            "p99": 1368.300000000003
+            "p50": 223,
+            "p75": 316,
+            "p90": 561.5,
+            "p99": 2570.650000000001
           },
           "throughput_last_30m": {
-            "p50": 182,
-            "p75": 143,
-            "p90": 115,
-            "p99": 71.80000000000001
+            "p50": 139,
+            "p75": 107,
+            "p90": 82,
+            "p99": 38.31
           },
           "context_length": 1048576,
           "max_completion_tokens": 131072,
           "pricing": {
-            "prompt": 5e-8,
+            "prompt": 1e-7,
             "input_cache_read": 4e-8,
             "input_cache_write": null,
-            "completion": 1.2e-7,
+            "completion": 2.8e-7,
             "has_input_cache_read_discount": true,
-            "input_cache_read_discount_rate": 0.19999999999999996,
+            "input_cache_read_discount_rate": 0.6,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 3.3460204999999996e-7,
+              "prompt": 6.692040999999999e-7,
               "input_cache_read": 2.6768164e-7,
               "input_cache_write": null,
-              "completion": 8.030449199999999e-7
+              "completion": 0.00000187377148
             }
           },
           "supports_implicit_caching": true
@@ -7516,18 +7448,18 @@
           "tag": "fireworks",
           "quantization": "unknown",
           "status": 0,
-          "uptime_last_30m": 100,
+          "uptime_last_30m": 0,
           "latency_last_30m": {
-            "p50": 330,
-            "p75": 373.25,
-            "p90": 537.5,
-            "p99": 1426.5999999999985
+            "p50": 339,
+            "p75": 379,
+            "p90": 494,
+            "p99": 1217.65
           },
           "throughput_last_30m": {
-            "p50": 125,
-            "p75": 99,
-            "p90": 85,
-            "p99": 55
+            "p50": 100,
+            "p75": 86,
+            "p90": 75.10000000000002,
+            "p99": 50
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -7557,16 +7489,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 423,
-            "p75": 637,
-            "p90": 1026.7000000000003,
-            "p99": 2387.699999999999
+            "p50": 438,
+            "p75": 665,
+            "p90": 1035.7000000000003,
+            "p99": 2621.8100000000013
           },
           "throughput_last_30m": {
-            "p50": 183,
-            "p75": 136,
-            "p90": 100,
-            "p99": 57
+            "p50": 194,
+            "p75": 129,
+            "p90": 95,
+            "p99": 50
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -7594,18 +7526,18 @@
           "tag": "inference-net/fp4",
           "quantization": "fp4",
           "status": 0,
-          "uptime_last_30m": null,
+          "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 221.5,
-            "p75": 267,
-            "p90": 328.20000000000005,
-            "p99": 364.91999999999996
+            "p50": 702,
+            "p75": 1490.25,
+            "p90": 3213.8,
+            "p99": 13944.28999999999
           },
           "throughput_last_30m": {
-            "p50": 56,
-            "p75": 55.5,
-            "p90": 55.2,
-            "p99": 55.02
+            "p50": 55,
+            "p75": 35.5,
+            "p90": 20.800000000000004,
+            "p99": 6.26
           },
           "context_length": 1000000,
           "max_completion_tokens": 524288,
@@ -7635,33 +7567,33 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1079.5,
-            "p75": 1932,
-            "p90": 2499,
-            "p99": 5575.94000000001
+            "p50": 861,
+            "p75": 1654,
+            "p90": 2440,
+            "p99": 4057.2500000000036
           },
           "throughput_last_30m": {
-            "p50": 110,
-            "p75": 77,
-            "p90": 53,
-            "p99": 23
+            "p50": 118,
+            "p75": 83,
+            "p90": 57,
+            "p99": 25
           },
           "context_length": 1048576,
           "max_completion_tokens": 524288,
           "pricing": {
-            "prompt": 1.5e-7,
-            "input_cache_read": 1.5e-8,
+            "prompt": 7.5e-8,
+            "input_cache_read": 7.5e-9,
             "input_cache_write": null,
-            "completion": 6e-7,
+            "completion": 3e-7,
             "has_input_cache_read_discount": true,
             "input_cache_read_discount_rate": 0.9,
             "currency": "USD",
             "cny": {
               "exchange_rate": 6.692041,
-              "prompt": 0.0000010038061499999999,
-              "input_cache_read": 1.0038061499999998e-7,
+              "prompt": 5.019030749999999e-7,
+              "input_cache_read": 5.019030749999999e-8,
               "input_cache_write": null,
-              "completion": 0.0000040152245999999996
+              "completion": 0.0000020076122999999998
             }
           },
           "supports_implicit_caching": true
@@ -7674,16 +7606,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 869,
-            "p75": 1038,
-            "p90": 1410.2000000000005,
-            "p99": 3702.140000000001
+            "p50": 820,
+            "p75": 915.75,
+            "p90": 1281.9000000000003,
+            "p99": 3189.6399999999962
           },
           "throughput_last_30m": {
-            "p50": 182,
-            "p75": 127,
-            "p90": 82.4,
-            "p99": 48
+            "p50": 137,
+            "p75": 90.75,
+            "p90": 60,
+            "p99": 40.17
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -7713,16 +7645,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1086,
-            "p75": 1656,
-            "p90": 1928.2,
-            "p99": 3040.2799999999725
+            "p50": 840.5,
+            "p75": 1198.25,
+            "p90": 2903.200000000007,
+            "p99": 11436.360000000002
           },
           "throughput_last_30m": {
-            "p50": 163,
-            "p75": 117,
-            "p90": 77,
-            "p99": 43.08
+            "p50": 189,
+            "p75": 113.25,
+            "p90": 58.400000000000006,
+            "p99": 6
           },
           "context_length": 1048576,
           "max_completion_tokens": 524288,
@@ -7752,16 +7684,16 @@
           "status": 0,
           "uptime_last_30m": null,
           "latency_last_30m": {
-            "p50": 1077.5,
-            "p75": 1166,
-            "p90": 1239.8,
-            "p99": 1284.08
+            "p50": 969,
+            "p75": 969,
+            "p90": 969,
+            "p99": 969
           },
           "throughput_last_30m": {
-            "p50": 118.5,
-            "p75": 109.5,
-            "p90": 94.2,
-            "p99": 85.02000000000001
+            "p50": 155,
+            "p75": 155,
+            "p90": 155,
+            "p99": 155
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -7791,16 +7723,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 3560,
-            "p75": 5849,
-            "p90": 7456.4000000000015,
-            "p99": 19154.160000000003
+            "p50": 2559,
+            "p75": 4193.5,
+            "p90": 5523.3,
+            "p99": 8890.990000000003
           },
           "throughput_last_30m": {
-            "p50": 90,
-            "p75": 46,
-            "p90": 30,
-            "p99": 12.34
+            "p50": 120,
+            "p75": 59,
+            "p90": 29,
+            "p99": 10
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,
@@ -7830,16 +7762,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 916,
-            "p75": 1285,
-            "p90": 1972.6000000000004,
-            "p99": 6268.010000000003
+            "p50": 790,
+            "p75": 1291,
+            "p90": 2111,
+            "p99": 4534.099999999998
           },
           "throughput_last_30m": {
-            "p50": 235,
-            "p75": 149,
-            "p90": 84,
-            "p99": 22
+            "p50": 272,
+            "p75": 161,
+            "p90": 87,
+            "p99": 24
           },
           "context_length": 1000000,
           "max_completion_tokens": 131072,
@@ -7879,16 +7811,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1864,
-            "p75": 2557.75,
-            "p90": 3698.4000000000033,
-            "p99": 6850.23
+            "p50": 3264,
+            "p75": 4636,
+            "p90": 5669.200000000001,
+            "p99": 8638.479999999987
           },
           "throughput_last_30m": {
-            "p50": 42,
-            "p75": 31,
-            "p90": 22.900000000000002,
-            "p99": 11.58
+            "p50": 61,
+            "p75": 28,
+            "p90": 17.400000000000002,
+            "p99": 8.840000000000002
           },
           "context_length": 262144,
           "max_completion_tokens": 235929,
@@ -7928,16 +7860,16 @@
           "status": 0,
           "uptime_last_30m": null,
           "latency_last_30m": {
-            "p50": 420,
-            "p75": 908.25,
-            "p90": 1096,
-            "p99": 1617.15
+            "p50": 417,
+            "p75": 522,
+            "p90": 625,
+            "p99": 4301.400000000003
           },
           "throughput_last_30m": {
-            "p50": 73,
-            "p75": 65.5,
-            "p90": 61.900000000000006,
-            "p99": 61.09
+            "p50": 66,
+            "p75": 65,
+            "p90": 34.4,
+            "p99": 16.04
           },
           "context_length": 128000,
           "max_completion_tokens": 102400,
@@ -7977,16 +7909,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 1756,
-            "p75": 2457,
-            "p90": 3592.800000000001,
-            "p99": 10766.759999999938
+            "p50": 1229,
+            "p75": 1760,
+            "p90": 2780,
+            "p99": 9208.360000000015
           },
           "throughput_last_30m": {
-            "p50": 77,
-            "p75": 59,
-            "p90": 42,
-            "p99": 18
+            "p50": 76,
+            "p75": 58,
+            "p90": 40,
+            "p99": 13
           },
           "context_length": 1048576,
           "max_completion_tokens": 262144,
@@ -8024,18 +7956,18 @@
           "tag": "stepfun/fp8",
           "quantization": "fp8",
           "status": 0,
-          "uptime_last_30m": 100,
+          "uptime_last_30m": null,
           "latency_last_30m": {
-            "p50": 2709,
-            "p75": 3586,
-            "p90": 4204,
-            "p99": 6804.04
+            "p50": 1257,
+            "p75": 1338.5,
+            "p90": 1719.3999999999996,
+            "p99": 1923.9
           },
           "throughput_last_30m": {
-            "p50": 86.5,
-            "p75": 56,
-            "p90": 33.3,
-            "p99": 15
+            "p50": 65,
+            "p75": 59.25,
+            "p90": 49.1,
+            "p99": 44.39
           },
           "context_length": 1000000,
           "max_completion_tokens": 64000,
@@ -8065,16 +7997,16 @@
           "status": 0,
           "uptime_last_30m": 100,
           "latency_last_30m": {
-            "p50": 339,
-            "p75": 506,
-            "p90": 797.5,
-            "p99": 2760.7500000000055
+            "p50": 342,
+            "p75": 514.5,
+            "p90": 833.8000000000009,
+            "p99": 3370.600000000009
           },
           "throughput_last_30m": {
-            "p50": 202,
-            "p75": 164.5,
-            "p90": 100.2,
-            "p99": 63.300000000000004
+            "p50": 195,
+            "p75": 150,
+            "p90": 122,
+            "p99": 78.6
           },
           "context_length": 1048576,
           "max_completion_tokens": 943718,

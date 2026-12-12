@@ -1,18 +1,18 @@
 {
-  "generatedAt": "2026-12-12T01:17:10.189Z",
-  "generatedAtBeijing": "2026年12月12日 09:17:10",
-  "sourceGeneratedAt": "2026-12-11T17:39:13.252Z",
-  "sourceGeneratedAtBeijing": "2026年12月12日 01:39:13",
-  "sourceMetricsGeneratedAt": "2026-12-12T01:16:16.206Z",
-  "sourceMetricsGeneratedAtBeijing": "2026年12月12日 09:16:16",
+  "generatedAt": "2026-12-12T23:47:34.900Z",
+  "generatedAtBeijing": "2026年12月13日 07:47:34",
+  "sourceGeneratedAt": "2026-12-12T16:31:13.218Z",
+  "sourceGeneratedAtBeijing": "2026年12月13日 00:31:13",
+  "sourceMetricsGeneratedAt": "2026-12-12T23:46:43.032Z",
+  "sourceMetricsGeneratedAtBeijing": "2026年12月13日 07:46:43",
   "summary": {
     "openrouterProviderCount": 130,
-    "metricsProviderCount": 57,
-    "resolvedMetricsProviderCount": 57,
+    "metricsProviderCount": 56,
+    "resolvedMetricsProviderCount": 56,
     "unresolvedMetricsProviderCount": 0,
-    "structuredProviderCount": 8,
+    "structuredProviderCount": 7,
     "heuristicProviderCount": 9,
-    "providersWithPlans": 17,
+    "providersWithPlans": 16,
     "pendingCount": 40,
     "blockedPendingCount": 2,
     "probeConcurrency": 4,
@@ -392,7 +392,7 @@
             "deepseek-v4.1-flash-1017 (~12,000 turns/month)",
             "deepseek-v4.1-flash-1017-cyber (~10,000 turns/month)",
             "glm-5.3-flash (~9,100 turns/month)",
-            "+16 more included models",
+            "+18 more included models",
             "Up to 2 concurrent full-speed requests"
           ]
         },
@@ -409,7 +409,7 @@
             "deepseek-v4.1-flash-1017 (~12,000 turns/month)",
             "deepseek-v4.1-flash-1017-cyber (~10,000 turns/month)",
             "glm-5.3-flash (~9,100 turns/month)",
-            "+16 more included models",
+            "+18 more included models",
             "Up to 2 concurrent full-speed requests"
           ]
         }
@@ -755,91 +755,6 @@
       "websiteSource": "terms_of_service_url",
       "privacyPolicyUrl": "https://docs.byteplus.com/en/docs/legal/docs-privacy-policy",
       "termsOfServiceUrl": "https://docs.byteplus.com/en/docs/legal/docs-terms-of-service",
-      "statusPageUrl": null,
-      "parseMode": "provider-pricing-structured"
-    },
-    {
-      "slug": "stepfun",
-      "openrouterName": "StepFun",
-      "providerId": "stepfun-step-plan",
-      "plans": [
-        {
-          "name": "Mini",
-          "currentPrice": 49,
-          "currentPriceText": "¥49/月",
-          "originalPrice": null,
-          "originalPriceText": null,
-          "unit": "月",
-          "notes": "当前页面显示已售罄",
-          "serviceDetails": [
-            "支持所有旗舰模型",
-            "支持智能路由",
-            "月使用量: 400M Credits",
-            "覆盖多款 MCP 工具",
-            "多设备登录"
-          ]
-        },
-        {
-          "name": "Plus",
-          "currentPrice": 99,
-          "currentPriceText": "¥99/月",
-          "originalPrice": null,
-          "originalPriceText": null,
-          "unit": "月",
-          "notes": null,
-          "serviceDetails": [
-            "支持所有旗舰模型",
-            "支持智能路由",
-            "月使用量: 1,600M Credits",
-            "覆盖多款 MCP 工具",
-            "优先 API 速率",
-            "优先技术支持"
-          ]
-        },
-        {
-          "name": "Pro",
-          "currentPrice": 199,
-          "currentPriceText": "¥199/月",
-          "originalPrice": null,
-          "originalPriceText": null,
-          "unit": "月",
-          "notes": null,
-          "serviceDetails": [
-            "支持所有旗舰模型",
-            "支持智能路由",
-            "月使用量: 8,000M Credits",
-            "覆盖多款 MCP 工具",
-            "优先 API 速率",
-            "优先技术支持"
-          ]
-        },
-        {
-          "name": "Max",
-          "currentPrice": 699,
-          "currentPriceText": "¥699/月",
-          "originalPrice": null,
-          "originalPriceText": null,
-          "unit": "月",
-          "notes": "当前页面显示已售罄",
-          "serviceDetails": [
-            "支持所有旗舰模型",
-            "支持智能路由",
-            "月使用量: 40,000M Credits",
-            "覆盖多款 MCP 工具",
-            "优先 API 速率",
-            "优先技术支持"
-          ]
-        }
-      ],
-      "sourceUrls": [
-        "https://platform.stepfun.com/step-plan?channel=step-dev",
-        "https://platform.stepfun.ai"
-      ],
-      "pricingPageUrl": "https://platform.stepfun.com/step-plan?channel=step-dev",
-      "officialWebsiteUrl": "https://platform.stepfun.ai",
-      "websiteSource": "terms_of_service_url",
-      "privacyPolicyUrl": null,
-      "termsOfServiceUrl": "https://platform.stepfun.ai/docs/en/agreement/userservice",
       "statusPageUrl": null,
       "parseMode": "provider-pricing-structured"
     },
@@ -1239,21 +1154,12 @@
       "blocked": false
     },
     {
-      "slug": "open-inference",
-      "openrouterName": "OpenInference",
-      "providerId": null,
-      "officialWebsiteUrl": "https://www.openinference.ai",
-      "pricingPageUrl": "https://www.openinference.ai",
-      "reason": "官网价格页探测失败：https://www.openinference.ai/pricing: HTTP 404",
-      "blocked": false
-    },
-    {
       "slug": "parasail",
       "openrouterName": "Parasail",
       "providerId": null,
       "officialWebsiteUrl": "https://parasail.io",
       "pricingPageUrl": "https://www.parasail.io/pricing",
-      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.08 / $0.45 / $0.04）",
+      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.01 / $0.00 / $0.30）",
       "blocked": false
     },
     {
@@ -1353,6 +1259,15 @@
       "officialWebsiteUrl": "https://docs.siliconflow.com",
       "pricingPageUrl": "https://docs.siliconflow.com",
       "reason": "官网价格页探测失败：https://docs.siliconflow.com/pricing: HTTP 404",
+      "blocked": false
+    },
+    {
+      "slug": "stepfun",
+      "openrouterName": "StepFun",
+      "providerId": null,
+      "officialWebsiteUrl": "https://platform.stepfun.ai",
+      "pricingPageUrl": "https://platform.stepfun.ai",
+      "reason": "StepFun Step Plan 已停止抓取",
       "blocked": false
     },
     {
