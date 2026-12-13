@@ -41,6 +41,7 @@ export interface VendorConfig {
   authType?: VendorAuthType;
   usageUrl?: string;
   defaultApiStyle: VendorApiStyle;
+  strictMode?: boolean;
   useModelsEndpoint: boolean;
   defaultVision: boolean;
   models: VendorModelConfig[];
@@ -119,6 +120,7 @@ const vendorRule = object({
   authType: enumeration('bearer', 'x-api-key'),
   usageUrl: nonEmptyText,
   defaultApiStyle: apiStyle,
+  strictMode: boolean,
   defaultVision: boolean,
   models: array(modelRule),
 });

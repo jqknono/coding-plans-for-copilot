@@ -10687,6 +10687,89 @@ async function runLMChatProviderAdapterReasoningEffortAliasTests(
   console.log('PASS LMChatProviderAdapter 不会用 _enableThinking=false 覆盖显式 thinkingType=enabled');
 }
 
+async function runResponsesToolCompatibilityTests(
+  ConfigStore: ConfigStoreCtor,
+  { GenericAIProvider }: GenericProviderModule,
+  { LMChatProviderAdapter }: LMChatProviderAdapterModule,
+): Promise<void> {
+  const vscode = require('vscode') as typeof import('vscode') & {
+    testState: { shownErrorMessages: Array<{ message: string }> };
+  };
+  const originalFetch = globalThis.fetch;
+  const token = { isCancellationRequested: false, onCancellationRequested: () => new vscode.Disposable(() => {}) };
+  const models = [{ name: 'a', streaming: false }, { name: 'b', streaming: true }];
+  const vendor = { baseUrl: 'https://tools.example.test/v1', defaultApiStyle: 'responses', useModelsEndpoint: false, models };
+  activeState = createState([{ ...vendor, name: 'default' }, { ...vendor, name: 'compat', strictMode: false }]);
+  const store = new ConfigStore(createExtensionContext() as never);
+  store.getApiKey = async () => 'test-key';
+  const provider = new GenericAIProvider(createExtensionContext() as never, store);
+  const adapter = new LMChatProviderAdapter(provider);
+  const properties = { skill: { type: 'string' }, server: { type: 'string' }, uri: { type: 'string' } };
+  const tools = ['skill', 'other'].map((name) => ({ name, description: name, inputSchema: { type: 'object', properties } }));
+  const user = vscode.LanguageModelChatMessage.User('hello');
+  const send = async (id: string, messages = [user]) => {
+    const parts: import('vscode').LanguageModelResponsePart[] = [];
+    await adapter.provideLanguageModelChatResponse({ id, name: id } as never, messages, { tools } as never,
+      { report: (part) => parts.push(part) }, token);
+    return parts;
+  };
+  let requests = 0;
+  const errors = vscode.testState.shownErrorMessages;
+  const before = errors.length;
+  try {
+    await provider.refreshModels();
+    for (const [id, strict] of [['default/a', true], ['default/b', true], ['compat/a', false], ['compat/b', false]] as const) {
+      const placeholder = id.endsWith('/b') ? '' : null;
+      const input = { skill: 'example', server: placeholder, uri: placeholder };
+      const remote = { server: 'host', uri: 'skill://example' };
+      const conflict = { skill: 'example', ...remote };
+      const other = { skill: 'example', server: '', uri: '' };
+      const inputs = [input, { skill: placeholder, ...remote }, conflict, other];
+      globalThis.fetch = async (_url, init) => {
+        requests++;
+        const body = JSON.parse(String(init?.body));
+        assert.deepEqual(body.tools.map((tool: { strict: boolean }) => tool.strict), [strict, strict]);
+        const schema = body.tools[0].parameters;
+        if (strict) {
+          assert.equal(schema.additionalProperties, false);
+          assert.deepEqual(schema.required, Object.keys(properties));
+          assert.deepEqual(schema.properties.server.anyOf, [{ type: 'string' }, { type: 'null' }]);
+        } else {
+          assert.deepEqual(schema, tools[0].inputSchema);
+        }
+        const output = inputs.map((args, index) => ({
+          type: 'function_call', name: args === other ? 'other' : 'skill', call_id: `call_${index}`, arguments: JSON.stringify(args),
+        }));
+        return id.endsWith('/b')
+          ? new Response(`data: ${JSON.stringify({ type: 'response.completed', response: { output } })}\n\n`,
+            { headers: { 'content-type': 'text/event-stream' } })
+          : Response.json({ output });
+      };
+      const calls = (await send(id)).filter((part) => part instanceof vscode.LanguageModelToolCallPart);
+      assert.deepEqual(calls.map((call) => call.input), strict ? [{ skill: 'example' }, remote, conflict, other] : inputs);
+    }
+    const call = new vscode.LanguageModelToolCallPart('bad', 'skill', { skill: 'example', server: '', uri: '' });
+    const failure = new vscode.LanguageModelToolResultPart('bad', [new vscode.LanguageModelTextPart('Failed to load skill: private details')]);
+    const history = [user, vscode.LanguageModelChatMessage.Assistant([call]), vscode.LanguageModelChatMessage.User([failure])];
+    const result = await send('default/a', history);
+    assert.equal(requests, 4, '加载失败后不再发起模型请求');
+    assert.equal(errors.length, before + 1);
+    assert.match(errors[before].message, /strictMode/);
+    assert.doesNotMatch(errors[before].message, /private details/);
+    assert.deepEqual(result, [new vscode.LanguageModelTextPart(errors[before].message)]);
+    await send('compat/b', [...history, user]);
+    await send('compat/b', [user, vscode.LanguageModelChatMessage.Assistant([
+      new vscode.LanguageModelToolCallPart('bad', 'other', {}), new vscode.LanguageModelToolCallPart('ok', 'skill', {}),
+    ]), vscode.LanguageModelChatMessage.User([failure])]);
+    assert.equal(requests, 6, '历史错误和其他工具的错误不拦截新请求');
+    assert.equal(errors.length, before + 1);
+    console.log('PASS Responses 按供应商切换 strict，流式和 JSON 还原可选参数，skill 加载失败终止本轮');
+  } finally {
+    globalThis.fetch = originalFetch;
+    adapter.dispose(); provider.dispose(); store.dispose();
+  }
+}
+
 /** 历史设置从真实 ConfigStore 贯通模型注册、请求、密钥更新和显式模型写回。 */
 async function runCompatibleConfigurationIntegrationTests(
   configStoreCtor: ConfigStoreModule['ConfigStore'],
@@ -10989,6 +11072,7 @@ async function main(): Promise<void> {
     await runCommitMessageGeneratorTests(commitMessageGeneratorModule);
     await runManageVendorConfigurationTests(ConfigStore, extensionModule);
     await i18nModule.initI18n();
+    await runResponsesToolCompatibilityTests(ConfigStore, genericProviderModule, lmChatProviderAdapterModule);
     await runCompatibleConfigurationIntegrationTests(ConfigStore, genericProviderModule, lmChatProviderAdapterModule);
     await runLMChatProviderAdapterModelFilteringTests(ConfigStore, lmChatProviderAdapterModule);
     await runLMChatProviderAdapterCliproxyapiPickerTests(ConfigStore, lmChatProviderAdapterModule);

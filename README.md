@@ -283,6 +283,8 @@ References: [Claude Code authentication](https://docs.volcengine.com/docs/82379/
 
 The editor schema recommends current fields. Reads convert known historical fields before validation, with current fields taking precedence and stored settings preserved. Internal protocols use `chat-completions`, `responses`, and `messages`. See [configuration compatibility and migration](docs/configuration-migration.md).
 
+If the host reports `Failed to load skill`, Coding Plans shows an error and ends that turn without another model request. Check the skill name and permissions. Use `skill` alone or `server` and `uri` together. If your Responses endpoint fills in unused selectors, set `strictMode` to `false` on that vendor in `coding-plans.vendors`.
+
 `Coding Plans` uses VS Code's native log channel. `coding-plans.logLevel` synchronizes the channel's native level, and Set Log Level in the Output panel can temporarily override it. At `Trace`, the first 1,000 characters of each system/user/assistant message are logged and may contain sensitive context; tool content and image data are excluded from this preview.
 
 Commit-message generation and model selection report results, warnings, and errors in **Output → Coding Plans** (the extension log channel). Generation progress appears in the status bar and is recorded in the same log channel. Set `coding-plans.logLevel` to `info` to include results and progress; the default `warn` level includes warnings and errors. Status-bar progress has no notification Cancel button.
@@ -299,6 +301,7 @@ Commit-message generation and model selection report results, warnings, and erro
 | `coding-plans.vendors[].authType` | `"bearer"` / `"x-api-key"` | Protocol-dependent | Optional override for chat and `/models`: omitted uses `x-api-key` for Anthropic and Bearer for OpenAI. Explicit values send only the selected auth header; Anthropic always keeps `anthropic-version`. Does not change `usageUrl` authentication. |
 | `coding-plans.vendors[].usageUrl` | `string` | Empty | Plan usage API address; when configured, status bar displays quota percentage. |
 | `coding-plans.vendors[].defaultApiStyle` | `string` | `chat-completions` | Protocol style: `chat-completions` / `responses` / `messages`. |
+| `coding-plans.vendors[].strictMode` | `boolean` | `true` | Sets `strict` on every Responses function tool for this vendor. Set `false` for tools with dynamic keys or incompatible endpoints. Chat Completions and Messages are unaffected. |
 | `coding-plans.vendors[].useModelsEndpoint` | `boolean` | `true` (Volcano Engine template: `false`) | Whether to fetch model list from `/models`; running `Coding Plans: Update Coding Plans Models List` writes discovered models back to `models`. When false, even forced refresh uses only configured models. |
 | `coding-plans.vendors[].models[].name` | `string` | Required | Model name. |
 | `coding-plans.vendors[].models[].enabled` | `boolean` | `true` | Whether to show this model in Manage Language Models; set to `false` to keep it configured but hidden. |

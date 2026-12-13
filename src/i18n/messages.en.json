@@ -56,6 +56,7 @@
   "emptyModelResponse": "Upstream model returned an empty response.",
   "switchToResponsesApiPrompt": "{0}/{1} returned an empty response through Chat Completions. This model may need the Responses API. Switch it to Responses API? Retry the current request after switching.",
   "switchToResponsesApiAction": "Switch to Responses API",
+  "skillLoadFailed": "Skill loading failed. This turn stopped without retrying. Check the skill name and permissions. Use either skill alone or server and uri together, never both. For Responses, try setting strictMode to false for this vendor in coding-plans.vendors.",
   "retryWithV1Prompt": "{0} returned 404. The current baseUrl may be missing /v1. Update it to {1} and retry now?",
   "retryWithV1Action": "Add /v1 and retry",
   "setupModelName": "Configure API Key",

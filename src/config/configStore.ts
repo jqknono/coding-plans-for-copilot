@@ -288,6 +288,7 @@ export class ConfigStore implements vscode.Disposable {
     return {
       ...vendor,
       ...defaults,
+      strictMode: vendor.strictMode ?? true,
       name: vendor.name.trim(),
       baseUrl: vendor.baseUrl.trim(),
       ...(vendor.usageUrl === undefined ? {} : { usageUrl: vendor.usageUrl.trim() }),

@@ -278,6 +278,8 @@ code --install-extension techfetch-dev.coding-plans-for-copilot
 
 编辑器 schema 推荐当前字段；读取入口兼容已知历史字段，业务层统一使用 `chat-completions`、`responses`、`messages`。当前字段优先，原始设置保持原样；参照[配置兼容与迁移](docs/configuration-migration.md)。
 
+宿主返回 `Failed to load skill` 时，Coding Plans 会弹窗提示并结束本轮，不再请求模型。请检查技能名称和权限。参数只能单独传 `skill`，或同时传 `server` 和 `uri`。若 Responses 上游会补齐未使用的参数，可在 `coding-plans.vendors` 对应供应商中设置 `"strictMode": false`。
+
 `Coding Plans` 输出使用 VS Code 原生日志通道；`coding-plans.logLevel` 会同步设置该通道的原生日志等级，也可通过输出面板中的 Set Log Level 临时调整。设为 `Trace` 时，请求中的 system/user/assistant 文本会分别记录前 1000 个字符，可能包含敏感上下文；tool 内容和图片数据不会写入该预览。
 
 提交消息生成与模型选择的结果、警告和错误统一记录在 **输出（Output）→ Coding Plans** 日志通道；生成进度显示在状态栏，并写入同一日志通道。将 `coding-plans.logLevel` 设为 `info` 可查看结果和进度，默认 `warn` 级别记录警告和错误。状态栏进度不提供通知中的取消按钮。
@@ -294,6 +296,7 @@ code --install-extension techfetch-dev.coding-plans-for-copilot
 | `coding-plans.vendors[].authType` | `"bearer"` / `"x-api-key"` | 随协议 | 可选，覆盖聊天及 `/models` 认证。缺省时 Anthropic 用 `x-api-key`、OpenAI 用 Bearer；显式设置仅发送所选认证头，Anthropic 始终保留 `anthropic-version`。不影响 `usageUrl` 认证。 |
 | `coding-plans.vendors[].usageUrl` | `string` | 空 | 套餐 usage 接口地址，配置后状态栏显示额度百分比。 |
 | `coding-plans.vendors[].defaultApiStyle` | `string` | `chat-completions` | 协议风格：`chat-completions` / `responses` / `messages`。 |
+| `coding-plans.vendors[].strictMode` | `boolean` | `true` | 统一设置该供应商所有 Responses 函数工具的 `strict`。工具需要动态键或上游不兼容时设为 `false`。不影响 Chat Completions 和 Messages。 |
 | `coding-plans.vendors[].useModelsEndpoint` | `boolean` | `true`（火山模板为 `false`） | 是否从 `/models` 拉取模型列表；执行 `Coding Plans: Update Coding Plans Models List` 后会将发现到的模型写回 `models`。为 false 时，强制刷新也只使用配置模型。 |
 | `coding-plans.vendors[].models[].name` | `string` | 必填 | 模型名称。 |
 | `coding-plans.vendors[].models[].enabled` | `boolean` | `true` | 是否在 Manage Language Models 中显示该模型；设为 `false` 时保留配置但隐藏。 |

@@ -86,6 +86,7 @@ export interface OpenAIChatResponse {
 
 export interface OpenAIResponsesToolDefinition {
   type: 'function';
+  strict: boolean;
   name: string;
   description?: string;
   parameters?: object;
@@ -1277,8 +1278,104 @@ export function buildAnthropicToolChoice(
   return { type: 'auto' };
 }
 
+type ToolSchema = Record<string, unknown>;
+
+function isToolSchema(value: unknown): value is ToolSchema {
+  return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+
+function needsNullPlaceholder(schema: ToolSchema, key: string, field: unknown): boolean {
+  if ((Array.isArray(schema.required) && schema.required.includes(key)) || !isToolSchema(field)) {
+    return false;
+  }
+  if (Array.isArray(field.enum)) {
+    return !field.enum.includes(null);
+  }
+  return Array.isArray(field.type) ? !field.type.includes('null') : typeof field.type === 'string' && field.type !== 'null';
+}
+
+// Strict Responses requires closed objects and every declared key, even for optional tool inputs.
+function strictToolSchema(schema: ToolSchema): ToolSchema {
+  const result = { ...schema };
+  if (schema.type === 'object' || isToolSchema(schema.properties)) {
+    const properties = isToolSchema(schema.properties) ? schema.properties : {};
+    result.additionalProperties = false;
+    result.required = Object.keys(properties);
+    result.properties = Object.fromEntries(Object.entries(properties).map(([key, field]) => {
+      const child = isToolSchema(field) ? strictToolSchema(field) : field;
+      return [key, needsNullPlaceholder(schema, key, field) ? { anyOf: [child, { type: 'null' }] } : child];
+    }));
+  }
+  if (isToolSchema(schema.items)) {
+    result.items = strictToolSchema(schema.items);
+  }
+  return result;
+}
+
+function removeNullPlaceholders(value: unknown, schema: ToolSchema): void {
+  if (Array.isArray(value) && isToolSchema(schema.items)) {
+    for (const item of value) {
+      removeNullPlaceholders(item, schema.items);
+    }
+  } else if (isToolSchema(value) && isToolSchema(schema.properties)) {
+    for (const [key, field] of Object.entries(schema.properties)) {
+      if (!Object.prototype.hasOwnProperty.call(value, key)) {
+        continue;
+      }
+      if (value[key] === null && needsNullPlaceholder(schema, key, field)) {
+        delete value[key];
+      } else if (isToolSchema(field)) {
+        removeNullPlaceholders(value[key], field);
+      }
+    }
+  }
+}
+
+// Some strict endpoints fill the unused skill selector with empty strings instead of null.
+function removeEmptySkillSelector(input: unknown, schema: ToolSchema): void {
+  if (!isToolSchema(input) || !isToolSchema(schema.properties)) {
+    return;
+  }
+  const fields = schema.properties;
+  if (!['skill', 'server', 'uri'].every((key) => needsNullPlaceholder(schema, key, fields[key]))) {
+    return;
+  }
+  const present = (value: unknown) => typeof value === 'string' && value.trim().length > 0;
+  const unused = (value: unknown) => value === undefined || value === '';
+  if (present(input.skill) && unused(input.server) && unused(input.uri)) {
+    delete input.server;
+    delete input.uri;
+  } else if (present(input.server) && present(input.uri) && unused(input.skill)) {
+    delete input.skill;
+  }
+}
+
+export function restoreResponsesToolArguments(calls: ChatToolCall[], strictDefinitions?: ChatToolDefinition[]): void {
+  if (!strictDefinitions) {
+    return;
+  }
+  for (const { function: call } of calls) {
+    const schema = strictDefinitions.find((tool) => tool.function.name === call.name)?.function.parameters;
+    if (!isToolSchema(schema) || (call.name !== 'skill' && !call.arguments.includes('null'))) {
+      continue;
+    }
+    let input: unknown;
+    try {
+      input = JSON.parse(call.arguments);
+    } catch {
+      continue; // Leave malformed input to the normal tool argument parser.
+    }
+    removeNullPlaceholders(input, schema);
+    if (call.name === 'skill') {
+      removeEmptySkillSelector(input, schema);
+    }
+    call.arguments = JSON.stringify(input);
+  }
+}
+
 export function buildOpenAIResponsesToolDefinitions(
   tools?: ChatToolDefinition[],
+  strict = true,
 ): OpenAIResponsesToolDefinition[] | undefined {
   if (!tools || tools.length === 0) {
     return undefined;
@@ -1286,9 +1383,12 @@ export function buildOpenAIResponsesToolDefinitions(
 
   return tools.map((tool) => ({
     type: 'function',
+    strict,
     name: tool.function.name,
     description: tool.function.description,
-    parameters: tool.function.parameters,
+    parameters: strict && isToolSchema(tool.function.parameters)
+      ? strictToolSchema(tool.function.parameters)
+      : tool.function.parameters,
   }));
 }
 

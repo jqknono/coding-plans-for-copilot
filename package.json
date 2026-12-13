@@ -2,7 +2,7 @@
     "name": "coding-plans-for-copilot",
     "displayName": "%displayName%",
     "description": "%description%",
-    "version": "0.20.6",
+    "version": "0.21.0",
     "publisher": "techfetch-dev",
     "activationEvents": [
         "onStartupFinished"
@@ -352,6 +352,11 @@
                                 "type": "boolean",
                                 "default": true,
                                 "description": "When true, fetch model list from /models during refresh."
+                            },
+                            "strictMode": {
+                                "type": "boolean",
+                                "default": true,
+                                "description": "Set strict on every Responses function tool for this vendor. Disable for endpoints or tool schemas incompatible with strict mode. Does not affect Chat Completions or Messages."
                             },
                             "defaultVision": {
                                 "type": "boolean",

@@ -212,6 +212,32 @@ function toLanguageModelInfo(model: BaseLanguageModel): vscode.LanguageModelChat
   } as LanguageModelChatInformationWithHiddenFields;
 }
 
+function hasPendingSkillLoadFailure(messages: readonly vscode.LanguageModelChatRequestMessage[]): boolean {
+  // Only inspect the pending batch of tool results, never a prior user turn.
+  const failedCalls = new Set<string>();
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const message = messages[i];
+    if (message.role === vscode.LanguageModelChatMessageRole.Assistant) {
+      return message.content.some((part) => part instanceof vscode.LanguageModelToolCallPart
+        && part.name === 'skill' && failedCalls.has(part.callId));
+    }
+    if (message.role !== vscode.LanguageModelChatMessageRole.User) {
+      continue;
+    }
+    const results = message.content.filter((part) => part instanceof vscode.LanguageModelToolResultPart);
+    if (!results.length) {
+      break;
+    }
+    for (const result of results) {
+      if (result.content.some((part) => part instanceof vscode.LanguageModelTextPart
+        && /^\s*(?:Error:\s*)?Failed to load skill\b/i.test(part.value))) {
+        failedCalls.add(result.callId);
+      }
+    }
+  }
+  return false;
+}
+
 export class LMChatProviderAdapter implements vscode.LanguageModelChatProvider, vscode.Disposable {
   private readonly onDidChangeLanguageModelChatInformationEmitter = new vscode.EventEmitter<void>();
   public readonly onDidChangeLanguageModelChatInformation = this.onDidChangeLanguageModelChatInformationEmitter.event;
@@ -441,6 +467,15 @@ export class LMChatProviderAdapter implements vscode.LanguageModelChatProvider, 
     const targetModel = this.provider.getModel(model.id);
     if (!targetModel) {
       throw vscode.LanguageModelError.NotFound(`Model not found: ${model.id}`);
+    }
+
+    if (!token.isCancellationRequested && hasPendingSkillLoadFailure(messages)) {
+      const message = getMessage('skillLoadFailed');
+      logger.warn('Stopped turn after skill load failure', { modelId: model.id });
+      void vscode.window.showErrorMessage(message, { modal: true });
+      // A terminal text response avoids both host error retries and another model/tool round.
+      progress.report(new vscode.LanguageModelTextPart(message));
+      return;
     }
 
     let traceId = this.generateTraceId('adapter');

@@ -7,6 +7,7 @@ import {
   ChatMessage,
   ChatThinkingBlock,
   ChatToolCall,
+  ChatToolDefinition,
   ReasoningEffortValue,
   ReasoningEffortFormat,
   getCompactErrorMessage,
@@ -78,6 +79,7 @@ import {
   parseOpenAIResponsesResponse,
   readOpenAIChatMessageContentText,
   readOpenAIChatMessageReasoningText,
+  restoreResponsesToolArguments,
   summarizeAnthropicResponseForLogging,
   summarizeOpenAIChatResponse,
   summarizeOpenAIResponsesResponse,
@@ -1622,9 +1624,9 @@ export class GenericAIProvider extends BaseAIProvider {
     const providerMessages = this.convertRequestMessages(request.messages);
     this.logRequestMessageContentPreviews(trace, providerMessages);
     const reasoningOptions = this.buildOpenAIResponsesReasoningOptions(request);
-    const tools = request.capabilities.toolCalling
-      ? buildOpenAIResponsesToolDefinitions(this.buildToolDefinitions(request.options))
-      : undefined;
+    const definitions = request.capabilities.toolCalling ? this.buildToolDefinitions(request.options) : undefined;
+    const tools = buildOpenAIResponsesToolDefinitions(definitions, vendor.strictMode);
+    const strictDefinitions = vendor.strictMode === false ? undefined : definitions;
     const toolChoice = request.capabilities.toolCalling ? this.buildToolChoice(request.options) : undefined;
     const responsesToolChoice = toolChoice === 'required' ? toolChoice : undefined;
     const streamAllowed = this.isStreamingAllowed(request);
@@ -1649,6 +1651,7 @@ export class GenericAIProvider extends BaseAIProvider {
           maxOutputTokens: nextPayload.max_output_tokens,
           toolChoice: nextPayload.tool_choice,
           toolCount: nextPayload.tools?.length ?? 0,
+          strictMode: nextPayload.tools?.[0]?.strict,
           providerMessages: this.summarizeProviderMessages(providerMessages),
           instructionsLength: nextPayload.instructions?.length ?? 0,
           input: this.summarizeOpenAIResponsesInput(nextPayload.input),
@@ -1682,6 +1685,7 @@ export class GenericAIProvider extends BaseAIProvider {
               }
             }
             const finalized = finalizeOpenAIResponsesStreamState(state, () => this.generateToolCallId());
+            restoreResponsesToolArguments(finalized.toolCalls, strictDefinitions);
             this.logUpstreamResponseSummary('responses', vendor, modelName, {
               mode: 'stream',
               responseId: state.responseId,
@@ -1712,6 +1716,7 @@ export class GenericAIProvider extends BaseAIProvider {
         modelName,
         trace,
         parsedResponse,
+        strictDefinitions,
       );
     };
 
@@ -1734,10 +1739,12 @@ export class GenericAIProvider extends BaseAIProvider {
     modelName: string,
     trace: RequestTraceContext,
     response: OpenAIResponsesResponse,
+    strictDefinitions?: ChatToolDefinition[],
   ): vscode.LanguageModelChatResponse {
     request.lifetime?.signal.throwIfAborted();
     this.logUpstreamResponseSummary('responses', vendor, modelName, summarizeOpenAIResponsesResponse(response));
     const parsed = parseOpenAIResponsesResponse(response, () => this.generateToolCallId());
+    restoreResponsesToolArguments(parsed.toolCalls, strictDefinitions);
     this.ensureNonEmptyCompletion('responses', trace, vendor, modelName, parsed.content, parsed.toolCalls);
     logger.debug('Parsed responses payload', {
       ...trace,
