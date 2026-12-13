@@ -22,16 +22,26 @@ const VSCE_LIST_TIMEOUT_MS = 120_000;
 const VSCE_PROGRESS_INTERVAL_MS = 5_000;
 let vsceListRun = 0;
 
+function resolveVsceCli() {
+  try {
+    return require.resolve('@vscode/vsce/vsce');
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error(`无法解析本地 @vscode/vsce CLI，请先安装开发依赖：${detail}`);
+  }
+}
+
 async function listVsixFiles() {
   const run = ++vsceListRun;
-  const command = process.platform === 'win32' ? 'vsce.cmd' : 'vsce';
-  const args = ['ls'];
+  const command = process.execPath;
+  const args = [resolveVsceCli(), 'ls'];
   const startedAt = Date.now();
   console.log(`[test:vsix] 步骤 ${run}/2：正在读取 VSIX 文件清单…`);
 
   const child = spawn(command, args, {
     cwd: repoRoot,
     stdio: ['ignore', 'pipe', 'pipe'],
+    windowsHide: true,
     timeout: VSCE_LIST_TIMEOUT_MS,
   });
   let stdout = '';
