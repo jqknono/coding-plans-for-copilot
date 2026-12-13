@@ -185,6 +185,12 @@ interface StreamingCompletionResult {
   streamedReasoning?: boolean;
 }
 
+export class RequestValidationError extends vscode.LanguageModelError {
+  constructor(message: string, readonly toolSchema: boolean) {
+    super(message);
+  }
+}
+
 const EMPTY_MODEL_RESPONSE_ERROR_CODE = 'coding-plans.empty-model-response';
 
 function markEmptyModelResponseError(error: vscode.LanguageModelError): vscode.LanguageModelError {
@@ -1533,6 +1539,7 @@ export class GenericAIProvider extends BaseAIProvider {
               if (!chunk) {
                 continue;
               }
+              this.checkResponseError(chunk, event.event);
               const update = applyOpenAIChatStreamChunk(state, chunk, () => this.generateToolCallId());
               if (this.enqueueStreamContent(queue, update)) {
                 streamedReasoning = true;
@@ -1681,6 +1688,7 @@ export class GenericAIProvider extends BaseAIProvider {
               if (!streamEvent) {
                 continue;
               }
+              this.checkResponseError(streamEvent, event.event);
               const update = applyOpenAIResponsesStreamEvent(state, event.event, streamEvent, () =>
                 this.generateToolCallId(),
               );
@@ -2073,7 +2081,8 @@ export class GenericAIProvider extends BaseAIProvider {
         }
 
         const status = error?.response?.status;
-        const shouldRetry = (status === 429 || (typeof status === 'number' && status >= 500)) && attempt < maxRetries;
+        const shouldRetry = (status === 429 || (typeof status === 'number' && status >= 500))
+          && attempt < maxRetries && !this.isRequestValidationFailure(error);
         logger.warn('Upstream POST attempt failed', {
           ...trace,
           attempt: attempt + 1,
@@ -2329,6 +2338,19 @@ export class GenericAIProvider extends BaseAIProvider {
     return { headers, ...(signal ? { signal } : {}) };
   }
 
+  private isRequestValidationFailure(error: any): boolean {
+    const status = error?.response?.status;
+    const type = this.readApiErrorType(error);
+    if ([401, 403, 429].includes(status) || type === 'rate_limit_error' || type === 'authentication_error'
+      || type === 'permission_error') {
+      return false;
+    }
+    const code = error?.response?.data?.error?.code;
+    return status === 400 || status === 422 || type === 'invalid_request_error' || type === 'validation_error'
+      || ['invalid_request_error', 'invalid_function_parameters', 'invalid_tool_schema', 'invalid_json_schema',
+        'invalid_parameter', 'unsupported_parameter', 'invalid_type', 'invalid_value', 'missing_required_parameter'].includes(code);
+  }
+
   private toProviderError(error: any): vscode.LanguageModelError {
     const detail = this.readApiErrorMessage(error);
     const compactDetail = detail ? getCompactErrorMessage(detail) : undefined;
@@ -2351,9 +2373,11 @@ export class GenericAIProvider extends BaseAIProvider {
         compactDetail ? `${getMessage('rateLimitExceeded')}: ${compactDetail}` : getMessage('rateLimitExceeded'),
       );
     }
-    if (error.response?.status === 400 || apiErrorType === 'invalid_request_error') {
-      const invalidDetail = compactDetail || getCompactErrorMessage(error.response.data?.error?.message || '');
-      return new vscode.LanguageModelError(getMessage('invalidRequest', invalidDetail));
+    if (this.isRequestValidationFailure(error)) {
+      const code = error.response?.data?.error?.code;
+      const toolSchema = code === 'invalid_function_parameters' || code === 'invalid_tool_schema'
+        || /invalid schema for (?:function|tool)|strict schema/i.test(compactDetail ?? '');
+      return new RequestValidationError(getMessage('invalidRequest', compactDetail ?? ''), toolSchema);
     }
 
     const message = compactDetail || getCompactErrorMessage(error) || getMessage('unknownError');
@@ -3003,12 +3027,12 @@ export class GenericAIProvider extends BaseAIProvider {
         queue.close();
         return finalized;
       } catch (error) {
-        if (!request.lifetime?.signal.aborted && !provider.isAbortError(error)) {
-          provider.disableStreamingForSession(request.modelId, `${protocol}_stream_error`, trace);
-        }
         const providerError = request.lifetime?.signal.aborted
           ? new vscode.LanguageModelError(getMessage('requestCancelled'))
           : error instanceof vscode.LanguageModelError ? error : provider.toProviderError(error);
+        if (!request.lifetime?.signal.aborted && !provider.isAbortError(error) && !(providerError instanceof RequestValidationError)) {
+          provider.disableStreamingForSession(request.modelId, `${protocol}_stream_error`, trace);
+        }
         logger.error('Language model streaming response failed', {
           ...trace,
           error: provider.summarizeError(error),
@@ -3052,8 +3076,25 @@ export class GenericAIProvider extends BaseAIProvider {
     }
   }
 
+  // A successful HTTP status can still carry a provider error instead of a completion.
+  private checkResponseError(payload: unknown, event?: string): void {
+    if (!payload || typeof payload !== 'object') {
+      return;
+    }
+    const frame = payload as Record<string, unknown>;
+    const nested = frame.response as Record<string, unknown> | undefined;
+    const detail = frame.error ?? nested?.error ?? (event === 'error' || frame.type === 'error' ? frame : undefined);
+    if (!detail) {
+      return;
+    }
+    const error = typeof detail === 'string' ? { message: detail } : detail as Record<string, unknown>;
+    const status = typeof frame.status === 'number' ? frame.status : error.status;
+    throw Object.assign(new Error('Provider returned an error payload'), { response: { status, data: { error } } });
+  }
+
   private async readParsedResponse<T>(response: Response): Promise<T> {
     const data = await this.readResponseData(response);
+    this.checkResponseError(data);
     return data as T;
   }
 

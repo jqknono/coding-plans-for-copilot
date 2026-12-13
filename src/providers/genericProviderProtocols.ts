@@ -1284,48 +1284,136 @@ function isToolSchema(value: unknown): value is ToolSchema {
   return !!value && typeof value === 'object' && !Array.isArray(value);
 }
 
-function needsNullPlaceholder(schema: ToolSchema, key: string, field: unknown): boolean {
-  if ((Array.isArray(schema.required) && schema.required.includes(key)) || !isToolSchema(field)) {
+function localToolReference(root: ToolSchema, ref: unknown): ToolSchema | undefined {
+  if (ref === '#') {
+    return root;
+  }
+  if (typeof ref !== 'string' || !ref.startsWith('#/')) {
+    return undefined;
+  }
+  let target: unknown = root;
+  for (const segment of ref.slice(2).split('/')) {
+    const key = segment.replace(/~1/g, '/').replace(/~0/g, '~');
+    if (!isToolSchema(target) || !Object.prototype.hasOwnProperty.call(target, key)) {
+      return undefined;
+    }
+    target = target[key];
+  }
+  return isToolSchema(target) ? target : undefined;
+}
+
+function excludesNull(field: unknown, root: ToolSchema, ancestors: ToolSchema[] = []): boolean {
+  if (!isToolSchema(field) || ancestors.includes(field)) {
     return false;
   }
   if (Array.isArray(field.enum)) {
     return !field.enum.includes(null);
   }
-  return Array.isArray(field.type) ? !field.type.includes('null') : typeof field.type === 'string' && field.type !== 'null';
+  if (field.type !== undefined) {
+    return Array.isArray(field.type) ? !field.type.includes('null') : field.type !== 'null';
+  }
+  const check = (child: unknown) => excludesNull(child, root, [...ancestors, field]);
+  const alternatives = field.anyOf ?? field.oneOf;
+  if (Array.isArray(alternatives)) {
+    return alternatives.every(check);
+  }
+  if (Array.isArray(field.allOf)) {
+    return field.allOf.some(check);
+  }
+  return field.$ref !== undefined && check(localToolReference(root, field.$ref));
 }
 
-// Strict Responses requires closed objects and every declared key, even for optional tool inputs.
-function strictToolSchema(schema: ToolSchema): ToolSchema {
+function needsNullPlaceholder(schema: ToolSchema, key: string, field: unknown, root = schema): boolean {
+  return !(Array.isArray(schema.required) && schema.required.includes(key)) && excludesNull(field, root);
+}
+
+// Walk only schema positions: property names, enum values and examples are user data.
+function strictToolSchema(schema: ToolSchema, root = schema): ToolSchema {
   const result = { ...schema };
-  if (schema.type === 'object' || isToolSchema(schema.properties)) {
+  const convert = (child: unknown): unknown => isToolSchema(child) ? strictToolSchema(child, root) : child;
+  const objectType = schema.type === 'object' || (Array.isArray(schema.type) && schema.type.includes('object'));
+  if (objectType || isToolSchema(schema.properties)) {
     const properties = isToolSchema(schema.properties) ? schema.properties : {};
     result.additionalProperties = false;
     result.required = Object.keys(properties);
     result.properties = Object.fromEntries(Object.entries(properties).map(([key, field]) => {
-      const child = isToolSchema(field) ? strictToolSchema(field) : field;
-      return [key, needsNullPlaceholder(schema, key, field) ? { anyOf: [child, { type: 'null' }] } : child];
+      const child = convert(field);
+      return [key, needsNullPlaceholder(schema, key, field, root) ? { anyOf: [child, { type: 'null' }] } : child];
     }));
   }
-  if (isToolSchema(schema.items)) {
-    result.items = strictToolSchema(schema.items);
+  for (const key of ['items', 'anyOf', 'oneOf', 'allOf', 'prefixItems']) {
+    const child = schema[key];
+    if (Array.isArray(child)) {
+      result[key] = child.map(convert);
+    } else if (isToolSchema(child)) {
+      result[key] = convert(child);
+    }
+  }
+  for (const key of ['$defs', 'definitions']) {
+    const definitions = schema[key];
+    if (isToolSchema(definitions)) {
+      result[key] = Object.fromEntries(Object.entries(definitions).map(([name, field]) => [name, convert(field)]));
+    }
   }
   return result;
 }
 
-function removeNullPlaceholders(value: unknown, schema: ToolSchema): void {
-  if (Array.isArray(value) && isToolSchema(schema.items)) {
-    for (const item of value) {
-      removeNullPlaceholders(item, schema.items);
+function matchesToolBranch(value: unknown[] | ToolSchema, branch: ToolSchema, root: ToolSchema): boolean {
+  const schema = localToolReference(root, branch.$ref) ?? branch;
+  const kind = Array.isArray(value) ? 'array' : 'object';
+  if (schema.type !== undefined && !(Array.isArray(schema.type) ? schema.type.includes(kind) : schema.type === kind)) {
+    return false;
+  }
+  const properties = schema.properties;
+  if (Array.isArray(value) || !isToolSchema(properties)) {
+    return true;
+  }
+  return Object.entries(value).every(([key, child]) => {
+    const field = properties[key];
+    return isToolSchema(field) && (field.const === undefined || field.const === child)
+      && (!Array.isArray(field.enum) || field.enum.includes(child) || (child === null && needsNullPlaceholder(schema, key, field, root)));
+  });
+}
+
+function removeNullPlaceholders(value: unknown, schema: ToolSchema, root = schema, visited = new Set<ToolSchema>()): void {
+  if ((!Array.isArray(value) && !isToolSchema(value)) || visited.has(schema)) {
+    return;
+  }
+  visited.add(schema);
+  const target = localToolReference(root, schema.$ref);
+  if (target) {
+    removeNullPlaceholders(value, target, root, visited);
+  }
+  for (const key of ['anyOf', 'oneOf', 'allOf']) {
+    const branches = schema[key];
+    if (!Array.isArray(branches)) {
+      continue;
     }
-  } else if (isToolSchema(value) && isToolSchema(schema.properties)) {
+    const candidates = branches.filter(isToolSchema).filter((branch) => key === 'allOf' || matchesToolBranch(value, branch, root));
+    // An ambiguous union may allow a real null in one branch and a placeholder in another.
+    if (key === 'allOf' || candidates.length === 1) {
+      for (const branch of candidates) {
+        removeNullPlaceholders(value, branch, root, visited);
+      }
+    }
+  }
+  if (Array.isArray(value)) {
+    const tuple = Array.isArray(schema.items) ? schema.items : schema.prefixItems;
+    value.forEach((item, index) => {
+      const field = Array.isArray(tuple) ? tuple[index] ?? schema.items : schema.items;
+      if (isToolSchema(field)) {
+        removeNullPlaceholders(item, field, root);
+      }
+    });
+  } else if (isToolSchema(schema.properties)) {
     for (const [key, field] of Object.entries(schema.properties)) {
       if (!Object.prototype.hasOwnProperty.call(value, key)) {
         continue;
       }
-      if (value[key] === null && needsNullPlaceholder(schema, key, field)) {
+      if (value[key] === null && needsNullPlaceholder(schema, key, field, root)) {
         delete value[key];
       } else if (isToolSchema(field)) {
-        removeNullPlaceholders(value[key], field);
+        removeNullPlaceholders(value[key], field, root);
       }
     }
   }

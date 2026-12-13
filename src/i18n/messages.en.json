@@ -51,6 +51,8 @@
   "apiKeyInvalid": "API Key is invalid or expired",
   "rateLimitExceeded": "Rate limit exceeded",
   "invalidRequest": "Invalid request: {0}",
+  "toolSchemaRejected": "The provider rejected a tool schema. This turn stopped without retrying. Check the tool definitions. For Responses, try setting strictMode to false for this vendor in coding-plans.vendors. See Output → Coding Plans for details.",
+  "requestParametersRejected": "The provider rejected the request parameters. This turn stopped without retrying. Check the model protocol, supported parameters and token limits. See Output → Coding Plans for details.",
   "unknownError": "Unknown error",
   "requestFailed": "Request failed: {0}",
   "emptyModelResponse": "Upstream model returned an empty response.",

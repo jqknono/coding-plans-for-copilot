@@ -281,6 +281,8 @@ code --install-extension techfetch-dev.coding-plans-for-copilot
 
 宿主返回 `Failed to load skill` 时，Coding Plans 会弹窗提示并结束本轮，不再请求模型。请检查技能名称和权限。参数只能单独传 `skill`，或同时传 `server` 和 `uri`。若 Responses 上游会补齐未使用的参数，可在 `coding-plans.vendors` 对应供应商中设置 `"strictMode": false`。
 
+供应商拒绝请求参数或工具参数结构时，插件会弹窗并以文本提示结束本轮，避免宿主重复请求。详情见 **输出 → Coding Plans**。Responses 严格模式也会限制可空对象与嵌套对象，只允许已声明的字段；工具需要任意动态键时，请将该供应商的 `strictMode` 设为 `false`。
+
 `Coding Plans` 输出使用 VS Code 原生日志通道；`coding-plans.logLevel` 会同步设置该通道的原生日志等级，也可通过输出面板中的 Set Log Level 临时调整。设为 `Trace` 时，请求中的 system/user/assistant 文本会分别记录前 1000 个字符，可能包含敏感上下文；tool 内容和图片数据不会写入该预览。
 
 提交消息生成与模型选择的结果、警告和错误统一记录在 **输出（Output）→ Coding Plans** 日志通道；生成进度显示在状态栏，并写入同一日志通道。将 `coding-plans.logLevel` 设为 `info` 可查看结果和进度，默认 `warn` 级别记录警告和错误。状态栏进度不提供通知中的取消按钮。

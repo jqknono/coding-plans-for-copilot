@@ -7307,6 +7307,42 @@ async function runThinkingDisplayIntegrationTests(
   }
 }
 
+function runStrictToolSchemaTests({ buildOpenAIResponsesToolDefinitions, restoreResponsesToolArguments }: ProtocolsModule): void {
+  const leaf = { type: 'object', properties: { label: { type: 'string' }, value: { type: ['string', 'null'] } } };
+  const parameters = {
+    type: 'object',
+    properties: {
+      input: { type: ['object', 'null'], additionalProperties: true },
+      rows: { type: 'array', items: { anyOf: [{ $ref: '#/$defs/row' }, { type: 'null' }] } },
+      choice: { oneOf: [leaf, { type: 'string' }] },
+      tagged: { anyOf: [
+        { type: 'object', properties: { kind: { const: 'a' }, text: { type: 'string' } } },
+        { type: 'object', properties: { kind: { const: 'b' }, text: { type: ['string', 'null'] } } },
+      ] },
+    },
+    required: ['input', 'rows'],
+    $defs: { row: { allOf: [leaf] } },
+    examples: [{ type: 'object' }],
+  };
+  const definitions = [{ type: 'function' as const, function: { name: 'open_canvas', parameters } }];
+  const schema = buildOpenAIResponsesToolDefinitions(definitions)![0].parameters as any;
+  assert.deepEqual(schema.properties.input, {
+    type: ['object', 'null'], additionalProperties: false, required: [], properties: {},
+  });
+  assert.equal(schema.$defs.row.allOf[0].additionalProperties, false);
+  assert.deepEqual(schema.$defs.row.allOf[0].required, ['label', 'value']);
+  assert.equal(schema.properties.choice.anyOf[0].oneOf[0].additionalProperties, false);
+  assert.deepEqual(schema.examples, [{ type: 'object' }]);
+  assert.equal(parameters.properties.input.additionalProperties, true);
+  assert.deepEqual(buildOpenAIResponsesToolDefinitions(definitions, false)![0].parameters, parameters);
+  const tagged = { kind: 'b', text: null };
+  const args = { input: null, rows: [{ label: null, value: null }, null], choice: null, tagged };
+  const calls = [{ type: 'function' as const, id: 'canvas', function: { name: 'open_canvas', arguments: JSON.stringify(args) } }];
+  restoreResponsesToolArguments(calls, definitions);
+  assert.deepEqual(JSON.parse(calls[0].function.arguments), { input: null, rows: [{ value: null }, null], tagged });
+  console.log('PASS Strict Schema 关闭可空对象与嵌套定义，恢复占位参数并保留原生 null');
+}
+
 function runProtocolStreamTests(protocolsModule: ProtocolsModule): void {
   const {
     readOpenAIChatMessageText,
@@ -10806,6 +10842,40 @@ async function runResponsesToolCompatibilityTests(
     assert.equal(requests, 6, '历史错误和其他工具的错误不拦截新请求');
     assert.equal(errors.length, before + 1);
     console.log('PASS Responses 按供应商切换 strict，流式和 JSON 还原可选参数，skill 加载失败终止本轮');
+
+    const schemaError = {
+      type: 'invalid_request_error', code: 'invalid_function_parameters',
+      message: "Invalid schema for function 'open_canvas': private details",
+    };
+    const failed = { type: 'response.failed', response: { error: schemaError } };
+    for (const response of [
+      Response.json({ error: schemaError }, { status: 400 }),
+      Response.json({ error: schemaError }, { status: 502 }),
+      Response.json({ detail: [{ msg: 'private details' }] }, { status: 422 }),
+      Response.json({ error: schemaError }),
+      new Response(`data: ${JSON.stringify(failed)}\n\n`, { headers: { 'content-type': 'text/event-stream' } }),
+    ]) {
+      const count = errors.length;
+      let attempts = 0;
+      globalThis.fetch = async () => { attempts++; return response.clone(); };
+      const parts = await send('default/b');
+      assert.equal(attempts, 1);
+      assert.equal(errors.length, count + 1);
+      const message = errors[count].message;
+      assert.equal(message.includes('strictMode'), response.status !== 422);
+      assert.doesNotMatch(message, /private details/);
+      assert.deepEqual(parts, [new vscode.LanguageModelTextPart(message)]);
+    }
+    let attempts = 0;
+    const count = errors.length;
+    globalThis.fetch = async (_url, init) => {
+      assert.equal(JSON.parse(String(init?.body)).stream, true, '参数校验失败不应禁用流式传输');
+      return ++attempts === 1 ? new Response('gateway unavailable', { status: 502 }) : Response.json({ output_text: 'ok' });
+    };
+    await send('default/b');
+    assert.equal(attempts, 2, '普通网关错误保持重试');
+    assert.equal(errors.length, count);
+    console.log('PASS 参数错误弹窗一次并返回终止文本，保留临时错误重试');
   } finally {
     globalThis.fetch = originalFetch;
     adapter.dispose(); provider.dispose(); store.dispose();
@@ -11107,6 +11177,7 @@ async function main(): Promise<void> {
     await runGenericProviderStreamingReasoningWhitespaceTests(ConfigStore, genericProviderModule);
     await runGenericProviderThinkingBeforeOutputTests(ConfigStore, genericProviderModule);
     await runThinkingDisplayIntegrationTests(ConfigStore, genericProviderModule);
+    runStrictToolSchemaTests(protocolsModule);
     runProtocolStreamTests(protocolsModule);
     runTokenUsageNormalizationTests(tokenUsageModule);
     runContextUsageStateTests(contextUsageStateModule);

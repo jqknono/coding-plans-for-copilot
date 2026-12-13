@@ -51,6 +51,8 @@
   "apiKeyInvalid": "API Key 无效或已过期",
   "rateLimitExceeded": "已达到速率限制",
   "invalidRequest": "请求参数错误: {0}",
+  "toolSchemaRejected": "供应商拒绝了工具参数结构，本轮已停止，不会重试。请检查工具定义。若使用 Responses，可在 coding-plans.vendors 中将该供应商的 strictMode 设为 false。详情见“输出 → Coding Plans”。",
+  "requestParametersRejected": "供应商拒绝了请求参数，本轮已停止，不会重试。请检查模型协议、支持的参数和令牌上限。详情见“输出 → Coding Plans”。",
   "unknownError": "未知错误",
   "requestFailed": "请求失败: {0}",
   "emptyModelResponse": "上游模型返回了空响应。",

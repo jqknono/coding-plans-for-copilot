@@ -3,7 +3,7 @@ import { ContextUsageState, LastContextUsageSnapshot } from '../contextUsageStat
 import { TerminalIntentStore } from '../terminalIntent/store';
 import { BaseAIProvider, BaseLanguageModel, getCompactErrorMessage } from './baseProvider';
 import { ConfigStore } from '../config/configStore';
-import { isEmptyModelResponseError } from './genericProvider';
+import { isEmptyModelResponseError, RequestValidationError } from './genericProvider';
 import {
   ANTHROPIC_EFFORT_VALUES,
   CHAT_THINKING_EFFORT_VALUES,
@@ -472,10 +472,7 @@ export class LMChatProviderAdapter implements vscode.LanguageModelChatProvider, 
     if (!token.isCancellationRequested && hasPendingSkillLoadFailure(messages)) {
       const message = getMessage('skillLoadFailed');
       logger.warn('Stopped turn after skill load failure', { modelId: model.id });
-      void vscode.window.showErrorMessage(message, { modal: true });
-      // A terminal text response avoids both host error retries and another model/tool round.
-      progress.report(new vscode.LanguageModelTextPart(message));
-      return;
+      return this.stopTurnWithError(progress, message);
     }
 
     let traceId = this.generateTraceId('adapter');
@@ -591,8 +588,17 @@ export class LMChatProviderAdapter implements vscode.LanguageModelChatProvider, 
         modelId: model.id,
         error: this.summarizeError(error),
       });
+      if (error instanceof RequestValidationError && !token.isCancellationRequested) {
+        return this.stopTurnWithError(progress, getMessage(error.toolSchema ? 'toolSchemaRejected' : 'requestParametersRejected'));
+      }
       throw this.toCompactLanguageModelError(error);
     }
+  }
+
+  private stopTurnWithError(progress: vscode.Progress<vscode.LanguageModelResponsePart>, message: string): void {
+    void vscode.window.showErrorMessage(message, { modal: true });
+    // Throwing here would allow the host to retry the same invalid request as a gateway error.
+    progress.report(new vscode.LanguageModelTextPart(message));
   }
 
   provideTokenCount(

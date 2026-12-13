@@ -286,6 +286,8 @@ The editor schema recommends current fields. Reads convert known historical fiel
 
 If the host reports `Failed to load skill`, Coding Plans shows an error and ends that turn without another model request. Check the skill name and permissions. Use `skill` alone or `server` and `uri` together. If your Responses endpoint fills in unused selectors, set `strictMode` to `false` on that vendor in `coding-plans.vendors`.
 
+If the provider rejects request parameters or a tool schema, the extension shows a dialog and ends the turn with a message instead of triggering host retries. Check **Output → Coding Plans** for details. Responses strict mode also closes nullable objects and nested object schemas. For tools requiring arbitrary object keys, set `strictMode` to `false` on the vendor.
+
 `Coding Plans` uses VS Code's native log channel. `coding-plans.logLevel` synchronizes the channel's native level, and Set Log Level in the Output panel can temporarily override it. At `Trace`, the first 1,000 characters of each system/user/assistant message are logged and may contain sensitive context; tool content and image data are excluded from this preview.
 
 Commit-message generation and model selection report results, warnings, and errors in **Output → Coding Plans** (the extension log channel). Generation progress appears in the status bar and is recorded in the same log channel. Set `coding-plans.logLevel` to `info` to include results and progress; the default `warn` level includes warnings and errors. Status-bar progress has no notification Cancel button.
