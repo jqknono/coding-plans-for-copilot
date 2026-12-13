@@ -2,7 +2,7 @@
     "name": "coding-plans-for-copilot",
     "displayName": "%displayName%",
     "description": "%description%",
-    "version": "0.21.0",
+    "version": "0.21.1",
     "publisher": "techfetch-dev",
     "activationEvents": [
         "onStartupFinished"
@@ -572,8 +572,7 @@
                                     "responses",
                                     "messages"
                                 ],
-                                "default": "chat-completions",
-                                "description": "Default API protocol style for this vendor. Models can override it with models[].apiStyle. Use chat-completions for /chat/completions, responses for /responses, or messages for /messages-compatible endpoints. For responses models, request usage is read from the /responses result when available."
+                                "description": "Optional vendor protocol inherited by new discoveries unless models[].apiStyle overrides it. Omit to infer new models by ID prefix (OpenAI/GPT/xAI/Grok: responses; Anthropic/Claude: messages), then models.dev, then chat-completions. Explicit chat-completions disables inference."
                             }
                         },
                         "additionalProperties": false

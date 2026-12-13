@@ -1134,7 +1134,7 @@ export class GenericAIProvider extends BaseAIProvider {
     const toolCalling = model.capabilities?.tools ?? DEFAULT_MODEL_TOOLS;
     const imageInput = model.capabilities?.vision ?? vendor.defaultVision;
     const thinking = model.capabilities?.thinking;
-    const apiStyle = model.apiStyle ?? vendor.defaultApiStyle;
+    const apiStyle = model.apiStyle ?? vendor.defaultApiStyle ?? 'chat-completions';
 
     return {
       id: compositeId,
@@ -1215,11 +1215,12 @@ export class GenericAIProvider extends BaseAIProvider {
     mappings: Map<string, ModelVendorMapping>,
   ): void {
     const vendorSnapshot = structuredClone(vendor);
+    const defaultApiStyle = vendor.defaultApiStyle ?? 'chat-completions';
     const configuredApiStyleByName = new Map<string, VendorApiStyle>();
     for (const vendorModel of vendor.models) {
       configuredApiStyleByName.set(
         vendorModel.name.trim().toLowerCase(),
-        vendorModel.apiStyle ?? vendor.defaultApiStyle,
+        vendorModel.apiStyle ?? defaultApiStyle,
       );
     }
     logger.debug(`${LANGUAGE_MODELS_DISCOVERY_LOG_PREFIX} append resolved models`, {
@@ -1236,7 +1237,7 @@ export class GenericAIProvider extends BaseAIProvider {
 
     for (const model of models) {
       const actualName = model.id.includes('/') ? model.id.substring(model.id.indexOf('/') + 1) : model.id;
-      const apiStyle = model.apiStyle ?? configuredApiStyleByName.get(actualName.trim().toLowerCase()) ?? vendor.defaultApiStyle;
+      const apiStyle = model.apiStyle ?? configuredApiStyleByName.get(actualName.trim().toLowerCase()) ?? defaultApiStyle;
       mappings.set(model.id, { vendor: vendorSnapshot, modelName: actualName, apiStyle });
     }
     target.push(...models);
@@ -1312,7 +1313,7 @@ export class GenericAIProvider extends BaseAIProvider {
       const resolved = await this.withOptionalV1Retry(vendor, baseUrl, async (retryBaseUrl) => {
         const response = await this.fetchJson<any>(`${retryBaseUrl}/models`, {
           method: 'GET',
-          ...this.buildRequestInit(apiKey, vendor.defaultApiStyle, vendor.authType),
+          ...this.buildRequestInit(apiKey, vendor.defaultApiStyle ?? 'chat-completions', vendor.authType),
         });
         return { response, baseUrl: retryBaseUrl };
       });
@@ -1384,7 +1385,10 @@ export class GenericAIProvider extends BaseAIProvider {
 
         try {
           const modelsDevConfig = resolveModelsDevModelConfig(modelsDevCatalog, modelId);
-          const inferredApiStyle = modelsDevConfig?.apiStyle ?? inferDefaultApiStyleForModel(modelId);
+          // Leave inherited styles unset so later vendor changes also apply to these models.
+          const inferredApiStyle = vendor.defaultApiStyle === undefined
+            ? modelsDevConfig?.apiStyle ?? inferDefaultApiStyleForModel(modelId)
+            : undefined;
           const runtime = this.readRuntimeFromGenericModelEntry(entry);
           const hasRuntimeLimits = runtime.maxTokens !== undefined ||
             runtime.maxInputTokens !== undefined || runtime.maxOutputTokens !== undefined;

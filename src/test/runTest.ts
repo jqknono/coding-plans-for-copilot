@@ -2116,6 +2116,13 @@ async function runModelsDevCatalogTests(modelsDevCatalogModule: ModelsDevCatalog
   );
   assert.equal(openAiGpt?.apiStyle, 'responses');
 
+  for (const id of ['openai/custom', 'OpenAI-o3', 'GPT-6-luna', 'proxy/gpt-6:free', 'xAI/custom', 'xai-new', 'Grok-4']) {
+    assert.equal(inferDefaultApiStyleForModel(id, { id: 'anthropic/alias' }), 'responses', id);
+  }
+  for (const id of ['anthropic/custom', 'Anthropic-new', 'claude-opus', 'proxy/Claude-Sonnet:free']) {
+    assert.equal(inferDefaultApiStyleForModel(id, { id: 'openai/alias' }), 'messages', id);
+  }
+  assert.equal(inferDefaultApiStyleForModel('proxy/other-gpt'), 'chat-completions');
   assert.equal(inferDefaultApiStyleForModel('grok-4.3'), 'responses');
   assert.equal(inferDefaultApiStyleForModel('xai/grok-build-0.1'), 'responses');
   assert.equal(inferDefaultApiStyleForModel('grok-composer-2.5-fast'), 'responses');
@@ -2561,6 +2568,40 @@ async function runGenericProviderModelEnabledTests(
   }
 }
 
+async function runDiscoveryApiStyleTests(ConfigStore: ConfigStoreCtor, { GenericAIProvider }: GenericProviderModule): Promise<void> {
+  const originalFetch = globalThis.fetch;
+  const vendor = { baseUrl: 'https://example.test/v1', useModelsEndpoint: true, models: [{ name: 'gpt-custom', apiStyle: 'responses' }] };
+  activeState = createState([
+    { ...vendor, name: 'explicit', defaultApiStyle: 'messages' },
+    { ...vendor, name: 'chat', defaultApiStyle: 'chat-completions' },
+    { ...vendor, name: 'auto' },
+  ]);
+  const store = new ConfigStore(createExtensionContext() as never);
+  store.getApiKey = async () => 'configured';
+  const provider = new GenericAIProvider(createExtensionContext() as never, store);
+  const ids = ['gpt-custom', 'gpt-new', 'proxy/claude-new', 'alias', 'unknown'];
+  globalThis.fetch = async (url) => String(url).endsWith('/models')
+    ? Response.json({ data: ids.map((id) => ({ id })) })
+    : Response.json({ models: { 'openai/alias': { id: 'openai/alias' } } });
+  try {
+    await refreshWithDiscovery(provider);
+    const styles = (name: string) => ids.map((id) => provider.getModel(`${name}/${id}`)?.apiStyle);
+    assert.deepEqual(styles('explicit'), ['responses', 'messages', 'messages', 'messages', 'messages']);
+    assert.deepEqual(styles('chat'), ['responses', 'chat-completions', 'chat-completions', 'chat-completions', 'chat-completions']);
+    assert.deepEqual(styles('auto'), ['responses', 'responses', 'messages', 'responses', 'chat-completions']);
+    const saved = getUpdatedVendor(activeState);
+    assert.equal(saved.models.find((model) => model.name === 'gpt-custom')?.apiStyle, 'responses');
+    assert.equal(saved.models.find((model) => model.name === 'gpt-new')?.apiStyle, undefined);
+    saved.defaultApiStyle = 'chat-completions';
+    await provider.refreshModels();
+    assert.deepEqual(styles('explicit'), styles('chat'), '继承协议应跟随厂商变更，已有模型级覆盖保持不变');
+    console.log('PASS 新模型优先继承显式厂商协议，省略时按前缀、models.dev、默认协议推断');
+  } finally {
+    globalThis.fetch = originalFetch;
+    provider.dispose(); store.dispose();
+  }
+}
+
 async function runGenericProviderDiscoveryDefaultVisionTests(
   configStoreCtor: ConfigStoreCtor,
   genericProviderModule: GenericProviderModule,
@@ -2624,7 +2665,8 @@ async function runGenericProviderDiscoveryDefaultVisionTests(
 
     const updatedVendor = getUpdatedVendor(activeState);
     const refreshedModel = updatedVendor.models.find((model) => model.name === 'fresh-vision-model');
-    assert.equal(refreshedModel?.apiStyle, 'chat-completions');
+    assert.equal(refreshedModel?.apiStyle, undefined, '继承的协议不应固化为模型级覆盖');
+    assert.equal(configStore.getVendors()[0].models[0].apiStyle, 'chat-completions');
     assert.equal(refreshedModel?.capabilities?.tools, true);
     assert.equal(refreshedModel?.capabilities?.vision, true);
     assert.equal(provider.models[0]?.capabilities?.imageInput, true);
@@ -10332,7 +10374,7 @@ async function runLMChatProviderAdapterCliproxyapiPickerTests(
     );
     assert.deepEqual(activeState.vendors, [...originalVendors, {
       name: 'new-vendor', baseUrl: 'https://new.example.test/v1',
-      defaultApiStyle: 'chat-completions', useModelsEndpoint: true, models: [],
+      useModelsEndpoint: true, models: [],
     }]);
     assert.equal(await configStore.getApiKey('new-vendor'), 'new-secret');
     assert.equal(activeState.updates.length, 1);
@@ -11040,6 +11082,7 @@ async function main(): Promise<void> {
     await runFastModelDiscoveryPriceTest(ConfigStore, genericProviderModule, modelsDevCatalogModule);
     runGenericProviderDiscoveryMergeTests();
     await runGenericProviderModelEnabledTests(ConfigStore, genericProviderModule);
+    await runDiscoveryApiStyleTests(ConfigStore, genericProviderModule);
     await runGenericProviderDiscoveryDefaultVisionTests(ConfigStore, genericProviderModule);
     await runGenericProviderModelsDevEnrichmentTests(ConfigStore, genericProviderModule, modelsDevCatalogModule);
     await runGenericProviderModelsDevContextWindowTests(

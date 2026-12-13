@@ -40,7 +40,7 @@ export interface VendorConfig {
   baseUrl: string;
   authType?: VendorAuthType;
   usageUrl?: string;
-  defaultApiStyle: VendorApiStyle;
+  defaultApiStyle?: VendorApiStyle;
   strictMode?: boolean;
   useModelsEndpoint: boolean;
   defaultVision: boolean;
@@ -58,10 +58,8 @@ export interface VendorValidationError {
   path?: string;
 }
 
-export type ValidatedVendor = Omit<VendorConfig, 'defaultApiStyle' | 'defaultVision' | 'models'> & {
-  defaultApiStyle?: VendorApiStyle;
+export type ValidatedVendor = Omit<VendorConfig, 'defaultVision'> & {
   defaultVision?: boolean;
-  models: VendorModelConfig[];
 };
 
 interface Rule {

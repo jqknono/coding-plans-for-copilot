@@ -148,7 +148,7 @@ code --install-extension techfetch-dev.coding-plans-for-copilot
 
 ### 配置
 
-添加自定义端点时，打开 **Language Models → Add Models → Coding Plans**，依次填写供应商名称、**Base URL** 和可选的 API Key。供应商信息保存到用户全局设置 `coding-plans.vendors`；API Key 仅存入 VS Code Secret Storage。新增供应商默认使用 `chat-completions` 并启用 `/models` 发现；已有密钥时会自动获取该供应商的模型列表、写回设置并展示，即使关闭 `autoRefreshModels` 也会执行。每个连接配置在扩展会话中自动发现一次，重复或并发查询不会反复请求；失败重试或后续刷新可执行 **Coding Plans: Update Coding Plans Models List**，也可手动配置模型及协议。已有供应商的其他选项和模型覆盖属性保持不变。工作区级 `vendors` 数组仍会覆盖用户设置；如需使用全局列表，请移除该覆盖。
+添加自定义端点时，打开 **Language Models → Add Models → Coding Plans**，依次填写供应商名称、**Base URL** 和可选的 API Key。供应商信息保存到用户全局设置 `coding-plans.vendors`；API Key 仅存入 VS Code Secret Storage。新增供应商启用 `/models` 发现并省略 `defaultApiStyle`，以便逐个推断新模型的协议；已有密钥时会自动获取该供应商的模型列表、写回设置并展示，即使关闭 `autoRefreshModels` 也会执行。每个连接配置在扩展会话中自动发现一次，重复或并发查询不会反复请求；失败重试或后续刷新可执行 **Coding Plans: Update Coding Plans Models List**，也可手动配置模型及协议。已有供应商的其他选项和模型覆盖属性保持不变。工作区级 `vendors` 数组仍会覆盖用户设置；如需使用全局列表，请移除该覆盖。
 
 对于内置或已配置的供应商：
 
@@ -158,7 +158,8 @@ code --install-extension techfetch-dev.coding-plans-for-copilot
 4. 打开 Copilot Chat（`Ctrl+L`），在模型选择器中选择 `Coding Plans` 提供的模型
 5. `Thinking Effort` 请在模型行 `More Actions` 中按请求设置，其中 OpenAI Chat 兼容模型支持 `none` / `low` / `medium` / `high` / `xhigh` / `max`，并显示 `Thinking Type`（`enabled` / `disabled` / `default`，默认 `default`；`default` 省略 `thinking` 字段，只发送 `reasoning_effort`，与原生 Custom Endpoint 一致）。需要 `thinking.enabled` 时请选择 `enabled`。OpenAI Responses 模型支持 `low` / `medium` / `high` / `xhigh` / `max`（默认 `high`），并提供 `Reasoning Summary`（`auto` / `concise` / `detailed` / `none`，默认 `auto`）。Anthropic 模型显示 `Thinking Effort`（`low` / `medium` / `high` / `xhigh` / `max`，默认 `high`）和 `Thinking Type`（`think` / `non-think`，默认 `think`）；`think` 会发送 `thinking.enabled`，并把 Effort 映射为 `budget_tokens`，`non-think` 关闭 thinking。三个协议统一声明原生字段 `reasoningEffort`；adapter 将调用方的 `thinkingEffort` / `effort` 别名归一到该字段，并优先采用原生字段。More Actions 同时提供输入预算 Context Size。
 6. 供应商启用 `useModelsEndpoint` 后，执行 `Coding Plans: Update Coding Plans Models List` 可请求 `/models`、写回模型列表并刷新选择器。保存 settings/API Key 会即时本地重建已配置模型，预算随之生效；`coding-plans.autoRefreshModels: false` 仅关闭自动选择器同步及空查询刷新。除上述原生 Add Models 连接初始化外，远端发现与模型列表写回仍由手动更新命令执行。
-   - 模型发现优先读取 [models.dev](https://models.dev/) 的 `catalog.json`，失败时回退 `api.json`，按模型 ID/名称补全新条目的能力、预算来源及价格元数据。新模型 `apiStyle` 按来源推导：OpenAI 与 Grok/xAI 使用 `responses`，Anthropic 使用 `messages`，其余使用 `chat-completions`。已有手工属性与预算保持原值；自动来源能力可随发现刷新。
+   - 模型发现优先读取 [models.dev](https://models.dev/) 的 `catalog.json`，失败时回退 `api.json`，按模型 ID/名称补全新条目的能力、预算来源及价格元数据。已有手工属性与预算保持原值；自动来源能力可随发现刷新。
+   - 新发现的模型优先继承显式设置的 `defaultApiStyle`（包括 `chat-completions`），不写入模型级覆盖。省略该设置时，按模型 ID 中各路径段的前缀推断，忽略大小写：`openai`、`gpt`、`xai`、`grok` 使用 `responses`，`anthropic`、`claude` 使用 `messages`。未命中再参考 models.dev，最后回退到 `chat-completions`。已有模型的 `apiStyle` 不会被刷新覆盖。
 也可以直接编辑 `settings.json`，插件会打开设置页并定位到 `coding-plans.vendors`。
 
 **Copilot harness（VS Code 1.149.0）**：Agent Host BYOK 桥接读取 `configurationSchema.properties.reasoningEffort`，生成原生思考强度选择器。插件同时声明数字 `contextSize` 档位；这个宿主版本仅向 harness 传递固定上下文上限，因此显示 **Max context**。普通 VS Code Chat / 管理语言模型界面提供 Context Size 选择器，harness 内的 Context 选择器需要宿主桥接支持。设置 `coding-plans.maxContextWindowOverride` 可覆盖当前窗口内所有 Coding Plans 模型向宿主声明的固定总容量，同时约束插件请求预算，但不会提高上游真实能力。若要保留 `chatLanguageModels.json` 中已保存的推理选择，请将对应模型设置键统一为 `reasoningEffort`。
@@ -295,7 +296,7 @@ code --install-extension techfetch-dev.coding-plans-for-copilot
 | `coding-plans.vendors[].baseUrl` | `string` | 必填 | API 基础地址。 |
 | `coding-plans.vendors[].authType` | `"bearer"` / `"x-api-key"` | 随协议 | 可选，覆盖聊天及 `/models` 认证。缺省时 Anthropic 用 `x-api-key`、OpenAI 用 Bearer；显式设置仅发送所选认证头，Anthropic 始终保留 `anthropic-version`。不影响 `usageUrl` 认证。 |
 | `coding-plans.vendors[].usageUrl` | `string` | 空 | 套餐 usage 接口地址，配置后状态栏显示额度百分比。 |
-| `coding-plans.vendors[].defaultApiStyle` | `string` | `chat-completions` | 协议风格：`chat-completions` / `responses` / `messages`。 |
+| `coding-plans.vendors[].defaultApiStyle` | `string` | 省略 | 可选 `chat-completions` / `responses` / `messages`。省略时新发现模型自动推断，未指定协议的静态模型使用 `chat-completions`。 |
 | `coding-plans.vendors[].strictMode` | `boolean` | `true` | 统一设置该供应商所有 Responses 函数工具的 `strict`。工具需要动态键或上游不兼容时设为 `false`。不影响 Chat Completions 和 Messages。 |
 | `coding-plans.vendors[].useModelsEndpoint` | `boolean` | `true`（火山模板为 `false`） | 是否从 `/models` 拉取模型列表；执行 `Coding Plans: Update Coding Plans Models List` 后会将发现到的模型写回 `models`。为 false 时，强制刷新也只使用配置模型。 |
 | `coding-plans.vendors[].models[].name` | `string` | 必填 | 模型名称。 |

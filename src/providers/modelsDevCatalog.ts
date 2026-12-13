@@ -212,6 +212,16 @@ export function inferDefaultApiStyleForModel(
   model?: ModelsDevModel,
   modelKey?: string,
 ): VendorApiStyle {
+  for (const segment of normalizeModelLookupText(modelName).split('/')) {
+    const prefix = normalizeComparableText(segment);
+    if (/^(openai|gpt|xai|grok)/.test(prefix)) {
+      return 'responses';
+    }
+    if (/^(anthropic|claude)/.test(prefix)) {
+      return 'messages';
+    }
+  }
+
   const lab = model ? readModelsDevLab(model, modelKey) : readModelProviderPrefix(modelName);
   const normalizedLab = normalizeComparableText(lab ?? '');
   if (normalizedLab === 'openai') {

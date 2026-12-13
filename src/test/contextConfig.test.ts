@@ -233,7 +233,7 @@ export async function runContextConfigStoreTests(): Promise<void> {
     await pickerStore.ready();
     await pickerStore.savePickerVendor(' new-vendor ', ' https://new.example.test/v1 ');
     const added = { name: 'new-vendor', baseUrl: 'https://new.example.test/v1',
-      defaultApiStyle: 'chat-completions', useModelsEndpoint: true, models: [] };
+      useModelsEndpoint: true, models: [] };
     assert.deepEqual(scope.globalValue, [globalVendor, untouched, added]);
     assert.equal(scope.workspaceValue, workspaceVendors);
     assert.deepEqual(updates.map((update) => update.target), [configurationTarget.Global]);

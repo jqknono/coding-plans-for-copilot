@@ -219,7 +219,7 @@ export class ConfigStore implements vscode.Disposable {
       }
       vendors[index] = { ...existing, baseUrl: normalizedUrl };
     } else {
-      vendors.push({ name, baseUrl: normalizedUrl, defaultApiStyle: 'chat-completions', useModelsEndpoint: true, models: [] });
+      vendors.push({ name, baseUrl: normalizedUrl, useModelsEndpoint: true, models: [] });
     }
     await config.update('vendors', vendors, vscode.ConfigurationTarget.Global);
   }
@@ -281,8 +281,9 @@ export class ConfigStore implements vscode.Disposable {
   }
 
   private normalizeVendor(vendor: ValidatedVendor): VendorConfig {
+    // Keep omission distinct from explicit chat-completions for endpoint discovery.
     const defaults: Pick<VendorConfig, 'defaultApiStyle' | 'defaultVision'> = {
-      defaultApiStyle: vendor.defaultApiStyle ?? 'chat-completions',
+      defaultApiStyle: vendor.defaultApiStyle,
       defaultVision: vendor.defaultVision ?? DEFAULT_MODEL_CAPABILITIES_VISION,
     };
     return {
@@ -305,7 +306,7 @@ export class ConfigStore implements vscode.Disposable {
       ...model,
       name: model.name.trim(),
       enabled: model.enabled ?? true,
-      apiStyle: model.apiStyle ?? defaults.defaultApiStyle,
+      apiStyle: model.apiStyle ?? defaults.defaultApiStyle ?? 'chat-completions',
       limitSource: model.limitSource ?? 'configured',
       capabilities: {
         ...model.capabilities,
