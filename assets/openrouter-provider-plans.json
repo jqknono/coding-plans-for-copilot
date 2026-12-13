@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-12T23:47:34.900Z",
-  "generatedAtBeijing": "2026年12月13日 07:47:34",
-  "sourceGeneratedAt": "2026-12-12T16:31:13.218Z",
-  "sourceGeneratedAtBeijing": "2026年12月13日 00:31:13",
-  "sourceMetricsGeneratedAt": "2026-12-12T23:46:43.032Z",
-  "sourceMetricsGeneratedAtBeijing": "2026年12月13日 07:46:43",
+  "generatedAt": "2026-12-13T23:35:03.192Z",
+  "generatedAtBeijing": "2026年12月14日 07:35:03",
+  "sourceGeneratedAt": "2026-12-13T15:32:49.646Z",
+  "sourceGeneratedAtBeijing": "2026年12月13日 23:32:49",
+  "sourceMetricsGeneratedAt": "2026-12-13T23:34:13.238Z",
+  "sourceMetricsGeneratedAtBeijing": "2026年12月14日 07:34:13",
   "summary": {
     "openrouterProviderCount": 130,
     "metricsProviderCount": 56,
@@ -440,8 +440,8 @@
           "unit": "月",
           "notes": "续费金额：¥49/月",
           "serviceDetails": [
-            "M4 & H3 Family 无 5 小时限额",
-            "文本模型，如 M4",
+            "部分模型无 5 小时限额（M4、H3 Family、DeepSeek V4.1 Flash）",
+            "文本模型，如 M4、DeepSeek V4.1 Flash",
             "多模态生成（图像、声音）",
             "联网搜索与多模态理解",
             "MiniMax Code 网页端、桌面端、移动端、TUI",
@@ -457,8 +457,8 @@
           "unit": "月",
           "notes": "续费金额：¥119/月",
           "serviceDetails": [
-            "M4 & H3 Family 无 5 小时限额",
-            "文本模型，如 M4",
+            "部分模型无 5 小时限额（M4、H3 Family、DeepSeek V4.1 Flash）",
+            "文本模型，如 M4、DeepSeek V4.1 Flash",
             "多模态生成（视频、图像、声音）",
             "联网搜索与多模态理解",
             "MiniMax Code 网页端、桌面端、移动端、TUI",
@@ -474,8 +474,8 @@
           "unit": "月",
           "notes": "续费金额：¥469/月",
           "serviceDetails": [
-            "M4 & H3 Family 无 5 小时限额",
-            "文本模型，如 M4",
+            "部分模型无 5 小时限额（M4、H3 Family、DeepSeek V4.1 Flash）",
+            "文本模型，如 M4、DeepSeek V4.1 Flash",
             "多模态生成（视频、图像、声音）",
             "联网搜索与多模态理解",
             "MiniMax Code 网页端、桌面端、移动端、TUI",
@@ -495,7 +495,7 @@
           "notes": "续费金额：¥1299/月",
           "serviceDetails": [
             "Go 的 33 倍用量",
-            "文本模型，如 M4",
+            "文本模型，如 M4、DeepSeek V4.1 Flash",
             "多模态生成（视频、图像、声音）",
             "联网搜索与多模态理解",
             "MiniMax Code 网页端、桌面端、移动端、TUI",
