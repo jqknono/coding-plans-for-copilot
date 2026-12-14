@@ -463,7 +463,7 @@ graph TB
 
 #### 🌍 Overseas Plans
 
-- **Coverage**: Cerebras Code, Synthetic, Chutes, Kilo Pass, and other OpenRouter vendors
+- **Coverage**: Cerebras Code, Synthetic, Kilo Pass, and other OpenRouter vendors
 - **Currency**: US Dollar (USD)
 - **Data Sources**: OpenRouter API + vendor website Playwright scraping
 - **Display**: Plan name, price, included quota, OpenRouter link, official pricing page
@@ -481,7 +481,7 @@ graph TB
 - **Filtering Dimensions**:
   - By model vendor (DeepSeek, Qwen, MoonshotAI, ByteDance, etc.)
   - By model name (deepseek-chat, qwen-max, etc.)
-  - By provider (Cerebras, Chutes, Kilo, etc.)
+  - By provider (Cerebras, Kilo, etc.)
   - By cache discount (with/without prompt cache discount)
 
 ### Local Development

@@ -458,7 +458,7 @@ graph TB
 
 #### 🌍 海外套餐
 
-- **覆盖范围**：Cerebras Code、Synthetic、Chutes、Kilo Pass 等 OpenRouter 供应商
+- **覆盖范围**：Cerebras Code、Synthetic、Kilo Pass 等 OpenRouter 供应商
 - **计价方式**：美元（USD）
 - **数据来源**：OpenRouter API + 供应商官网 Playwright 抓取
 - **展示内容**：套餐名称、价格、包含额度、OpenRouter 链接、官方定价页
@@ -476,7 +476,7 @@ graph TB
 - **筛选维度**：
   - 按模型厂商（DeepSeek、Qwen、MoonshotAI、ByteDance 等）
   - 按模型名称（deepseek-chat、qwen-max 等）
-  - 按供应商（Cerebras、Chutes、Kilo 等）
+  - 按供应商（Cerebras、Kilo 等）
   - 按缓存优惠（有/无 prompt cache 折扣）
 
 ### 本地运行

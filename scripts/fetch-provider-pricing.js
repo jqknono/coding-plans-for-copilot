@@ -10,6 +10,8 @@ const OUTPUT_FILE = path.resolve(__dirname, '..', 'assets', 'provider-pricing.js
 const REQUEST_TIMEOUT_MS = 15_000;
 const TASK_TIMEOUT_MS = 120_000;
 const TASK_CONCURRENCY = 3;
+// Accept the retired id for one cleanup-only run that removes its persisted rows.
+const RETIRED_PROVIDER_IDS = new Set(['chutes-ai']);
 
 const PROVIDER_IDS = {
   ZHIPU: 'zhipu-ai',
@@ -36,7 +38,6 @@ const PROVIDER_IDS = {
   SCNET: 'scnet-coding-plan',
   CEREBRAS_CODE: 'cerebras-code',
   SYNTHETIC: 'synthetic-ai',
-  CHUTES: 'chutes-ai',
   KILO_PASS: 'kilo-pass',
   CHATGPT_CODEX: 'chatgpt-codex',
   CLAUDE_CODE: 'claude-code',
@@ -672,15 +673,26 @@ async function loadExistingPricingSnapshot(outputFile = OUTPUT_FILE) {
   try {
     const raw = await fs.readFile(outputFile, 'utf8');
     const parsed = JSON.parse(raw);
+    const sourceProviders = Array.isArray(parsed?.providers) ? parsed.providers : [];
+    const sourceFailures = Array.isArray(parsed?.failures) ? parsed.failures : [];
+    const providers = sourceProviders.filter(
+      (provider) => !RETIRED_PROVIDER_IDS.has(String(provider?.provider || '')),
+    );
+    const failures = sourceFailures.filter(
+      (failure) => !RETIRED_PROVIDER_IDS.has(extractProviderIdFromFailure(failure)),
+    );
+    const hasRetiredProviderData = providers.length !== sourceProviders.length || failures.length !== sourceFailures.length;
+
     return {
-      updatedAt:
-        typeof parsed?.updatedAt === 'string'
+      updatedAt: hasRetiredProviderData
+        ? null
+        : typeof parsed?.updatedAt === 'string'
           ? parsed.updatedAt
           : typeof parsed?.generatedAt === 'string'
             ? parsed.generatedAt
             : null,
-      providers: Array.isArray(parsed?.providers) ? parsed.providers : [],
-      failures: Array.isArray(parsed?.failures) ? parsed.failures : [],
+      providers,
+      failures,
     };
   } catch {
     return {
@@ -4920,126 +4932,6 @@ async function parseSyntheticPlans() {
   };
 }
 
-function chutesMonthlyPlansDiscontinued(pageText) {
-  const text = normalizeText(pageText);
-  if (/Monthly plans are no longer sold/i.test(text)) {
-    return true;
-  }
-  const hasActiveMonthlyCard =
-    /\b(?:Plus|Pro|Base)\b[\s\S]{0,180}\$\s*[0-9]+(?:\.[0-9]+)?\s*(?:per\s*month|\/\s*mo(?:nth)?)/i.test(text) ||
-    /\$\s*[0-9]+(?:\.[0-9]+)?\s*(?:per\s*month|\/\s*mo(?:nth)?)[\s\S]{0,80}\b(?:Plus|Pro|Base)\b/i.test(text);
-  return !hasActiveMonthlyCard && /No subscription/i.test(text) && /Pay per token/i.test(text);
-}
-
-function parseChutesDiscontinuedPlans() {
-  return [
-    asPlan({
-      name: '月付套餐',
-      currentPriceText: '已停售',
-      unit: '月',
-      notes: '已停止新购，存量订阅至当前账期结束后不再续费',
-      serviceDetails: ['按量计费，无订阅、无最低消费', '存量月付套餐在当前账期内继续有效'],
-    }),
-  ];
-}
-
-function parseChutesPlansFromText(pageText) {
-  const text = normalizeText(pageText);
-  if (chutesMonthlyPlansDiscontinued(text)) {
-    return parseChutesDiscontinuedPlans();
-  }
-  if (!/Choose a plan that fits your needs/i.test(text) && !/Pricing/i.test(text)) {
-    return [];
-  }
-
-  const tierNames = ['Base', 'Plus', 'Pro', 'Enterprise'];
-  const plans = [];
-
-  for (let index = 0; index < tierNames.length; index += 1) {
-    const tier = tierNames[index];
-    const nextTier = tierNames[index + 1] || 'AI Compute for Everyone';
-    const blockMatch = text.match(new RegExp(`\\b${tier}\\b([\\s\\S]{0,320}?)(?=\\b${nextTier}\\b|$)`, 'i'));
-    if (!blockMatch) {
-      continue;
-    }
-
-    const block = normalizeText(blockMatch[1]);
-    const priceMatch = block.match(/\$\s*([0-9]+(?:\.[0-9]+)?)\s*(?:per\s*month|\/\s*mo(?:nth)?)/i);
-    if (!priceMatch) {
-      continue;
-    }
-
-    const currentAmount = Number.parseFloat(priceMatch[1]);
-    const details = [];
-    const valueMatch = block.match(/([0-9]+X\s+the value of pay-as-you-go)/i);
-    const discountMatch = block.match(/([0-9]+%\s+off\s+PAYG\s+pricing)/i);
-    if (valueMatch) {
-      details.push(valueMatch[1]);
-    }
-    if (discountMatch) {
-      details.push(discountMatch[1]);
-    }
-    if (/PAYG requests beyond limit/i.test(block)) {
-      details.push('PAYG requests beyond limit');
-    }
-    if (/Frontier models not included/i.test(block)) {
-      details.push('Frontier models not included');
-    }
-    if (/Access to frontier models/i.test(block)) {
-      details.push('Access to frontier models');
-    }
-
-    plans.push(
-      asPlan({
-        name: tier,
-        currentPriceText: Number.isFinite(currentAmount) ? `$${formatAmount(currentAmount)}/月` : null,
-        currentPrice: Number.isFinite(currentAmount) ? currentAmount : null,
-        unit: '月',
-        notes: new RegExp(`Best Value\\s+${tier}\\b`, 'i').test(text) ? 'Best Value' : null,
-        serviceDetails: details,
-      }),
-    );
-  }
-
-  return dedupePlans(plans);
-}
-
-function extractStructuredDataText(html) {
-  return [...String(html || '').matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)]
-    .map((match) => normalizeText(match[1]))
-    .filter(Boolean)
-    .join(' ');
-}
-
-async function parseChutesPlans() {
-  const pageUrl = 'https://chutes.ai/';
-  const pricingUrl = 'https://chutes.ai/pricing';
-  let pageHtml = '';
-  try {
-    pageHtml = await fetchText(pricingUrl);
-  } catch {
-    pageHtml = '';
-  }
-  let plans = parseChutesPlansFromText(`${htmlToVisibleText(pageHtml)} ${extractStructuredDataText(pageHtml)}`);
-  if (plans.length === 0) {
-    const rendered = await fetchRenderedPageText(pricingUrl, 'Chutes pricing parser', {
-      waitForText:
-        /No subscription|Pay per token|Monthly plans are no longer sold|Plus\s+\$\s*10|Choose a plan that fits your needs/,
-    });
-    plans = parseChutesPlansFromText(rendered.text);
-  }
-  if (plans.length === 0) {
-    throw new Error('Unable to locate Chutes subscription plan pricing text');
-  }
-
-  return {
-    provider: PROVIDER_IDS.CHUTES,
-    sourceUrls: unique([pageUrl, pricingUrl]),
-    fetchedAt: new Date().toISOString(),
-    plans: dedupePlans(plans),
-  };
-}
-
 async function parseKiloPassPlans() {
   const pageUrl = 'https://kilo.ai/features/kilo-pass';
   const { text } = await fetchRenderedPageText(pageUrl, 'Kilo Pass parser', {
@@ -5132,7 +5024,6 @@ function getPricingTasks() {
     { provider: PROVIDER_IDS.SCNET, fn: parseScnetCodingPlans },
     { provider: PROVIDER_IDS.CEREBRAS_CODE, fn: parseCerebrasCodePlans },
     { provider: PROVIDER_IDS.SYNTHETIC, fn: parseSyntheticPlans },
-    { provider: PROVIDER_IDS.CHUTES, fn: parseChutesPlans },
     { provider: PROVIDER_IDS.KILO_PASS, fn: parseKiloPassPlans },
   ];
 }
@@ -5214,7 +5105,7 @@ async function main(providerId = null, { confirm = false } = {}) {
   await fs.mkdir(path.dirname(OUTPUT_FILE), { recursive: true });
   await fs.writeFile(OUTPUT_FILE, outputText, 'utf8');
 
-  const summary = providersWithFallback.map((provider) => `${provider.provider}: ${provider.plans.length}`).join(', ');
+  const summary = scoped.providers.map((provider) => `${provider.provider}: ${provider.plans.length}`).join(', ');
   console.log(`[pricing] wrote ${OUTPUT_FILE}`);
   console.log(`[pricing] plans -> ${summary}`);
   if (scoped.failures.length > 0) {
@@ -5248,7 +5139,11 @@ function parseFetchArgs(argv) {
     }
   }
 
-  if (providerId !== null && !getPricingTasks().some((task) => task.provider === providerId)) {
+  if (
+    providerId !== null &&
+    !getPricingTasks().some((task) => task.provider === providerId) &&
+    !RETIRED_PROVIDER_IDS.has(providerId)
+  ) {
     throw new Error(`unknown provider id: ${providerId}`);
   }
 
@@ -5257,18 +5152,30 @@ function parseFetchArgs(argv) {
 
 // Keeps results of providers outside the selected scope so a single-provider refresh does not drop the rest.
 function mergeScopedPricingResults({ providerId, existingProviders, existingFailures, providers, failures }) {
+  const activeProviders = (providers || []).filter(
+    (provider) => !RETIRED_PROVIDER_IDS.has(String(provider?.provider || '')),
+  );
+  const activeFailures = (failures || []).filter(
+    (failure) => !RETIRED_PROVIDER_IDS.has(extractProviderIdFromFailure(failure)),
+  );
+  const retainedProviders = (existingProviders || []).filter(
+    (provider) => !RETIRED_PROVIDER_IDS.has(String(provider?.provider || '')),
+  );
+  const retainedFailures = (existingFailures || []).filter(
+    (failure) => !RETIRED_PROVIDER_IDS.has(extractProviderIdFromFailure(failure)),
+  );
+  if (providerId && RETIRED_PROVIDER_IDS.has(providerId)) {
+    return { providers: retainedProviders, failures: retainedFailures };
+  }
   if (!providerId) {
-    return { providers, failures };
+    return { providers: activeProviders, failures: activeFailures };
   }
 
   return {
-    providers: [
-      ...(existingProviders || []).filter((provider) => provider?.provider !== providerId),
-      ...providers,
-    ],
+    providers: [...retainedProviders.filter((provider) => provider?.provider !== providerId), ...activeProviders],
     failures: [
-      ...(existingFailures || []).filter((failure) => extractProviderIdFromFailure(failure) !== providerId),
-      ...failures,
+      ...retainedFailures.filter((failure) => extractProviderIdFromFailure(failure) !== providerId),
+      ...activeFailures,
     ],
   };
 }
@@ -5366,7 +5273,6 @@ module.exports = {
   isRetryableFetchError,
   loadExistingPricingSnapshot,
   buildKimiCodePlansFromGoodsPayload,
-  parseChutesPlansFromText,
   parseSyntheticPlansFromText,
   parseAliyunServiceDetailsFromDocsHtml,
   parseAliyunTokenPlansFromDocsHtml,

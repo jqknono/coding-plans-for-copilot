@@ -1,18 +1,18 @@
 {
-  "generatedAt": "2026-12-13T23:35:03.192Z",
-  "generatedAtBeijing": "2026年12月14日 07:35:03",
-  "sourceGeneratedAt": "2026-12-13T15:32:49.646Z",
-  "sourceGeneratedAtBeijing": "2026年12月13日 23:32:49",
-  "sourceMetricsGeneratedAt": "2026-12-13T23:34:13.238Z",
-  "sourceMetricsGeneratedAtBeijing": "2026年12月14日 07:34:13",
+  "generatedAt": "2026-12-12T23:47:34.900Z",
+  "generatedAtBeijing": "2026年12月13日 07:47:34",
+  "sourceGeneratedAt": "2026-12-12T16:31:13.218Z",
+  "sourceGeneratedAtBeijing": "2026年12月13日 00:31:13",
+  "sourceMetricsGeneratedAt": "2026-12-12T23:46:43.032Z",
+  "sourceMetricsGeneratedAtBeijing": "2026年12月13日 07:46:43",
   "summary": {
     "openrouterProviderCount": 130,
-    "metricsProviderCount": 56,
-    "resolvedMetricsProviderCount": 56,
+    "metricsProviderCount": 55,
+    "resolvedMetricsProviderCount": 55,
     "unresolvedMetricsProviderCount": 0,
-    "structuredProviderCount": 7,
+    "structuredProviderCount": 6,
     "heuristicProviderCount": 9,
-    "providersWithPlans": 16,
+    "providersWithPlans": 15,
     "pendingCount": 40,
     "blockedPendingCount": 2,
     "probeConcurrency": 4,
@@ -183,38 +183,6 @@
       "websiteSource": "terms_of_service_url",
       "privacyPolicyUrl": "https://intl.cloud.baidu.com/en/doc/Agreements/s/Plr0fi68q-intl-en",
       "termsOfServiceUrl": "https://intl.cloud.baidu.com/en/doc/Agreements/s/bmesahnjh-intl-en",
-      "statusPageUrl": null,
-      "parseMode": "provider-pricing-structured"
-    },
-    {
-      "slug": "chutes",
-      "openrouterName": "Chutes",
-      "providerId": "chutes-ai",
-      "plans": [
-        {
-          "name": "月付套餐",
-          "currentPrice": null,
-          "currentPriceText": "已停售",
-          "originalPrice": null,
-          "originalPriceText": null,
-          "unit": "月",
-          "notes": "已停止新购，存量订阅至当前账期结束后不再续费",
-          "serviceDetails": [
-            "按量计费，无订阅、无最低消费",
-            "存量月付套餐在当前账期内继续有效"
-          ]
-        }
-      ],
-      "sourceUrls": [
-        "https://chutes.ai/",
-        "https://chutes.ai/pricing",
-        "https://chutes.ai"
-      ],
-      "pricingPageUrl": "https://chutes.ai/",
-      "officialWebsiteUrl": "https://chutes.ai",
-      "websiteSource": "terms_of_service_url",
-      "privacyPolicyUrl": "https://chutes.ai/privacy",
-      "termsOfServiceUrl": "https://chutes.ai/tos",
       "statusPageUrl": null,
       "parseMode": "provider-pricing-structured"
     },

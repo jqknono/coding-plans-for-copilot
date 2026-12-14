@@ -28,6 +28,7 @@ const PRICING_BUNDLE_PROBE_MAX_FILES = Math.max(
 
 const HEURISTIC_MIN_SUBSCRIPTION_PRICE = 3;
 const HEURISTIC_MAX_SUBSCRIPTION_PRICE = 10000;
+const EXCLUDED_PLAN_TRACKING_PROVIDER_SLUGS = new Set(['chutes']);
 
 // OpenRouter provider slug => provider-pricing.json provider id
 const OPENROUTER_TO_PRICING_PROVIDER = {
@@ -40,7 +41,6 @@ const OPENROUTER_TO_PRICING_PROVIDER = {
   qianfan: 'baidu-qianfan-ai',
   tencent: 'tencent-cloud-ai',
   hunyuan: 'tencent-cloud-ai',
-  chutes: 'chutes-ai',
   cerebras: 'cerebras-code',
 };
 
@@ -57,7 +57,6 @@ const PRICING_PAGE_OVERRIDES = {
   cloudflare: 'https://developers.cloudflare.com/workers-ai/platform/pricing/',
   mistral: 'https://mistral.ai/pricing',
   venice: 'https://venice.ai/pricing',
-  chutes: 'https://chutes.ai/pricing',
   'z-ai': 'https://z.ai/subscribe',
 };
 
@@ -306,6 +305,20 @@ function getMetricsProviders(metricsData) {
   });
 }
 
+function isExcludedPlanTrackingProvider(provider) {
+  return (
+    EXCLUDED_PLAN_TRACKING_PROVIDER_SLUGS.has(normalizeSlug(provider?.slug)) ||
+    normalizeName(provider?.name) === 'chutes'
+  );
+}
+
+function filterPlanTrackingProviders(providers) {
+  return (providers || []).filter((provider) => {
+    const candidate = provider?.openrouterProvider || provider;
+    return !isExcludedPlanTrackingProvider(candidate);
+  });
+}
+
 function resolveOpenrouterProvider(metricsProvider, providersByName, providersBySlug) {
   const byProviderSlug = providersBySlug.get(normalizeSlug(metricsProvider?.slug));
   if (byProviderSlug) {
@@ -519,50 +532,6 @@ function extractTierPlansFromScript(jsText) {
     deduped.push(item);
   }
   return deduped;
-}
-
-function extractEnrichedTierPlans(jsText) {
-  const text = String(jsText || '');
-  const tierPattern = /^(free|basic|starter|base|plus|pro|team|business|premium|enterprise)$/i;
-  const results = [];
-  const seen = new Set();
-
-  const planRegex = /id:\s*"([^"]+)"\s*,\s*name:\s*"([^"]+)"\s*,\s*price:\s*(null|[0-9]+(?:\.[0-9]+)?)/g;
-  let match;
-  while ((match = planRegex.exec(text)) !== null) {
-    const id = match[1].trim();
-    const name = match[2].trim();
-    const priceRaw = match[3];
-    if (!tierPattern.test(id) && !tierPattern.test(name)) {
-      continue;
-    }
-    const key = `${id}|${name}|${priceRaw}`;
-    if (seen.has(key)) {
-      continue;
-    }
-    seen.add(key);
-
-    const price = priceRaw === 'null' ? null : Number.parseFloat(priceRaw);
-    if (price !== null && (!Number.isFinite(price) || price < 0 || price > 100000)) {
-      continue;
-    }
-
-    const contextEnd = Math.min(text.length, match.index + match[0].length + 4000);
-    const context = text.slice(match.index + match[0].length, contextEnd);
-    let features = [];
-    const featuresMatch = context.match(/,\s*features:\s*\[((?:[^\]]*?))\]/);
-    if (featuresMatch) {
-      features = [...featuresMatch[1].matchAll(/"([^"]{3,200})"/g)].map((m) => m[1].trim()).filter(Boolean);
-    }
-
-    let description = null;
-    const descMatch = context.match(/,\s*description:\s*"([^"]{5,200})"/);
-    if (descMatch) {
-      description = descMatch[1].trim();
-    }
-    results.push({ id, name, price, features: unique(features), description });
-  }
-  return results;
 }
 
 function normalizePriceToken(rawToken) {
@@ -1440,309 +1409,6 @@ async function parseWandbCustomPricing() {
   return normalized.length > 0 ? { plans: normalized, sourceUrls: [sourceUrl], pricingPageUrl: sourceUrl } : null;
 }
 
-function extractSveltePlanObjects(jsText) {
-  const text = String(jsText || '');
-  const tierPattern = /^(free|basic|starter|base|plus|pro|team|business|premium|enterprise)$/i;
-  const results = [];
-  const planRegex = /name:"([^"]+)",price:"([^"]*)",subtitle:"([^"]*)",description:"([^"]*)"/g;
-  let match;
-  while ((match = planRegex.exec(text)) !== null) {
-    const name = match[1].trim();
-    if (!tierPattern.test(name)) continue;
-    const priceText = match[2].trim();
-    const priceAmount = parseFloat(priceText.replace(/[^0-9.]/g, ''));
-    const subtitle = match[3].trim();
-    const description = match[4].trim();
-    const afterMatch = text.slice(match.index + match[0].length, match.index + match[0].length + 2000);
-    const featuresMatch = afterMatch.match(/features:\[([^\]]*)\]/);
-    const features = [];
-    if (featuresMatch) {
-      for (const fm of featuresMatch[1].matchAll(/"([^"]{3,200})"/g)) {
-        features.push(fm[1].trim());
-      }
-    }
-    const allDetails = [];
-    if (description) allDetails.push(description);
-    allDetails.push(...features);
-    results.push({
-      name,
-      price: Number.isFinite(priceAmount) ? priceAmount : null,
-      priceText: priceText + (subtitle ? ` ${subtitle}` : ''),
-      features: allDetails,
-      description,
-    });
-  }
-  return results;
-}
-
-function extractChutesTierInfoFromText(plainText) {
-  const text = compactText(plainText);
-  if (!text) {
-    return new Map();
-  }
-
-  const tierNames = ['Base', 'Plus', 'Pro'];
-  const frontierRequirement = text.match(/Frontier models[^.]{0,260}require a Plus plan or higher\.?/i)?.[0] || null;
-  const tierMap = new Map();
-
-  for (let i = 0; i < tierNames.length; i += 1) {
-    const tier = tierNames[i];
-    const nextTier = tierNames[i + 1] || 'Enterprise';
-    const blockRegex = new RegExp(`\\b${tier}\\b([\\s\\S]{0,900}?)(?=\\b${nextTier}\\b|$)`, 'i');
-    const blockMatch = text.match(blockRegex);
-    if (!blockMatch) {
-      continue;
-    }
-
-    const block = blockMatch[1];
-    const nearTierPriceMatch = text.match(new RegExp(`\\b${tier}\\b[\\s\\S]{0,80}?\\$\\s*([0-9]+(?:\\.[0-9]+)?)`, 'i'));
-    const fallbackPriceMatch = block.match(/\$\s*([0-9]+(?:\.[0-9]+)?)/i);
-    const price = Number.parseFloat(nearTierPriceMatch?.[1] || fallbackPriceMatch?.[1] || '');
-    const details = [];
-
-    const valueMatch = block.match(/([0-9]+X\s+the value of pay-as-you-go)/i);
-    if (valueMatch) {
-      details.push(valueMatch[1]);
-    }
-    const discountMatch = block.match(/([0-9]+%\s+off\s+PAYG\s+pricing)/i);
-    if (discountMatch) {
-      details.push(discountMatch[1]);
-    }
-    if (/PAYG requests beyond limit/i.test(block)) {
-      details.push('PAYG requests beyond limit');
-    }
-    if (/Frontier models not included/i.test(block)) {
-      details.push('Frontier models not included');
-    }
-    if (/Access to frontier models/i.test(block)) {
-      details.push('Access to frontier models');
-    }
-    if (frontierRequirement && /(plus|pro)/i.test(tier)) {
-      details.push(frontierRequirement);
-    }
-
-    tierMap.set(tier.toLowerCase(), {
-      price: Number.isFinite(price) ? price : null,
-      details: unique(details.map((item) => compactText(item)).filter(Boolean)),
-    });
-  }
-
-  return tierMap;
-}
-
-function parseChutesPlansFromPricingText(plainText, sourceUrl) {
-  const tierInfo = extractChutesTierInfoFromText(plainText);
-  const plans = [];
-  for (const tier of ['Base', 'Plus', 'Pro']) {
-    const info = tierInfo.get(tier.toLowerCase());
-    if (!info || !Number.isFinite(info.price)) {
-      continue;
-    }
-
-    plans.push({
-      name: tier,
-      currentPrice: info.price,
-      currentPriceText: `$${Number.isInteger(info.price) ? String(info.price) : String(info.price)}/month`,
-      originalPrice: null,
-      originalPriceText: null,
-      unit: '月',
-      notes: plans.length === 0 ? `来源: ${sourceUrl}` : null,
-      serviceDetails: info.details.length > 0 ? info.details : null,
-    });
-  }
-
-  if (plans.length >= 3) {
-    return {
-      plans,
-      sourceUrls: [sourceUrl],
-      pricingPageUrl: sourceUrl,
-    };
-  }
-  return null;
-}
-
-async function parseChutesCustomPricing() {
-  const pricingUrl = 'https://chutes.ai/pricing';
-  const { text: html, url: resolvedUrl } = await fetchText(pricingUrl, {
-    timeoutMs: PRICING_PROBE_TIMEOUT_MS,
-    headers: HTML_HEADERS,
-  });
-  const sourceUrl = resolvedUrl || pricingUrl;
-  const allSourceUrls = [sourceUrl];
-  const directParsed = parseChutesPlansFromPricingText(html, sourceUrl);
-  if (directParsed && directParsed.plans.length > 0) {
-    return directParsed;
-  }
-
-  const nodeIdsMatch = html.match(/node_ids:\s*\[([0-9,\s]+)\]/);
-  const pageNodeIds = nodeIdsMatch
-    ? nodeIdsMatch[1]
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean)
-    : [];
-
-  const entryUrls = extractRuntimeJsEntryUrls(html, sourceUrl).filter((url) =>
-    isSameOrSubdomain(url, 'https://chutes.ai'),
-  );
-  const appEntryUrl = entryUrls.find((u) => /\/app\.[^/]+\.js/i.test(u));
-
-  const tryExtract = (jsText) => {
-    const tierInfo = extractChutesTierInfoFromText(jsText);
-    const sveltePlans = extractSveltePlanObjects(jsText);
-    const enriched = (sveltePlans.length > 0 ? sveltePlans : extractEnrichedTierPlans(jsText)).map((plan) => {
-      const info = tierInfo.get(String(plan?.name || '').toLowerCase());
-      const existingFeatures = Array.isArray(plan?.features) ? plan.features : [];
-      return {
-        ...plan,
-        price: Number.isFinite(plan?.price) ? plan.price : (info?.price ?? null),
-        features: existingFeatures.length > 0 ? existingFeatures : info?.details || [],
-      };
-    });
-
-    const normalized = enriched.filter(
-      (p) =>
-        Number.isFinite(p.price) &&
-        p.price >= HEURISTIC_MIN_SUBSCRIPTION_PRICE &&
-        p.price <= HEURISTIC_MAX_SUBSCRIPTION_PRICE,
-    );
-
-    if (normalized.length > 0) {
-      return normalized;
-    }
-
-    return ['base', 'plus', 'pro']
-      .map((tierKey) => {
-        const info = tierInfo.get(tierKey);
-        if (!info || !Number.isFinite(info.price)) {
-          return null;
-        }
-        return {
-          id: tierKey,
-          name: tierKey.charAt(0).toUpperCase() + tierKey.slice(1),
-          price: info.price,
-          features: info.details,
-          description: null,
-        };
-      })
-      .filter(Boolean);
-  };
-
-  const buildResult = (validPlans) => {
-    if (validPlans.length < 2 || !validPlans.some((p) => p.features.length > 0)) {
-      return null;
-    }
-    const plans = validPlans
-      .sort((a, b) => (a.price || 0) - (b.price || 0))
-      .map((p, i) => ({
-        name: p.name,
-        currentPrice: p.price,
-        currentPriceText: `$${p.price}/month`,
-        originalPrice: null,
-        originalPriceText: null,
-        unit: '月',
-        notes: i === 0 ? `来源: ${sourceUrl}` : null,
-        serviceDetails: p.features.length > 0 ? p.features : p.description ? [p.description] : null,
-      }));
-    return { plans, sourceUrls: unique(allSourceUrls), pricingPageUrl: sourceUrl };
-  };
-
-  if (appEntryUrl && pageNodeIds.length > 0) {
-    try {
-      const appFetched = await fetchText(appEntryUrl, {
-        timeoutMs: PRICING_PROBE_TIMEOUT_MS,
-        headers: HTML_HEADERS,
-      });
-      const appText = String(appFetched.text || '');
-      allSourceUrls.push(appFetched.url || appEntryUrl);
-
-      const nodeUrls = [];
-      for (const nodeId of pageNodeIds) {
-        const nodePattern = new RegExp(`["']([^"']*nodes/${nodeId}\\.[^"']+\\.js)["']`, 'g');
-        for (const m of appText.matchAll(nodePattern)) {
-          const resolved = absoluteUrl(m[1], appEntryUrl);
-          if (resolved && isSameOrSubdomain(resolved, 'https://chutes.ai')) {
-            nodeUrls.push(resolved);
-          }
-        }
-      }
-
-      for (const nodeUrl of unique(nodeUrls)) {
-        try {
-          const nodeFetched = await fetchText(nodeUrl, {
-            timeoutMs: PRICING_PROBE_TIMEOUT_MS,
-            headers: HTML_HEADERS,
-          });
-          const nodeText = String(nodeFetched.text || '');
-          allSourceUrls.push(nodeFetched.url || nodeUrl);
-
-          const result = buildResult(tryExtract(nodeText));
-          if (result) return result;
-
-          const chunkUrls = extractModuleJsUrls(nodeText, nodeUrl).filter((url) =>
-            isSameOrSubdomain(url, 'https://chutes.ai'),
-          );
-          for (const chunkUrl of chunkUrls) {
-            try {
-              const chunkFetched = await fetchText(chunkUrl, {
-                timeoutMs: PRICING_PROBE_TIMEOUT_MS,
-                headers: HTML_HEADERS,
-              });
-              const chunkText = String(chunkFetched.text || '');
-              allSourceUrls.push(chunkFetched.url || chunkUrl);
-
-              const chunkResult = buildResult(tryExtract(chunkText));
-              if (chunkResult) return chunkResult;
-            } catch {
-              /* skip unreachable chunk */
-            }
-          }
-        } catch {
-          /* skip unreachable node */
-        }
-      }
-    } catch {
-      /* fall through to generic traversal */
-    }
-  }
-
-  const queue = [...entryUrls];
-  const queued = new Set(queue);
-  const visited = new Set();
-
-  while (queue.length > 0 && visited.size < PRICING_BUNDLE_PROBE_MAX_FILES) {
-    const jsUrl = queue.shift();
-    if (!jsUrl || visited.has(jsUrl)) continue;
-    visited.add(jsUrl);
-    let scriptText;
-    try {
-      const fetched = await fetchText(jsUrl, {
-        timeoutMs: PRICING_PROBE_TIMEOUT_MS,
-        headers: HTML_HEADERS,
-      });
-      scriptText = String(fetched.text || '');
-      allSourceUrls.push(fetched.url || jsUrl);
-    } catch {
-      continue;
-    }
-
-    const result = buildResult(tryExtract(scriptText));
-    if (result) return result;
-
-    const discovered = unique([
-      ...extractViteMapDepUrls(scriptText, jsUrl, 40),
-      ...extractModuleJsUrls(scriptText, jsUrl).slice(0, 24),
-    ]).filter((url) => isSameOrSubdomain(url, 'https://chutes.ai'));
-    for (const url of discovered) {
-      if (!queued.has(url) && !visited.has(url)) {
-        queue.push(url);
-        queued.add(url);
-      }
-    }
-  }
-  return null;
-}
-
 async function parseRedpillCustomPricing() {
   const pricingUrl = 'https://www.redpill.ai/pricing';
   const { text: html, url: resolvedUrl } = await fetchText(pricingUrl, {
@@ -1922,7 +1588,6 @@ async function parseZAiCustomPricing() {
 const PROVIDER_CUSTOM_PARSERS = {
   cloudflare: parseCloudflareCustomPricing,
   mistral: parseMistralCustomPricing,
-  chutes: parseChutesCustomPricing,
   venice: parseVeniceCustomPricing,
   wandb: parseWandbCustomPricing,
   phala: parseRedpillCustomPricing,
@@ -2136,11 +1801,12 @@ async function main() {
   ]);
 
   const openrouterProviders = Array.isArray(openrouterProvidersPayload?.data) ? openrouterProvidersPayload.data : [];
+  const planTrackingProviders = openrouterProviders.filter((provider) => !isExcludedPlanTrackingProvider(provider));
   const providersByName = new Map(
-    openrouterProviders.map((provider) => [normalizeName(provider?.name || ''), provider]),
+    planTrackingProviders.map((provider) => [normalizeName(provider?.name || ''), provider]),
   );
   const providersBySlug = new Map(
-    openrouterProviders.map((provider) => [normalizeSlug(provider?.slug || ''), provider]),
+    planTrackingProviders.map((provider) => [normalizeSlug(provider?.slug || ''), provider]),
   );
 
   const pricingProviders = Array.isArray(providerPricingData?.providers) ? providerPricingData.providers : [];
@@ -2151,7 +1817,8 @@ async function main() {
   const unresolvedMetricsProviders = [];
   const targets = [];
 
-  for (const metricsProvider of metricsProviders) {
+  const planTrackingMetricsProviders = filterPlanTrackingProviders(metricsProviders);
+  for (const metricsProvider of planTrackingMetricsProviders) {
     const openrouterProvider = resolveOpenrouterProvider(metricsProvider, providersByName, providersBySlug);
     if (!openrouterProvider) {
       unresolvedMetricsProviders.push(metricsProvider);
@@ -2167,8 +1834,9 @@ async function main() {
   const mappedProviders = [];
   const providersNeedingProbe = [];
   const pending = [];
+  const planTrackingTargets = filterPlanTrackingProviders(targets);
 
-  for (const item of targets) {
+  for (const item of planTrackingTargets) {
     const { openrouterProvider, providerId } = item;
     const website = inferOfficialWebsite(openrouterProvider);
     const pricingProvider = providerId ? pricingByProviderId.get(providerId) : null;
@@ -2303,6 +1971,11 @@ async function main() {
   mappedProviders.sort((left, right) => left.openrouterName.localeCompare(right.openrouterName));
   pending.sort((left, right) => left.openrouterName.localeCompare(right.openrouterName));
 
+  const outputMetricsProviderCount = planTrackingMetricsProviders.length;
+  const outputResolvedMetricsProviderCount = planTrackingTargets.length;
+  const outputUnresolvedMetricsProviderCount = unresolvedMetricsProviders.filter(
+    (provider) => !isExcludedPlanTrackingProvider(provider),
+  ).length;
   const generatedAt = new Date().toISOString();
   const pricingUpdatedAt = providerPricingData?.updatedAt || providerPricingData?.generatedAt || null;
   const output = {
@@ -2314,9 +1987,9 @@ async function main() {
     sourceMetricsGeneratedAtBeijing: formatBeijingTime(metricsData?.generatedAt || ''),
     summary: {
       openrouterProviderCount: openrouterProviders.length,
-      metricsProviderCount: metricsProviders.length,
-      resolvedMetricsProviderCount: targets.length,
-      unresolvedMetricsProviderCount: unresolvedMetricsProviders.length,
+      metricsProviderCount: outputMetricsProviderCount,
+      resolvedMetricsProviderCount: outputResolvedMetricsProviderCount,
+      unresolvedMetricsProviderCount: outputUnresolvedMetricsProviderCount,
       structuredProviderCount: mappedProviders.filter((item) => item.parseMode === 'provider-pricing-structured')
         .length,
       heuristicProviderCount: mappedProviders.filter((item) => item.parseMode === 'official-website-heuristic').length,
@@ -2335,7 +2008,7 @@ async function main() {
 
   console.log(`[openrouter-plans] wrote ${OUTPUT_FILE}`);
   console.log(
-    `[openrouter-plans] metricsProviders=${metricsProviders.length} providersWithPlans=${mappedProviders.length} pending=${pending.length} blockedPending=${output.summary.blockedPendingCount}`,
+    `[openrouter-plans] metricsProviders=${outputMetricsProviderCount} providersWithPlans=${mappedProviders.length} pending=${pending.length} blockedPending=${output.summary.blockedPendingCount}`,
   );
 }
 
@@ -2347,5 +2020,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+  filterPlanTrackingProviders,
+  isExcludedPlanTrackingProvider,
   normalizePlanServiceDetails,
 };

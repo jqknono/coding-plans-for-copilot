@@ -2,12 +2,14 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
 
 const {
   STALE_PROVIDER_NOTICE,
   buildKimiCodePlansFromGoodsPayload,
   extractProviderIdFromFailure,
-  parseChutesPlansFromText,
   parseSyntheticPlansFromText,
   parseAliyunServiceDetailsFromDocsHtml,
   parseAliyunTokenPlansFromDocsHtml,
@@ -76,6 +78,14 @@ test('parseFetchArgs returns help before validating other arguments', () => {
   });
 });
 
+test('parseFetchArgs accepts the retired Chutes id for a cleanup-only refresh', () => {
+  assert.deepEqual(parseFetchArgs(['--provider', 'chutes-ai']), {
+    help: false,
+    providerId: 'chutes-ai',
+    confirm: false,
+  });
+});
+
 for (const [name, argv, message] of [
   ['an unknown provider id', ['--provider', 'no-such-provider'], /unknown provider id: no-such-provider/],
   ['the retired StepFun plan id', ['--provider', 'stepfun-step-plan'], /unknown provider id: stepfun-step-plan/],
@@ -106,6 +116,24 @@ test('mergeScopedPricingResults keeps other providers and failures when refreshi
     { provider: 'opencode', plans: [{ name: 'new' }] },
   ]);
   assert.deepEqual(merged.failures, ['kimi-ai: kept failure']);
+});
+
+test('mergeScopedPricingResults removes retired Chutes data during cleanup-only refreshes', () => {
+  const merged = mergeScopedPricingResults({
+    providerId: 'chutes-ai',
+    existingProviders: [
+      { provider: 'chutes-ai', plans: [{ name: 'retired plan' }] },
+      { provider: 'kimi-ai', plans: [{ name: 'K1' }] },
+    ],
+    existingFailures: ['chutes-ai: old failure', 'kimi-ai: kept failure'],
+    providers: [],
+    failures: [],
+  });
+
+  assert.deepEqual(merged, {
+    providers: [{ provider: 'kimi-ai', plans: [{ name: 'K1' }] }],
+    failures: ['kimi-ai: kept failure'],
+  });
 });
 
 test('mergeScopedPricingResults returns refreshed results unchanged without a provider scope', () => {
@@ -242,6 +270,32 @@ test('restoreFailedProvidersFromSnapshot keeps previous plans and marks them sta
 test('restoreFailedProvidersFromSnapshot skips providers without snapshot data', () => {
   const restored = restoreFailedProvidersFromSnapshot([], ['jdcloud-ai: parse failed'], []);
   assert.deepEqual(restored, []);
+});
+
+test('loadExistingPricingSnapshot removes retired Chutes data and requests a fresh update timestamp', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'provider-pricing-'));
+  const filePath = path.join(directory, 'provider-pricing.json');
+  try {
+    await fs.writeFile(
+      filePath,
+      JSON.stringify({
+        updatedAt: '2026-12-12T16:31:13.218Z',
+        providers: [
+          { provider: 'chutes-ai', plans: [{ name: 'retired plan' }] },
+          { provider: 'kimi-ai', plans: [{ name: 'Andante' }] },
+        ],
+        failures: ['chutes-ai: old failure', 'kimi-ai: kept failure'],
+      }),
+    );
+
+    assert.deepEqual(await loadExistingPricingSnapshot(filePath), {
+      updatedAt: null,
+      providers: [{ provider: 'kimi-ai', plans: [{ name: 'Andante' }] }],
+      failures: ['kimi-ai: kept failure'],
+    });
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
 });
 
 test('determinePricingUpdatedAt keeps existing updatedAt when providers and failures are unchanged', () => {
@@ -755,58 +809,6 @@ test('Kimi goods payload excludes mainland plans to avoid domestic duplicates', 
   assert.equal(plans[0].currentPriceText, '$19/月');
 });
 
-test('parseChutesPlansFromText tolerates home page plans without Base tier', () => {
-  const pageText = `
-    Pricing
-    Choose a plan that fits your needs.
-    Plus
-    $10
-    per month
-    5X the value of pay-as-you-go
-    6% off PAYG pricing
-    PAYG requests beyond limit
-    View limits
-    Get Started
-    Best Value
-    Pro
-    $20
-    per month
-    5X the value of pay-as-you-go
-    10% off PAYG pricing
-    PAYG requests beyond limit
-    View limits
-    Get Started
-    Enterprise
-    Contact us
-    Custom billing only
-  `;
-
-  const plans = parseChutesPlansFromText(pageText);
-
-  assert.deepEqual(
-    plans.map((plan) => ({
-      name: plan.name,
-      currentPriceText: plan.currentPriceText,
-      notes: plan.notes,
-      serviceDetails: plan.serviceDetails,
-    })),
-    [
-      {
-        name: 'Plus',
-        currentPriceText: '$10/月',
-        notes: null,
-        serviceDetails: ['5X the value of pay-as-you-go', '6% off PAYG pricing', 'PAYG requests beyond limit'],
-      },
-      {
-        name: 'Pro',
-        currentPriceText: '$20/月',
-        notes: 'Best Value',
-        serviceDetails: ['5X the value of pay-as-you-go', '10% off PAYG pricing', 'PAYG requests beyond limit'],
-      },
-    ],
-  );
-});
-
 test('parseAliyunServiceDetailsFromDocsHtml marks Lite as discontinued', () => {
   const html = `
     <p>套餐详情</p>
@@ -1025,22 +1027,6 @@ test('parseSyntheticPlansFromText reads Go, Standard and Big monthly subscriptio
   );
   assert.match(plans[2].serviceDetails.join('\n'), /Higher priority access/);
   assert.match(plans[2].serviceDetails.join('\n'), /Infinite mode/);
-});
-
-test('parseChutesPlansFromText records that monthly plans are no longer sold', () => {
-  const plans = parseChutesPlansFromText(`
-    Pricing
-    Pay per token. No subscription, no minimum, no markup.
-    What happens to my existing monthly plan?
-    Monthly plans are no longer sold on chutes.ai. If you already have one, it stays active until the end of your current billing period and then does not renew.
-  `);
-
-  assert.equal(plans.length, 1);
-  assert.equal(plans[0].name, '月付套餐');
-  assert.equal(plans[0].currentPriceText, '已停售');
-  assert.equal(plans[0].unit, '月');
-  assert.match(plans[0].notes, /已停止新购/);
-  assert.match(plans[0].serviceDetails.join('\n'), /按量计费/);
 });
 
 test('parseBaiduCodingPlansFromHtml reads Token Plan personal cards', () => {

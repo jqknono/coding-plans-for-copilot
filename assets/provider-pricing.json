@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-13T15:32:49.646Z",
+  "updatedAt": "2026-12-12T16:31:13.218Z",
   "providers": [
     {
       "provider": "aliyun-ai",
@@ -369,30 +369,6 @@
           ]
         }
       ]
-    },
-    {
-      "provider": "chutes-ai",
-      "sourceUrls": [
-        "https://chutes.ai/",
-        "https://chutes.ai/pricing"
-      ],
-      "plans": [
-        {
-          "name": "月付套餐",
-          "currentPrice": null,
-          "currentPriceText": "已停售",
-          "originalPrice": null,
-          "originalPriceText": null,
-          "unit": "月",
-          "notes": "已停止新购，存量订阅至当前账期结束后不再续费",
-          "serviceDetails": [
-            "按量计费，无订阅、无最低消费",
-            "存量月付套餐在当前账期内继续有效"
-          ]
-        }
-      ],
-      "staleReason": "最近一次抓取解析失败，当前展示的是上次成功抓取结果，可能信息已过时。",
-      "staleFailure": "chutes-ai: page.waitForFunction: Timeout 12000ms exceeded."
     },
     {
       "provider": "claude-code",
@@ -1982,7 +1958,5 @@
       ]
     }
   ],
-  "failures": [
-    "chutes-ai: page.waitForFunction: Timeout 12000ms exceeded."
-  ]
+  "failures": []
 }
