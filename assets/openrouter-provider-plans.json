@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-12T23:47:34.900Z",
-  "generatedAtBeijing": "2026年12月13日 07:47:34",
+  "generatedAt": "2026-12-15T04:38:43.988Z",
+  "generatedAtBeijing": "2026年12月15日 12:38:43",
   "sourceGeneratedAt": "2026-12-12T16:31:13.218Z",
   "sourceGeneratedAtBeijing": "2026年12月13日 00:31:13",
-  "sourceMetricsGeneratedAt": "2026-12-12T23:46:43.032Z",
-  "sourceMetricsGeneratedAtBeijing": "2026年12月13日 07:46:43",
+  "sourceMetricsGeneratedAt": "2026-12-15T04:37:54.740Z",
+  "sourceMetricsGeneratedAtBeijing": "2026年12月15日 12:37:54",
   "summary": {
     "openrouterProviderCount": 130,
-    "metricsProviderCount": 55,
-    "resolvedMetricsProviderCount": 55,
+    "metricsProviderCount": 58,
+    "resolvedMetricsProviderCount": 58,
     "unresolvedMetricsProviderCount": 0,
     "structuredProviderCount": 6,
-    "heuristicProviderCount": 9,
-    "providersWithPlans": 15,
-    "pendingCount": 40,
+    "heuristicProviderCount": 10,
+    "providersWithPlans": 16,
+    "pendingCount": 42,
     "blockedPendingCount": 2,
     "probeConcurrency": 4,
     "probeMaxCandidates": 6
@@ -241,6 +241,75 @@
       "parseMode": "official-website-heuristic"
     },
     {
+      "slug": "confidential-ai",
+      "openrouterName": "Confidential AI",
+      "providerId": null,
+      "plans": [
+        {
+          "name": "Pro",
+          "currentPrice": 60,
+          "currentPriceText": "$60",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": "来源: https://confidential.ai/pricing",
+          "serviceDetails": [
+            "Every GPU in NVIDIA Confidential Computing mode, with NVSwitch encrypted on B200 and B300.",
+            "CPU and GPU attestation from inside the guest. Verify with our open-source tools or your own.",
+            "8 GPUs: a whole node. Nothing shared. The host is yours for the term.",
+            "Regions: United States (Oregon), Canada (Quebec) and El Salvador (San Salvador). B300 GPUs run in El Salvador. EU capacity coming.",
+            "Custom guest images or kernels. We provision a measured guest and give you root inside it. Bring-your-own-image is a Confidential Metal (licensed) feature.",
+            "Encrypted persistent storage across VM restarts. Not ready yet. Treat each start as a cold load."
+          ]
+        },
+        {
+          "name": "Pro",
+          "currentPrice": 3,
+          "currentPriceText": "$3.00",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": null,
+          "serviceDetails": [
+            "Every GPU in NVIDIA Confidential Computing mode, with NVSwitch encrypted on B200 and B300.",
+            "CPU and GPU attestation from inside the guest. Verify with our open-source tools or your own.",
+            "8 GPUs: a whole node. Nothing shared. The host is yours for the term.",
+            "Regions: United States (Oregon), Canada (Quebec) and El Salvador (San Salvador). B300 GPUs run in El Salvador. EU capacity coming.",
+            "Custom guest images or kernels. We provision a measured guest and give you root inside it. Bring-your-own-image is a Confidential Metal (licensed) feature.",
+            "Encrypted persistent storage across VM restarts. Not ready yet. Treat each start as a cold load."
+          ]
+        },
+        {
+          "name": "Pro",
+          "currentPrice": 2789,
+          "currentPriceText": "$2,789",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": null,
+          "serviceDetails": [
+            "Every GPU in NVIDIA Confidential Computing mode, with NVSwitch encrypted on B200 and B300.",
+            "CPU and GPU attestation from inside the guest. Verify with our open-source tools or your own.",
+            "8 GPUs: a whole node. Nothing shared. The host is yours for the term.",
+            "Regions: United States (Oregon), Canada (Quebec) and El Salvador (San Salvador). B300 GPUs run in El Salvador. EU capacity coming.",
+            "Custom guest images or kernels. We provision a measured guest and give you root inside it. Bring-your-own-image is a Confidential Metal (licensed) feature.",
+            "Encrypted persistent storage across VM restarts. Not ready yet. Treat each start as a cold load."
+          ]
+        }
+      ],
+      "sourceUrls": [
+        "https://confidential.ai",
+        "https://confidential.ai/pricing"
+      ],
+      "pricingPageUrl": "https://confidential.ai/pricing",
+      "officialWebsiteUrl": "https://confidential.ai",
+      "websiteSource": "terms_of_service_url",
+      "privacyPolicyUrl": "https://confidential.ai/legal/privacy-policy",
+      "termsOfServiceUrl": "https://confidential.ai/legal/terms-of-service",
+      "statusPageUrl": "https://status.confidential.ai",
+      "parseMode": "official-website-heuristic"
+    },
+    {
       "slug": "coreweave",
       "openrouterName": "CoreWeave",
       "providerId": null,
@@ -358,9 +427,9 @@
           "serviceDetails": [
             "deepseek-v4.1-flash (~12,000 turns/month)",
             "deepseek-v4.1-flash-1017 (~12,000 turns/month)",
+            "deepseek-v4.1-flash-1214 (~12,000 turns/month)",
             "deepseek-v4.1-flash-1017-cyber (~10,000 turns/month)",
-            "glm-5.3-flash (~9,100 turns/month)",
-            "+18 more included models",
+            "+19 more included models",
             "Up to 2 concurrent full-speed requests"
           ]
         },
@@ -375,9 +444,9 @@
           "serviceDetails": [
             "deepseek-v4.1-flash (~12,000 turns/month)",
             "deepseek-v4.1-flash-1017 (~12,000 turns/month)",
+            "deepseek-v4.1-flash-1214 (~12,000 turns/month)",
             "deepseek-v4.1-flash-1017-cyber (~10,000 turns/month)",
-            "glm-5.3-flash (~9,100 turns/month)",
-            "+18 more included models",
+            "+19 more included models",
             "Up to 2 concurrent full-speed requests"
           ]
         }
@@ -933,6 +1002,15 @@
       "blocked": false
     },
     {
+      "slug": "anyscale",
+      "openrouterName": "AnyScale",
+      "providerId": null,
+      "officialWebsiteUrl": null,
+      "pricingPageUrl": null,
+      "reason": "OpenRouter 元数据中缺少可用官网地址",
+      "blocked": false
+    },
+    {
       "slug": "baseten",
       "openrouterName": "BaseTen",
       "providerId": null,
@@ -1020,6 +1098,15 @@
       "officialWebsiteUrl": "https://cloud.google.com",
       "pricingPageUrl": "https://cloud.google.com",
       "reason": "云平台按量计费 + $300 免费试用额度，无套餐订阅",
+      "blocked": false
+    },
+    {
+      "slug": "hyperbolic",
+      "openrouterName": "Hyperbolic",
+      "providerId": null,
+      "officialWebsiteUrl": "https://hyperbolic.ai",
+      "pricingPageUrl": "https://hyperbolic.ai",
+      "reason": "官网价格页探测失败：https://www.hyperbolic.ai/pricing: HTTP 404",
       "blocked": false
     },
     {
