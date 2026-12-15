@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-14",
+  "generatedAt": "2026-12-15T00:49:20.485Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 57,
+    "postsAfterKeywordFilter": 13,
+    "relevantPosts": 1,
+    "discussionsCreated": 1,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "Cursor, GPT, Claude": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1264696",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1264696",
+      "title": "感觉被 token 绑架了😭😭😭",
+      "content": "公司有提供 gpt、claude、cursor 订阅账号，个人因为做 saas 有买 100 刀的 gpt 账号 现在上班下班都想着烧 token，要用完 上班的时候对着 gpt、claude 窗口不停的输出（敲键盘） 下班的时候公司电脑开着，自己电脑开着，切换脑子烧 token（支付公司，自己的项目也接入了公司的支付产品） 老们有没有这种感觉，被 token 绑架，有时候感觉很痛苦",
+      "author": "OUBA100",
+      "createdAt": "2026-12-14T15:38:37.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.85,
+        "supplier": "Cursor, GPT, Claude",
+        "supplierCategory": "international-provider",
+        "sentiment": "negative",
+        "sentimentConfidence": 0.9,
+        "summary": "用户表示公司和个人均订阅了 GPT、Claude、Cursor 等 AI 编码助手，因不断烧 token 感到被绑架且痛苦。",
+        "topics": [
+          "Cursor",
+          "GPT",
+          "Claude",
+          "订阅",
+          "Token 消耗",
+          "使用体验"
+        ],
+        "planMentioned": null,
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/534",
+      "analyzedAt": "2026-12-15T00:54:41.506Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/latest.rss → 429",
+    "linuxdo: https://linux.do/latest.json → 429",
+    "linuxdo: https://linux.do/latest.json → 429"
+  ]
+}
