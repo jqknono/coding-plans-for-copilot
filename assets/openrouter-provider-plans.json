@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-16T03:32:44.484Z",
-  "generatedAtBeijing": "2026年12月16日 11:32:44",
+  "generatedAt": "2026-12-16T18:43:27.446Z",
+  "generatedAtBeijing": "2026年12月17日 02:43:27",
   "sourceGeneratedAt": "2026-12-12T16:31:13.218Z",
   "sourceGeneratedAtBeijing": "2026年12月13日 00:31:13",
-  "sourceMetricsGeneratedAt": "2026-12-16T03:31:51.582Z",
-  "sourceMetricsGeneratedAtBeijing": "2026年12月16日 11:31:51",
+  "sourceMetricsGeneratedAt": "2026-12-16T18:42:34.804Z",
+  "sourceMetricsGeneratedAtBeijing": "2026年12月17日 02:42:34",
   "summary": {
-    "openrouterProviderCount": 134,
-    "metricsProviderCount": 59,
-    "resolvedMetricsProviderCount": 59,
+    "openrouterProviderCount": 135,
+    "metricsProviderCount": 60,
+    "resolvedMetricsProviderCount": 60,
     "unresolvedMetricsProviderCount": 0,
     "structuredProviderCount": 6,
     "heuristicProviderCount": 11,
     "providersWithPlans": 17,
-    "pendingCount": 42,
+    "pendingCount": 43,
     "blockedPendingCount": 2,
     "probeConcurrency": 4,
     "probeMaxCandidates": 6
@@ -253,23 +253,6 @@
           "originalPriceText": null,
           "unit": "月",
           "notes": "来源: https://confidential.ai/pricing",
-          "serviceDetails": [
-            "Every GPU in NVIDIA Confidential Computing mode, with NVSwitch encrypted on B200 and B300.",
-            "CPU and GPU attestation from inside the guest. Verify with our open-source tools or your own.",
-            "8 GPUs: a whole node. Nothing shared. The host is yours for the term.",
-            "Regions: United States (Oregon), Canada (Quebec) and El Salvador (San Salvador). B300 GPUs run in El Salvador. EU capacity coming.",
-            "Custom guest images or kernels. We provision a measured guest and give you root inside it. Bring-your-own-image is a Confidential Metal (licensed) feature.",
-            "Encrypted persistent storage across VM restarts. Not ready yet. Treat each start as a cold load."
-          ]
-        },
-        {
-          "name": "Pro",
-          "currentPrice": 3,
-          "currentPriceText": "$3.00",
-          "originalPrice": null,
-          "originalPriceText": null,
-          "unit": "月",
-          "notes": null,
           "serviceDetails": [
             "Every GPU in NVIDIA Confidential Computing mode, with NVSwitch encrypted on B200 and B300.",
             "CPU and GPU attestation from inside the guest. Verify with our open-source tools or your own.",
@@ -1097,6 +1080,15 @@
       "blocked": false
     },
     {
+      "slug": "azure",
+      "openrouterName": "Azure",
+      "providerId": null,
+      "officialWebsiteUrl": "https://learn.microsoft.com",
+      "pricingPageUrl": "https://learn.microsoft.com/en-us/plans/",
+      "reason": "官网价格页探测失败：https://learn.microsoft.com/pricing: HTTP 404",
+      "blocked": false
+    },
+    {
       "slug": "baseten",
       "openrouterName": "BaseTen",
       "providerId": null,
@@ -1309,7 +1301,7 @@
       "providerId": null,
       "officialWebsiteUrl": "https://parasail.io",
       "pricingPageUrl": "https://www.parasail.io/pricing",
-      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.01 / $0.00 / $0.30）",
+      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.30 / $1.20 / $0.006）",
       "blocked": false
     },
     {
