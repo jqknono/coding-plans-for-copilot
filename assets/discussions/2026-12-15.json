@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-15",
+  "generatedAt": "2026-12-16T01:59:50.760Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 64,
+    "postsAfterKeywordFilter": 10,
+    "relevantPosts": 1,
+    "discussionsCreated": 1,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "DeepSeek": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1264800",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1264800",
+      "title": "上架 deepseek-v4.1-flash-1214，送 ¥10 测试，全天闲时价",
+      "content": "接上贴 https://v2ex.com/t/1264013 自己 Vibe 的平台，需要各种复杂场景的测试，欢迎大家测试。 https://beemesh.dev/ 现在有 deepseek、claude、gpt 的模型",
+      "author": "aimuz",
+      "createdAt": "2026-12-15T03:56:24.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.9,
+        "supplier": "DeepSeek",
+        "supplierCategory": "chinese-provider",
+        "sentiment": "neutral",
+        "sentimentConfidence": 0.8,
+        "summary": "上架 deepseek-v4.1-flash-1214，送 ¥10 测试，全天闲时价，邀请大家在 Vibe 平台测试。",
+        "topics": [
+          "定价",
+          "测试",
+          "套餐",
+          "DeepSeek",
+          "优惠"
+        ],
+        "planMentioned": "deepseek-v4.1-flash-1214",
+        "language": "zh",
+        "category": "Announcements"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/535",
+      "analyzedAt": "2026-12-16T02:05:43.307Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/latest.rss → 429",
+    "linuxdo: https://linux.do/latest.json → 429",
+    "linuxdo: https://linux.do/latest.json → 429"
+  ]
+}
