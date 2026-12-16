@@ -1,18 +1,18 @@
 {
-  "generatedAt": "2026-12-15T04:38:43.988Z",
-  "generatedAtBeijing": "2026年12月15日 12:38:43",
+  "generatedAt": "2026-12-16T03:32:44.484Z",
+  "generatedAtBeijing": "2026年12月16日 11:32:44",
   "sourceGeneratedAt": "2026-12-12T16:31:13.218Z",
   "sourceGeneratedAtBeijing": "2026年12月13日 00:31:13",
-  "sourceMetricsGeneratedAt": "2026-12-15T04:37:54.740Z",
-  "sourceMetricsGeneratedAtBeijing": "2026年12月15日 12:37:54",
+  "sourceMetricsGeneratedAt": "2026-12-16T03:31:51.582Z",
+  "sourceMetricsGeneratedAtBeijing": "2026年12月16日 11:31:51",
   "summary": {
-    "openrouterProviderCount": 130,
-    "metricsProviderCount": 58,
-    "resolvedMetricsProviderCount": 58,
+    "openrouterProviderCount": 134,
+    "metricsProviderCount": 59,
+    "resolvedMetricsProviderCount": 59,
     "unresolvedMetricsProviderCount": 0,
     "structuredProviderCount": 6,
-    "heuristicProviderCount": 10,
-    "providersWithPlans": 16,
+    "heuristicProviderCount": 11,
+    "providersWithPlans": 17,
     "pendingCount": 42,
     "blockedPendingCount": 2,
     "probeConcurrency": 4,
@@ -425,12 +425,12 @@
           "unit": "月",
           "notes": "来源: https://inference.net/subscription/",
           "serviceDetails": [
-            "deepseek-v4.1-flash (~12,000 turns/month)",
-            "deepseek-v4.1-flash-1017 (~12,000 turns/month)",
-            "deepseek-v4.1-flash-1214 (~12,000 turns/month)",
-            "deepseek-v4.1-flash-1017-cyber (~10,000 turns/month)",
-            "+19 more included models",
-            "Up to 2 concurrent full-speed requests"
+            "Kimi K3.1 Pro ≈ 1,300 / mo",
+            "Kimi K3.1 Pro Cyber ≈ 480 / mo",
+            "Claude Opus 5.5 ≈ 250 / mo",
+            "GPT-6.3 Astra ≈ 120 / mo",
+            "GLM-5.3 ≈ 2,800 / wk",
+            "Kimi K3.1 Pro ≈ 1,500 / wk"
           ]
         },
         {
@@ -442,12 +442,29 @@
           "unit": "月",
           "notes": null,
           "serviceDetails": [
-            "deepseek-v4.1-flash (~12,000 turns/month)",
-            "deepseek-v4.1-flash-1017 (~12,000 turns/month)",
-            "deepseek-v4.1-flash-1214 (~12,000 turns/month)",
-            "deepseek-v4.1-flash-1017-cyber (~10,000 turns/month)",
-            "+19 more included models",
-            "Up to 2 concurrent full-speed requests"
+            "Kimi K3.1 Pro ≈ 1,300 / mo",
+            "Kimi K3.1 Pro Cyber ≈ 480 / mo",
+            "Claude Opus 5.5 ≈ 250 / mo",
+            "GPT-6.3 Astra ≈ 120 / mo",
+            "GLM-5.3 ≈ 2,800 / wk",
+            "Kimi K3.1 Pro ≈ 1,500 / wk"
+          ]
+        },
+        {
+          "name": "Pro",
+          "currentPrice": 200,
+          "currentPriceText": "$200/mo",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": null,
+          "serviceDetails": [
+            "Kimi K3.1 Pro ≈ 1,300 / mo",
+            "Kimi K3.1 Pro Cyber ≈ 480 / mo",
+            "Claude Opus 5.5 ≈ 250 / mo",
+            "GPT-6.3 Astra ≈ 120 / mo",
+            "GLM-5.3 ≈ 2,800 / wk",
+            "Kimi K3.1 Pro ≈ 1,500 / wk"
           ]
         }
       ],
@@ -749,6 +766,75 @@
       "parseMode": "provider-pricing-structured"
     },
     {
+      "slug": "sail-research",
+      "openrouterName": "Sail Research",
+      "providerId": null,
+      "plans": [
+        {
+          "name": "Starter",
+          "currentPrice": 5,
+          "currentPriceText": "$5/mo",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": "来源: https://www.sailresearch.com/pricing",
+          "serviceDetails": [
+            "$0 LoRA surcharge",
+            "$0 default 1-hour TTL",
+            "$0 reserved TPM surcharge",
+            "Model: Tier Input Output Prompt caching",
+            "Cached input: 1h write",
+            "DeepSeek V4.1 Flash 1214 Image Free cache hits (Flex) Reference weights →: Default 50–100 TPS $0.09 $0.30 $0.006 Included"
+          ]
+        },
+        {
+          "name": "Starter",
+          "currentPrice": 100,
+          "currentPriceText": "$100/mo",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": null,
+          "serviceDetails": [
+            "$0 LoRA surcharge",
+            "$0 default 1-hour TTL",
+            "$0 reserved TPM surcharge",
+            "Model: Tier Input Output Prompt caching",
+            "Cached input: 1h write",
+            "DeepSeek V4.1 Flash 1214 Image Free cache hits (Flex) Reference weights →: Default 50–100 TPS $0.09 $0.30 $0.006 Included"
+          ]
+        },
+        {
+          "name": "Pro",
+          "currentPrice": 100,
+          "currentPriceText": "$100 per mo",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": null,
+          "serviceDetails": [
+            "$0 LoRA surcharge",
+            "$0 default 1-hour TTL",
+            "$0 reserved TPM surcharge",
+            "Model: Tier Input Output Prompt caching",
+            "Cached input: 1h write",
+            "DeepSeek V4.1 Flash 1214 Image Free cache hits (Flex) Reference weights →: Default 50–100 TPS $0.09 $0.30 $0.006 Included"
+          ]
+        }
+      ],
+      "sourceUrls": [
+        "https://www.sailresearch.com",
+        "https://www.sailresearch.com/pricing"
+      ],
+      "pricingPageUrl": "https://www.sailresearch.com/pricing",
+      "officialWebsiteUrl": "https://www.sailresearch.com",
+      "websiteSource": "terms_of_service_url",
+      "privacyPolicyUrl": "https://www.sailresearch.com/privacy",
+      "termsOfServiceUrl": "https://www.sailresearch.com/terms",
+      "statusPageUrl": "https://status.sailresearch.com/",
+      "parseMode": "official-website-heuristic"
+    },
+    {
       "slug": "seed",
       "openrouterName": "Seed",
       "providerId": "volcengine-ai",
@@ -1003,7 +1089,7 @@
     },
     {
       "slug": "anyscale",
-      "openrouterName": "AnyScale",
+      "openrouterName": "Anyscale",
       "providerId": null,
       "officialWebsiteUrl": null,
       "pricingPageUrl": null,
@@ -1209,6 +1295,15 @@
       "blocked": false
     },
     {
+      "slug": "nextbit",
+      "openrouterName": "NextBit",
+      "providerId": null,
+      "officialWebsiteUrl": "https://www.nextbit256.com",
+      "pricingPageUrl": "https://www.nextbit256.com",
+      "reason": "官网价格页探测失败：https://www.nextbit256.com/pricing: HTTP 404",
+      "blocked": false
+    },
+    {
       "slug": "parasail",
       "openrouterName": "Parasail",
       "providerId": null,
@@ -1241,7 +1336,7 @@
       "providerId": null,
       "officialWebsiteUrl": "https://pearlresearch.ai",
       "pricingPageUrl": "https://pearlresearch.ai/pricing",
-      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $ 1.1 / $ 0.043 / $ 3.3）",
+      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $ 1.05 / $ 0.043 / $ 3.2）",
       "blocked": false
     },
     {
@@ -1287,15 +1382,6 @@
       "officialWebsiteUrl": "https://console.river.ai",
       "pricingPageUrl": "https://console.river.ai/pricing",
       "reason": "官网未发现可解析的套餐价格页",
-      "blocked": false
-    },
-    {
-      "slug": "sail-research",
-      "openrouterName": "Sail Research",
-      "providerId": null,
-      "officialWebsiteUrl": "https://www.sailresearch.com",
-      "pricingPageUrl": "https://www.sailresearch.com",
-      "reason": "官网价格页探测失败：https://www.sailresearch.com/pricing: HTTP 404",
       "blocked": false
     },
     {
