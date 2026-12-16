@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-16",
+  "generatedAt": "2026-12-16T16:48:05.705Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 57,
+    "postsAfterKeywordFilter": 18,
+    "relevantPosts": 3,
+    "discussionsCreated": 3,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "OpenAI": 1,
+      "DeepSeek": 1,
+      "deepseek": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1265296",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1265296",
+      "title": "ChatGPT 和 Codex 额度合并，有受益人吗？",
+      "content": "看了一圈全是骂的，有没有觉得自己赚了的，出来说说怎么用的。",
+      "author": "mingYuo",
+      "createdAt": "2026-12-16T14:12:59.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.9,
+        "supplier": "OpenAI",
+        "supplierCategory": "international-provider",
+        "sentiment": "negative",
+        "sentimentConfidence": 0.8,
+        "summary": "用户讨论 ChatGPT 与 Codex 额度合并的变更，表示社区反馈多为负面，询问是否有用户从中受益及具体用法。",
+        "topics": [
+          "额度合并",
+          "ChatGPT",
+          "Codex",
+          "订阅",
+          "套餐变更",
+          "用户反馈"
+        ],
+        "planMentioned": "ChatGPT/Codex quota merge",
+        "language": "zh",
+        "category": "社区资讯"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/536",
+      "analyzedAt": "2026-12-16T16:57:33.117Z"
+    },
+    {
+      "id": "v2ex-1265281",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1265281",
+      "title": "又搞了一个域名 json5.cn",
+      "content": "用了 100RMB 的 deepseek 造了一个车轮。 看了那么多 json 格式化，这次重点加了 多标签。",
+      "author": "alexmaster",
+      "createdAt": "2026-12-16T12:25:17.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.8,
+        "supplier": "DeepSeek",
+        "supplierCategory": "chinese-provider",
+        "sentiment": "neutral",
+        "sentimentConfidence": 0.8,
+        "summary": "用户使用 100RMB 的 DeepSeek 服务构建了一个域名，并在此过程中加入了多标签以优化 JSON 格式化。",
+        "topics": [
+          "定价",
+          "DeepSeek",
+          "JSON格式化",
+          "多标签",
+          "域名"
+        ],
+        "planMentioned": "DeepSeek",
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/537",
+      "analyzedAt": "2026-12-16T16:57:40.936Z"
+    },
+    {
+      "id": "v2ex-1265249",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1265249",
+      "title": "贪便宜买了 command code, 用起来真是慢啊",
+      "content": "买的 goat 套餐，显示 10 美元可以用 100 美元额度的 deepseek-flash,还觉得挺划算的 没想到缓存命中率比 deepseek 官方的差就算了，速度更是慢的一匹，我还是用还是 fast 的那个 deepseek-flash，tps 只有 20 左右",
+      "author": "c00WKmdje2wZLrSI",
+      "createdAt": "2026-12-16T09:47:54.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.9,
+        "supplier": "deepseek",
+        "supplierCategory": "chinese-provider",
+        "sentiment": "negative",
+        "sentimentConfidence": 0.95,
+        "summary": "用户购买 Goat 套餐的 DeepSeek-Flash 计划，虽然额度划算，但速度慢且 TPS 低，体验不佳。",
+        "topics": [
+          "定价",
+          "套餐",
+          "速度",
+          "缓存命中率",
+          "tps",
+          "体验"
+        ],
+        "planMentioned": "deepseek-flash",
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/538",
+      "analyzedAt": "2026-12-16T16:57:48.467Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/latest.rss → 429",
+    "linuxdo: https://linux.do/latest.json → 429",
+    "linuxdo: https://linux.do/latest.json → 429",
+    "v2ex: https://www.v2ex.com/api/replies/show.json?topic_id=1265295 The operation was aborted due to timeout"
+  ]
+}
