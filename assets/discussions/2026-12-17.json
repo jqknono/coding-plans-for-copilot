@@ -1,0 +1,119 @@
+{
+  "date": "2026-12-17",
+  "generatedAt": "2026-12-17T12:32:35.679Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 72,
+    "postsAfterKeywordFilter": 29,
+    "relevantPosts": 2,
+    "discussionsCreated": 2,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "OpenAI": 1,
+      "Gemini, Claude, GPT, Astra": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1265503",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1265503",
+      "title": "ChatGPT 怎么感觉没有我想象中的那么好？还是我使用方式不对？",
+      "content": "最近把招行 visa 卡办下来了，通过 Google Play 绑卡的方式订阅了 ChatGPT 的 20 美元套餐。 今天用 GPT-6.3 Astra 开高推理强度尝试让他从零开始帮我写一个项目，后端使用 Java 的 spring boot， AGENTS.md 也约定了一些规范，结果生成的代码完全差强人意。 一开始生成的代码完全只有 controller，所有业务逻辑都写在里面，甚至操作数据库也是在这里，完全没有 model 啥的 后来我在 AGENTS.md 中补充了规范，要求是 MVC 架构，这回是对了，但结果 model 中的字段没有任何注释，建的表字段同样没有任何注释（“字段也没有生成对应的 get set 方法”这个问题依旧没发现并自动改掉。），此外表字段连创建时间、更新时间之类的基本字段都没有。 我在对话中跟它说了字段注释问题，结果它就只改了这个，“字段也没有生成对应的 get set 方法”这个问题依旧没发现并自动改掉。 如此种种。 反正给我的感觉就是 AGENTS.md 的规范要写的非常详细才行，不然它就会给你乱来。",
+      "author": "itechnology",
+      "createdAt": "2026-12-17T08:47:33.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.9,
+        "supplier": "OpenAI",
+        "supplierCategory": "international-provider",
+        "sentiment": "negative",
+        "sentimentConfidence": 0.95,
+        "summary": "用户订阅ChatGPT 20美元套餐后发现代码生成质量差，对模型性能和规范执行不满意。",
+        "topics": [
+          "定价",
+          "体验",
+          "代码生成",
+          "规范",
+          "MVC",
+          "注释"
+        ],
+        "planMentioned": "ChatGPT 20美元套餐",
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/539",
+      "analyzedAt": "2026-12-17T12:52:35.397Z"
+    },
+    {
+      "id": "linuxdo-3380618",
+      "source": "linuxdo",
+      "sourceUrl": "https://linux.do/t/topic/3380618",
+      "title": "土区gemini掉了以后只能正价订ultra20x了吗",
+      "content": "目前不考虑再去折腾Claude了。然后GPT呢，实在是感觉它用起来已经没有neon好用。Astra的3倍额度应该并没有三倍吧因为和6.2sol的 api价格实测对比算了算。现在就想找个20x ultra就毕业了不再花时间在这上边了。20x额度满足了。 4 posts - 4 participants Read full topic",
+      "author": "nonamestart",
+      "createdAt": "2026-12-17T12:24:50.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.9,
+        "supplier": "Gemini, Claude, GPT, Astra",
+        "supplierCategory": "international-provider",
+        "sentiment": "neutral",
+        "sentimentConfidence": 0.85,
+        "summary": "用户在土区Gemini下线后只能以正价订阅ultra20x套餐，对Claude和GPT的使用体验不满，但认为20x额度满足需求。",
+        "topics": [
+          "定价",
+          "套餐",
+          "额度",
+          "Gemini",
+          "Claude",
+          "GPT",
+          "Astra"
+        ],
+        "planMentioned": "ultra20x",
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/540",
+      "analyzedAt": "2026-12-17T12:52:42.378Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/t/3380642.json → 403",
+    "linuxdo: https://linux.do/t/3380637.json → 403",
+    "linuxdo: https://linux.do/t/3380623.json → 403",
+    "linuxdo: https://linux.do/t/3380618.json → 403",
+    "linuxdo: https://linux.do/t/3380613.json → 403",
+    "linuxdo: https://linux.do/t/3380611.json → 403",
+    "linuxdo: https://linux.do/t/3380604.json → 403",
+    "linuxdo: https://linux.do/t/3380599.json → 403",
+    "linuxdo: https://linux.do/t/3380598.json → 403",
+    "linuxdo: https://linux.do/t/3380574.json → 403",
+    "linuxdo: https://linux.do/t/3380550.json → 403",
+    "linuxdo: https://linux.do/t/3380548.json → 403",
+    "analysis failed for v2ex-1265506: The operation was aborted due to timeout"
+  ]
+}
