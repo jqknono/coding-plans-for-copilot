@@ -5,6 +5,7 @@ import {
   TERMINAL_INTENT_VIEW_ID,
 } from '../constants';
 import { getMessage } from '../i18n/i18n';
+import { isTerminalIntentCaptureEnabled } from './settings';
 import { TerminalIntentStore } from './store';
 import { TerminalIntentRecord } from './types';
 
@@ -198,6 +199,9 @@ export function registerTerminalIntentView(
   );
   context.subscriptions.push(
     vscode.commands.registerCommand(TERMINAL_INTENT_FOCUS_COMMAND, async () => {
+      if (!isTerminalIntentCaptureEnabled()) {
+        return;
+      }
       await vscode.commands.executeCommand(`${TERMINAL_INTENT_VIEW_ID}.focus`);
     }),
   );

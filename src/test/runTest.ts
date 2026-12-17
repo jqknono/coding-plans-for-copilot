@@ -8546,14 +8546,15 @@ function runContextUsageStateTests(contextUsageStateModule: ContextUsageStateMod
   console.log('PASS ContextUsageState 与状态栏文案正常生成');
 }
 
-function runTerminalIntentTests(
+async function runTerminalIntentTests(
   extractModule: TerminalIntentExtractModule,
   storeModule: TerminalIntentStoreModule,
   viewProviderModule: TerminalIntentViewProviderModule,
-): void {
+): Promise<void> {
   const { extractTerminalIntent } = extractModule;
   const { TerminalIntentStore } = storeModule;
-  const { clampCommandDisplayText, escapeHtml, renderTerminalIntentHtml } = viewProviderModule;
+  const { clampCommandDisplayText, escapeHtml, registerTerminalIntentView, renderTerminalIntentHtml } =
+    viewProviderModule;
 
   assert.equal(
     extractTerminalIntent({
@@ -8669,6 +8670,73 @@ function runTerminalIntentTests(
   assert.match(html, /npm ci\nline2\nline3\n…/);
   assert.doesNotMatch(html, /line4<\/code>/);
   console.log('PASS TerminalIntent panel HTML 正确转义展示字段');
+
+  const manifest = require('../../package.json') as {
+    contributes: {
+      views: Record<string, Array<{ id: string; when?: string }>>;
+      menus: {
+        'view/title': Array<{ command: string; when?: string }>;
+        commandPalette: Array<{ command: string; when?: string }>;
+      };
+    };
+  };
+  const terminalIntentView = manifest.contributes.views['coding-plans-terminalIntent']?.find(
+    (view) => view.id === 'coding-plans-terminalIntent-view',
+  );
+  assert.equal(
+    terminalIntentView?.when,
+    'config.coding-plans.terminalIntent.enabled',
+    '关闭 coding-plans.terminalIntent.enabled 时应隐藏 Terminal Intent 面板视图',
+  );
+  const clearViewTitleMenu = manifest.contributes.menus['view/title']?.find(
+    (entry) => entry.command === 'coding-plans.terminalIntent.clear',
+  );
+  assert.equal(
+    clearViewTitleMenu?.when,
+    'view == coding-plans-terminalIntent-view && config.coding-plans.terminalIntent.enabled',
+  );
+  for (const command of ['coding-plans.terminalIntent.focus', 'coding-plans.terminalIntent.clear']) {
+    const paletteEntry = manifest.contributes.menus.commandPalette?.find((entry) => entry.command === command);
+    assert.equal(
+      paletteEntry?.when,
+      'config.coding-plans.terminalIntent.enabled',
+      `${command} 应在禁用 terminalIntent 时从命令面板隐藏`,
+    );
+  }
+
+  const vscodeMock = require('vscode') as {
+    commands: { executeCommand(command: string, ...args: unknown[]): Promise<unknown> };
+    testState: { executedCommands: Array<{ command: string; args: unknown[] }> };
+  };
+  const viewStore = new TerminalIntentStore(2);
+  const subscriptions: Array<{ dispose(): void }> = [];
+  registerTerminalIntentView({ subscriptions } as never, viewStore);
+  try {
+    activeState.settings['terminalIntent.enabled'] = false;
+    const beforeDisabledFocus = vscodeMock.testState.executedCommands.length;
+    await vscodeMock.commands.executeCommand('coding-plans.terminalIntent.focus');
+    assert.deepEqual(
+      vscodeMock.testState.executedCommands.slice(beforeDisabledFocus).map((entry) => entry.command),
+      ['coding-plans.terminalIntent.focus'],
+      '禁用 terminalIntent 时不应触发视图聚焦命令',
+    );
+
+    activeState.settings['terminalIntent.enabled'] = true;
+    const beforeEnabledFocus = vscodeMock.testState.executedCommands.length;
+    await vscodeMock.commands.executeCommand('coding-plans.terminalIntent.focus');
+    assert.deepEqual(
+      vscodeMock.testState.executedCommands.slice(beforeEnabledFocus).map((entry) => entry.command),
+      ['coding-plans.terminalIntent.focus', 'coding-plans-terminalIntent-view.focus'],
+      '启用 terminalIntent 时应触发视图聚焦命令',
+    );
+  } finally {
+    activeState.settings['terminalIntent.enabled'] = true;
+    for (const disposable of subscriptions) {
+      disposable.dispose();
+    }
+    viewStore.dispose();
+  }
+  console.log('PASS TerminalIntent 视图、命令面板与聚焦命令均受 terminalIntent.enabled 控制');
 }
 
 function runPlanUsageStatusTests(
@@ -11182,7 +11250,11 @@ async function main(): Promise<void> {
     runTokenUsageNormalizationTests(tokenUsageModule);
     runContextUsageStateTests(contextUsageStateModule);
     runPlanUsageStatusTests(planUsageStatusModule, contextUsageStateModule);
-    runTerminalIntentTests(terminalIntentExtractModule, terminalIntentStoreModule, terminalIntentViewProviderModule);
+    await runTerminalIntentTests(
+      terminalIntentExtractModule,
+      terminalIntentStoreModule,
+      terminalIntentViewProviderModule,
+    );
     await runCommitMessageGeneratorTests(commitMessageGeneratorModule);
     await runManageVendorConfigurationTests(ConfigStore, extensionModule);
     await i18nModule.initI18n();

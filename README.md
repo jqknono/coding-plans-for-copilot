@@ -298,6 +298,8 @@ Commit-message generation and model selection report results, warnings, and erro
 | `coding-plans.logLevel` | `string` | `warn` | Sets the native channel level: `trace` / `debug` / `info` / `warn` / `error` / `off`; only `trace` logs request message content previews. |
 | `coding-plans.autoRefreshModels` | `boolean` | `false` | Controls automatic picker synchronization and empty-query refresh. Local configuration still rebuilds immediately when disabled; remote discovery uses the manual update command. |
 | `coding-plans.maxContextWindowOverride` | `0` or `integer ≥ 2` | `0` | Window-level override for the total context capability advertised by every Coding Plans model. `0` uses each model's declared capability. Positive overrides constrain plugin budgets but cannot increase upstream capacity. |
+| `coding-plans.terminalIntent.enabled` | `boolean` | `true` | Show the Terminal Intent panel and capture `run_in_terminal` `explanation` and `goal` values. |
+| `coding-plans.terminalIntent.maxEntries` | `integer` | `10` | Maximum number of recent terminal intent records kept in memory for the Terminal Intent panel (integer ≥ 1). |
 | `coding-plans.vendors` | `array` | Built-in vendor templates | Vendor configuration list. |
 | `coding-plans.vendors[].name` | `string` | Required | Vendor unique name. |
 | `coding-plans.vendors[].baseUrl` | `string` | Required | API base address. |

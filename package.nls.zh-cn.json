@@ -38,7 +38,7 @@
   "commands.coding-plans.terminalIntent.clear.title": "清空历史",
   "viewsContainers.coding-plans.terminalIntent.title": "Terminal Intent",
   "views.coding-plans.terminalIntent.view.name": "Explanation / Goal",
-  "configuration.coding-plans.terminalIntent.enabled.description": "采集 run_in_terminal 的 explanation 与 goal，并显示在 Terminal Intent 面板中。",
+  "configuration.coding-plans.terminalIntent.enabled.description": "显示 Terminal Intent 面板，并采集 run_in_terminal 的 explanation 与 goal。",
   "configuration.coding-plans.terminalIntent.maxEntries.description": "Terminal Intent 面板在内存中保留的最近终端意图条数上限。",
   "configuration.coding-plans.commitMessage.showGenerateCommand.description": "控制是否在源代码管理和命令面板中显示“生成提交消息”功能。",
   "configuration.coding-plans.commitMessage.language.description": "生成提交消息的语言",

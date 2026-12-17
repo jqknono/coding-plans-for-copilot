@@ -293,6 +293,8 @@ code --install-extension techfetch-dev.coding-plans-for-copilot
 | `coding-plans.logLevel` | `string` | `warn` | 设置原生通道等级：`trace` / `debug` / `info` / `warn` / `error` / `off`；只有 `trace` 记录请求消息内容预览。 |
 | `coding-plans.autoRefreshModels` | `boolean` | `false` | 控制自动模型选择器同步及空查询刷新。关闭后，本地配置仍即时重建生效；远端发现使用手动更新命令。 |
 | `coding-plans.maxContextWindowOverride` | `0` 或 `integer ≥ 2` | `0` | 窗口级总上下文能力覆盖，作用于所有 Coding Plans 模型。`0` 使用模型声明值；正数覆盖会约束插件预算，但无法提高上游真实容量。 |
+| `coding-plans.terminalIntent.enabled` | `boolean` | `true` | 控制是否显示 Terminal Intent 面板，并采集 `run_in_terminal` 的 `explanation` 与 `goal`。 |
+| `coding-plans.terminalIntent.maxEntries` | `integer` | `10` | Terminal Intent 面板在内存中保留的最近终端意图条数上限（整数 ≥ 1）。 |
 | `coding-plans.vendors` | `array` | 内置供应商模板 | 供应商配置列表。 |
 | `coding-plans.vendors[].name` | `string` | 必填 | 供应商唯一名称。 |
 | `coding-plans.vendors[].baseUrl` | `string` | 必填 | API 基础地址。 |

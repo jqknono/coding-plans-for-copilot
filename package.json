@@ -69,7 +69,8 @@
                     "type": "webview",
                     "id": "coding-plans-terminalIntent-view",
                     "name": "%views.coding-plans.terminalIntent.view.name%",
-                    "icon": "assets/icon.svg"
+                    "icon": "assets/icon.svg",
+                    "when": "config.coding-plans.terminalIntent.enabled"
                 }
             ]
         },
@@ -128,7 +129,7 @@
             "view/title": [
                 {
                     "command": "coding-plans.terminalIntent.clear",
-                    "when": "view == coding-plans-terminalIntent-view",
+                    "when": "view == coding-plans-terminalIntent-view && config.coding-plans.terminalIntent.enabled",
                     "group": "navigation"
                 }
             ],
@@ -136,6 +137,14 @@
                 {
                     "command": "coding-plans.generateCommitMessage",
                     "when": "config.coding-plans.commitMessage.showGenerateCommand"
+                },
+                {
+                    "command": "coding-plans.terminalIntent.focus",
+                    "when": "config.coding-plans.terminalIntent.enabled"
+                },
+                {
+                    "command": "coding-plans.terminalIntent.clear",
+                    "when": "config.coding-plans.terminalIntent.enabled"
                 }
             ]
         },
