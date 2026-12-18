@@ -1,18 +1,18 @@
 {
-  "generatedAt": "2026-12-17T14:57:27.784Z",
-  "generatedAtBeijing": "2026年12月17日 22:57:27",
-  "sourceGeneratedAt": "2026-12-12T16:31:13.218Z",
-  "sourceGeneratedAtBeijing": "2026年12月13日 00:31:13",
-  "sourceMetricsGeneratedAt": "2026-12-17T14:56:32.197Z",
-  "sourceMetricsGeneratedAtBeijing": "2026年12月17日 22:56:32",
+  "generatedAt": "2026-12-18T14:47:38.856Z",
+  "generatedAtBeijing": "2026年12月18日 22:47:38",
+  "sourceGeneratedAt": "2026-12-18T07:45:56.494Z",
+  "sourceGeneratedAtBeijing": "2026年12月18日 15:45:56",
+  "sourceMetricsGeneratedAt": "2026-12-18T14:46:42.229Z",
+  "sourceMetricsGeneratedAtBeijing": "2026年12月18日 22:46:42",
   "summary": {
     "openrouterProviderCount": 136,
-    "metricsProviderCount": 62,
-    "resolvedMetricsProviderCount": 62,
+    "metricsProviderCount": 63,
+    "resolvedMetricsProviderCount": 63,
     "unresolvedMetricsProviderCount": 0,
     "structuredProviderCount": 6,
-    "heuristicProviderCount": 13,
-    "providersWithPlans": 19,
+    "heuristicProviderCount": 14,
+    "providersWithPlans": 20,
     "pendingCount": 43,
     "blockedPendingCount": 2,
     "probeConcurrency": 4,
@@ -408,12 +408,12 @@
           "unit": "月",
           "notes": "来源: https://inference.net/subscription/",
           "serviceDetails": [
-            "Kimi K3.1 Pro ≈ 1,300 / mo",
-            "Kimi K3.1 Pro Cyber ≈ 480 / mo",
+            "Kimi K3.1 Pro ≈ 910 / mo",
+            "Kimi K3.1 Pro Cyber ≈ 310 / mo",
             "Claude Opus 5.5 ≈ 250 / mo",
             "GPT-6.3 Astra ≈ 120 / mo",
-            "GLM-5.3 ≈ 2,800 / wk",
-            "Kimi K3.1 Pro ≈ 1,500 / wk"
+            "GLM-5.3 ≈ 1,600 / wk",
+            "Kimi K3.1 Pro ≈ 1,000 / wk"
           ]
         },
         {
@@ -425,12 +425,12 @@
           "unit": "月",
           "notes": null,
           "serviceDetails": [
-            "Kimi K3.1 Pro ≈ 1,300 / mo",
-            "Kimi K3.1 Pro Cyber ≈ 480 / mo",
+            "Kimi K3.1 Pro ≈ 910 / mo",
+            "Kimi K3.1 Pro Cyber ≈ 310 / mo",
             "Claude Opus 5.5 ≈ 250 / mo",
             "GPT-6.3 Astra ≈ 120 / mo",
-            "GLM-5.3 ≈ 2,800 / wk",
-            "Kimi K3.1 Pro ≈ 1,500 / wk"
+            "GLM-5.3 ≈ 1,600 / wk",
+            "Kimi K3.1 Pro ≈ 1,000 / wk"
           ]
         },
         {
@@ -442,12 +442,12 @@
           "unit": "月",
           "notes": null,
           "serviceDetails": [
-            "Kimi K3.1 Pro ≈ 1,300 / mo",
-            "Kimi K3.1 Pro Cyber ≈ 480 / mo",
+            "Kimi K3.1 Pro ≈ 910 / mo",
+            "Kimi K3.1 Pro Cyber ≈ 310 / mo",
             "Claude Opus 5.5 ≈ 250 / mo",
             "GPT-6.3 Astra ≈ 120 / mo",
-            "GLM-5.3 ≈ 2,800 / wk",
-            "Kimi K3.1 Pro ≈ 1,500 / wk"
+            "GLM-5.3 ≈ 1,600 / wk",
+            "Kimi K3.1 Pro ≈ 1,000 / wk"
           ]
         }
       ],
@@ -535,8 +535,8 @@
         },
         {
           "name": "官网价格参考 3",
-          "currentPrice": 42,
-          "currentPriceText": "$42/mo",
+          "currentPrice": 54,
+          "currentPriceText": "$54/mo",
           "originalPrice": null,
           "originalPriceText": null,
           "unit": "月",
@@ -1043,6 +1043,36 @@
       "parseMode": "provider-pricing-structured"
     },
     {
+      "slug": "tinfoil",
+      "openrouterName": "Tinfoil",
+      "providerId": null,
+      "plans": [
+        {
+          "name": "官网价格参考",
+          "currentPrice": 35,
+          "currentPriceText": "$35/mo",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": "来源: https://tinfoil.sh/pricing",
+          "serviceDetails": [
+            "官网价格页参考，具体权益以官网说明为准"
+          ]
+        }
+      ],
+      "sourceUrls": [
+        "https://tinfoil.sh",
+        "https://tinfoil.sh/pricing"
+      ],
+      "pricingPageUrl": "https://tinfoil.sh/pricing",
+      "officialWebsiteUrl": "https://tinfoil.sh",
+      "websiteSource": "terms_of_service_url",
+      "privacyPolicyUrl": "https://tinfoil.sh/privacy",
+      "termsOfServiceUrl": "https://tinfoil.sh/terms",
+      "statusPageUrl": "https://status.tinfoil.sh",
+      "parseMode": "official-website-heuristic"
+    },
+    {
       "slug": "together",
       "openrouterName": "Together",
       "providerId": null,
@@ -1399,7 +1429,7 @@
       "providerId": null,
       "officialWebsiteUrl": "https://parasail.io",
       "pricingPageUrl": "https://www.parasail.io/pricing",
-      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.03 / $0.75 / $3.50）",
+      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.03 / $0.01 / $0.00）",
       "blocked": false
     },
     {
@@ -1515,8 +1545,8 @@
       "openrouterName": "Wafer",
       "providerId": null,
       "officialWebsiteUrl": "https://www.wafer.ai",
-      "pricingPageUrl": "https://www.wafer.ai",
-      "reason": "官网价格页探测失败：https://www.wafer.ai/pricing: HTTP 404",
+      "pricingPageUrl": "https://www.wafer.ai/pricing",
+      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $638 / $1,450 / $9,744）",
       "blocked": false
     },
     {
