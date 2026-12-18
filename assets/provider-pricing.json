@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T16:31:13.218Z",
+  "updatedAt": "2026-12-18T07:45:56.494Z",
   "providers": [
     {
       "provider": "aliyun-ai",
@@ -1370,8 +1370,7 @@
             "Discounted Models",
             "Web Search API",
             "Beta Models",
-            "Priority access",
-            "1 usage reset/month"
+            "Priority access"
           ]
         },
         {
@@ -1388,8 +1387,7 @@
             "Discounted Models",
             "Web Search API",
             "Beta Models",
-            "Priority access",
-            "1 usage reset/month"
+            "Priority access"
           ]
         },
         {
@@ -1407,7 +1405,6 @@
             "Web Search API",
             "Beta Models",
             "Higher priority access",
-            "1 usage reset/month",
             "Fast mode",
             "Infinite mode"
           ]
