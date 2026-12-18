@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-18",
+  "generatedAt": "2026-12-18T12:07:41.028Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 66,
+    "postsAfterKeywordFilter": 35,
+    "relevantPosts": 1,
+    "discussionsCreated": 1,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "Claude, GPT": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "linuxdo-3386737",
+      "source": "linuxdo",
+      "sourceUrl": "https://linux.do/t/topic/3386737",
+      "title": "8个月的Claude终于被抬走了",
+      "content": "刚刚在折腾智能家居 HA，然后直接弹出“Your account is on hold”。 一看邮箱就震惊瘫坐了，注册后直接通过AppStore订阅pro，然后直接升级的Max20，上个月让老美过了门户kyc。一直都是真美家宽使用，常年本机TUN 刚刚让muse先申诉了，不过只能回归GPT了 5 posts - 4 participants Read full topic",
+      "author": "77",
+      "createdAt": "2026-12-18T11:52:20.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.85,
+        "supplier": "Claude, GPT",
+        "supplierCategory": "international-provider",
+        "sentiment": "negative",
+        "sentimentConfidence": 0.9,
+        "summary": "用户使用Claude 8个月后账号被封（提示\"Your account is on hold\"），此前通过AppStore订阅Pro并升级到Max20，通过了KYC验证且一直使用美国家宽，目前已提交申诉，暂时只能回归使用GPT。",
+        "topics": [
+          "封号",
+          "订阅",
+          "账号申诉",
+          "Claude Max",
+          "KYC验证",
+          "使用体验"
+        ],
+        "planMentioned": "Claude Pro, Max 20x",
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/541",
+      "analyzedAt": "2026-12-18T12:28:43.589Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/t/3386772.json → 403",
+    "linuxdo: https://linux.do/t/3386762.json → 403",
+    "linuxdo: https://linux.do/t/3386751.json → 403",
+    "linuxdo: https://linux.do/t/3386737.json → 403",
+    "linuxdo: https://linux.do/t/3386736.json → 403",
+    "linuxdo: https://linux.do/t/3386724.json → 403",
+    "linuxdo: https://linux.do/t/3386694.json → 403",
+    "linuxdo: https://linux.do/t/3386685.json → 403",
+    "linuxdo: https://linux.do/t/3386682.json → 403",
+    "linuxdo: https://linux.do/t/3386681.json → 403",
+    "linuxdo: https://linux.do/t/3386680.json → 403",
+    "linuxdo: https://linux.do/t/3386671.json → 403",
+    "analysis failed for v2ex-1265744: The operation was aborted due to timeout"
+  ]
+}
