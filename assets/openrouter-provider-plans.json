@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-18T14:47:38.856Z",
-  "generatedAtBeijing": "2026年12月18日 22:47:38",
-  "sourceGeneratedAt": "2026-12-18T07:45:56.494Z",
-  "sourceGeneratedAtBeijing": "2026年12月18日 15:45:56",
-  "sourceMetricsGeneratedAt": "2026-12-18T14:46:42.229Z",
-  "sourceMetricsGeneratedAtBeijing": "2026年12月18日 22:46:42",
+  "generatedAt": "2026-12-19T13:56:17.876Z",
+  "generatedAtBeijing": "2026年12月19日 21:56:17",
+  "sourceGeneratedAt": "2026-12-19T13:55:22.733Z",
+  "sourceGeneratedAtBeijing": "2026年12月19日 21:55:22",
+  "sourceMetricsGeneratedAt": "2026-12-19T13:55:25.166Z",
+  "sourceMetricsGeneratedAtBeijing": "2026年12月19日 21:55:25",
   "summary": {
     "openrouterProviderCount": 136,
-    "metricsProviderCount": 63,
-    "resolvedMetricsProviderCount": 63,
+    "metricsProviderCount": 65,
+    "resolvedMetricsProviderCount": 65,
     "unresolvedMetricsProviderCount": 0,
     "structuredProviderCount": 6,
     "heuristicProviderCount": 14,
     "providersWithPlans": 20,
-    "pendingCount": 43,
+    "pendingCount": 45,
     "blockedPendingCount": 2,
     "probeConcurrency": 4,
     "probeMaxCandidates": 6
@@ -535,8 +535,8 @@
         },
         {
           "name": "官网价格参考 3",
-          "currentPrice": 54,
-          "currentPriceText": "$54/mo",
+          "currentPrice": 42,
+          "currentPriceText": "$42/mo",
           "originalPrice": null,
           "originalPriceText": null,
           "unit": "月",
@@ -1271,6 +1271,15 @@
       "blocked": false
     },
     {
+      "slug": "dekallm",
+      "openrouterName": "DekaLLM",
+      "providerId": null,
+      "officialWebsiteUrl": "https://docs.cloudeka.ai",
+      "pricingPageUrl": "https://docs.cloudeka.ai",
+      "reason": "官网价格页探测失败：https://docs.cloudeka.ai/pricing: HTTP 404",
+      "blocked": false
+    },
+    {
       "slug": "doubleword",
       "openrouterName": "Doubleword",
       "providerId": null,
@@ -1424,6 +1433,15 @@
       "blocked": false
     },
     {
+      "slug": "ornn",
+      "openrouterName": "Ornn",
+      "providerId": null,
+      "officialWebsiteUrl": "https://ornn.com",
+      "pricingPageUrl": "https://ornn.com",
+      "reason": "官网价格页探测失败：https://ornn.com/pricing: HTTP 404",
+      "blocked": false
+    },
+    {
       "slug": "parasail",
       "openrouterName": "Parasail",
       "providerId": null,
@@ -1492,7 +1510,7 @@
       "providerId": null,
       "officialWebsiteUrl": "https://relace.ai",
       "pricingPageUrl": "https://relace.ai/pricing",
-      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.50 / $0.05 / $2.00）",
+      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.075 / $0.0015 / $0.30）",
       "blocked": false
     },
     {
@@ -1546,7 +1564,7 @@
       "providerId": null,
       "officialWebsiteUrl": "https://www.wafer.ai",
       "pricingPageUrl": "https://www.wafer.ai/pricing",
-      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $638 / $1,450 / $9,744）",
+      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $637.56 / $10）",
       "blocked": false
     },
     {
