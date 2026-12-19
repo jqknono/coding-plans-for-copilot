@@ -1,0 +1,150 @@
+{
+  "date": "2026-12-19",
+  "generatedAt": "2026-12-19T11:37:07.022Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 64,
+    "postsAfterKeywordFilter": 24,
+    "relevantPosts": 3,
+    "discussionsCreated": 3,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "Harness AI": 1,
+      "Claude": 1,
+      "Google": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1265943",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1265943",
+      "title": "限时特惠, CCMAX 0.6x, gemini ultra 0.4x, 满血 0 注入高缓存",
+      "content": "claude 99%缓存, gemini ultra 95%缓存, 全都是满血 0 注入, 不挂梯子即可使用 自研桌面 coding agent 客户端, 下载即用无需手动配置 支持自定义各种插件以及 mcp 新账户内置 2 刀体验金, 无手续费, 在帖子下方留下你的 qq 号或者进入 qq 群联系找售后可以再领取 3 刀体验金 填写邀请码可得 5%返现 qq 交流群: 1136907999 官网: https://www.myharnessai.com/ 支持从第三方客户端一键迁移对话, 项目, 项目提示词, 项目记忆全局记忆, 插件, skill, mcp 支持的客户端如下: dsh, zcode, codex, claude code, antigravity, hermes, cherry studio",
+      "author": "saroochan",
+      "createdAt": "2026-12-19T10:25:37.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.92,
+        "supplier": "Harness AI",
+        "supplierCategory": "international-provider",
+        "sentiment": "positive",
+        "sentimentConfidence": 0.9,
+        "summary": "帖子宣传限时特惠，提供高缓存的 AI coding agent 客户端，附带体验金和返现，鼓励用户加入 QQ 群或访问官网获取优惠。",
+        "topics": [
+          "定价",
+          "体验金",
+          "返现",
+          "高缓存",
+          "满血",
+          "插件",
+          "MCP",
+          "客户端"
+        ],
+        "planMentioned": "CCMAX 0.6x",
+        "language": "zh",
+        "category": "Announcements"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/542",
+      "analyzedAt": "2026-12-19T11:51:43.603Z"
+    },
+    {
+      "id": "v2ex-1265904",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1265904",
+      "title": "有人使用苹果 ID 来支付 Claude 订阅的吗？你们目前都怎么充值的？",
+      "content": "",
+      "author": "dylanyht",
+      "createdAt": "2026-12-19T07:02:41.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.9,
+        "supplier": "Claude",
+        "supplierCategory": "international-provider",
+        "sentiment": "neutral",
+        "sentimentConfidence": 0.9,
+        "summary": "有人询问使用苹果 ID 支付 Claude 订阅的经验以及充值方式。",
+        "topics": [
+          "支付",
+          "充值",
+          "Claude",
+          "订阅"
+        ],
+        "planMentioned": "Claude",
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/543",
+      "analyzedAt": "2026-12-19T11:51:49.660Z"
+    },
+    {
+      "id": "linuxdo-3391511",
+      "source": "linuxdo",
+      "sourceUrl": "https://linux.do/t/topic/3391511",
+      "title": "我已暂时实现Token自由——用不完的Gemini",
+      "content": "10块钱成本，Gemini Token根本用不完，爽爆了 还记得之前土区70多里拉买Google workspace域名吗 这个域名可以直接免费试用gemini team （5x25$） 但远不止与此，它可以免费升级625$一个月的 team Premium（5x125$） 加上我的GPT Pro 100,我真的跑不完Token了 7 posts - 6 participants Read full topic",
+      "author": "Origo",
+      "createdAt": "2026-12-19T11:32:16.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.85,
+        "supplier": "Google",
+        "supplierCategory": "international-provider",
+        "sentiment": "positive",
+        "sentimentConfidence": 0.9,
+        "summary": "作者分享以约10元成本购买土耳其区Google Workspace域名，免费获得Gemini Team（5×$25/月）并可升级Team Premium（5×$125/月），配合GPT Pro实现Token几乎无限使用。",
+        "topics": [
+          "定价",
+          "Gemini",
+          "Google Workspace",
+          "Token",
+          "免费试用",
+          "升级",
+          "土区",
+          "订阅"
+        ],
+        "planMentioned": "Gemini Team, Gemini Team Premium",
+        "language": "zh",
+        "category": "经验分享"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/544",
+      "analyzedAt": "2026-12-19T11:51:56.338Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/t/3391523.json → 403",
+    "linuxdo: https://linux.do/t/3391511.json → 403",
+    "linuxdo: https://linux.do/t/3391456.json → 403",
+    "linuxdo: https://linux.do/t/3391450.json → 403",
+    "linuxdo: https://linux.do/t/3391447.json → 403",
+    "linuxdo: https://linux.do/t/3391443.json → 403",
+    "linuxdo: https://linux.do/t/3391397.json → 403",
+    "linuxdo: https://linux.do/t/3391387.json → 403",
+    "analysis failed for v2ex-1265931: The operation was aborted due to timeout",
+    "analysis failed for v2ex-1265865: The operation was aborted due to timeout"
+  ]
+}
