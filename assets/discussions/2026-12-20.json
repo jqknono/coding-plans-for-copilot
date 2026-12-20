@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-20",
+  "generatedAt": "2026-12-20T11:44:56.034Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 66,
+    "postsAfterKeywordFilter": 26,
+    "relevantPosts": 3,
+    "discussionsCreated": 3,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "OpenAI": 1,
+      "Claude": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1266081",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1266081",
+      "title": "GPT Pro 哪里买？Pockyt 没有货，是不是只能从苹果官网买礼品卡",
+      "content": "GPT 会员，我所知道就这俩靠谱的渠道，以前都是轮着买 后来苹果官网突然一直 404，只能去 Pockyt。最近 Pockyt 也没货了，但是有单独卖 GPT 虚拟卡的，没试过不知道咋样 大家都从哪儿买的呀？",
+      "author": "wangrqt196",
+      "createdAt": "2026-12-20T10:07:14.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.85,
+        "supplier": null,
+        "supplierCategory": "other",
+        "sentiment": "neutral",
+        "sentimentConfidence": 0.8,
+        "summary": "用户询问在哪里可以购买GPT Pro会员，提到Pockyt和苹果官网渠道，询问大家的购买经验。",
+        "topics": [
+          "购买渠道",
+          "GPT Pro",
+          "供应情况",
+          "经验分享"
+        ],
+        "planMentioned": "GPT Pro",
+        "language": "zh",
+        "category": "社区资讯"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/546",
+      "analyzedAt": "2026-12-20T12:03:23.173Z"
+    },
+    {
+      "id": "linuxdo-3395874",
+      "source": "linuxdo",
+      "sourceUrl": "https://linux.do/t/topic/3395874",
+      "title": "完蛋了，这波gpt大规模降智是秋后算账吗",
+      "content": "我是日区正价100pro账号，1个月前用过magie，那时候用的不熟练，真的是误操作在opencode里用过codex额度，用了一天发现后马上停了，然后再也没反代过，之前从来没降智过，这波直接也降智成luna了。 22 posts - 13 participants Read full topic",
+      "author": "dallkk",
+      "createdAt": "2026-12-20T11:17:22.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.7,
+        "supplier": "OpenAI",
+        "supplierCategory": "international-provider",
+        "sentiment": "negative",
+        "sentimentConfidence": 0.9,
+        "summary": "用户反映其日区正价ChatGPT Pro账号因一个月前误操作在opencode中使用了Codex额度并短暂用过反代，如今遭遇GPT大规模降智被降级为luna，担心是OpenAI的秋后算账。",
+        "topics": [
+          "降智",
+          "Codex",
+          "ChatGPT Pro",
+          "订阅",
+          "反代",
+          "opencode"
+        ],
+        "planMentioned": "ChatGPT Pro",
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/547",
+      "analyzedAt": "2026-12-20T12:03:29.194Z"
+    },
+    {
+      "id": "linuxdo-3395852",
+      "source": "linuxdo",
+      "sourceUrl": "https://linux.do/t/topic/3395852",
+      "title": "我的苹果不能订阅 claude",
+      "content": "订阅显示这个，有佬知道咋回事吗？ 8 posts - 4 participants Read full topic",
+      "author": "TARIN SANI",
+      "createdAt": "2026-12-20T11:13:19.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.7,
+        "supplier": "Claude",
+        "supplierCategory": "international-provider",
+        "sentiment": "neutral",
+        "sentimentConfidence": 0.85,
+        "summary": "用户在苹果设备上订阅Claude时遇到订阅失败/显示异常的问题，发帖向社区求助排查原因，帖子共有8条回复、4人参与讨论。",
+        "topics": [
+          "订阅",
+          "故障排查",
+          "Claude",
+          "苹果设备",
+          "支付问题"
+        ],
+        "planMentioned": null,
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/548",
+      "analyzedAt": "2026-12-20T12:03:33.797Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/t/3395924.json → 403",
+    "linuxdo: https://linux.do/t/3395918.json → 403",
+    "linuxdo: https://linux.do/t/3395905.json → 403",
+    "linuxdo: https://linux.do/t/3395893.json → 403",
+    "linuxdo: https://linux.do/t/3395874.json → 403",
+    "linuxdo: https://linux.do/t/3395855.json → 403",
+    "linuxdo: https://linux.do/t/3395852.json → 403",
+    "analysis failed for v2ex-1266065: The operation was aborted due to timeout",
+    "analysis failed for v2ex-1266056: The operation was aborted due to timeout"
+  ]
+}
