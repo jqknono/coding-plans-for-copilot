@@ -37,6 +37,20 @@ export type {
   VendorValidationError,
 } from './configValidation';
 
+export function readStreamTimeouts() {
+  const config = vscode.workspace.getConfiguration('coding-plans');
+  const seconds = (key: string, fallback: number): number => {
+    const value = config.get<unknown>(key);
+    return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : fallback;
+  };
+  return {
+    streamFirstTokenTimeout: seconds('streamFirstTokenTimeout', 180),
+    streamIdleTimeout: seconds('streamIdleTimeout', 120),
+    streamTotalTimeout: seconds('streamTotalTimeout', 600),
+    streamWarningTimeout: seconds('streamWarningTimeout', 180),
+  };
+}
+
 export class ConfigStore implements vscode.Disposable {
   private readonly onDidChangeVendorsEmitter = new vscode.EventEmitter<void>();
   /** 厂商配置和密钥变化事件，与自动发现开关独立。 */

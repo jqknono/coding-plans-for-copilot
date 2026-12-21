@@ -3,7 +3,7 @@ import { ContextUsageState, LastContextUsageSnapshot } from '../contextUsageStat
 import { TerminalIntentStore } from '../terminalIntent/store';
 import { BaseAIProvider, BaseLanguageModel, getCompactErrorMessage } from './baseProvider';
 import { ConfigStore } from '../config/configStore';
-import { isEmptyModelResponseError, RequestValidationError } from './genericProvider';
+import { isEmptyModelResponseError, RequestValidationError, StreamTimeoutError } from './genericProvider';
 import {
   ANTHROPIC_EFFORT_VALUES,
   CHAT_THINKING_EFFORT_VALUES,
@@ -588,6 +588,9 @@ export class LMChatProviderAdapter implements vscode.LanguageModelChatProvider, 
         modelId: model.id,
         error: this.summarizeError(error),
       });
+      if (error instanceof StreamTimeoutError && !token.isCancellationRequested) {
+        return this.stopTurnWithError(progress, error.message);
+      }
       if (error instanceof RequestValidationError && !token.isCancellationRequested) {
         return this.stopTurnWithError(progress, getMessage(error.toolSchema ? 'toolSchemaRejected' : 'requestParametersRejected'));
       }
@@ -597,7 +600,7 @@ export class LMChatProviderAdapter implements vscode.LanguageModelChatProvider, 
 
   private stopTurnWithError(progress: vscode.Progress<vscode.LanguageModelResponsePart>, message: string): void {
     void vscode.window.showErrorMessage(message, { modal: true });
-    // Throwing here would allow the host to retry the same invalid request as a gateway error.
+    // Throwing here would allow the host to replay a timed-out or invalid request as a gateway error.
     progress.report(new vscode.LanguageModelTextPart(message));
   }
 

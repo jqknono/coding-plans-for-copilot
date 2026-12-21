@@ -1,0 +1,91 @@
+import type { readStreamTimeouts } from '../config/configStore';
+import type { StreamDelta } from './genericProviderProtocols';
+
+type StreamTimeouts = ReturnType<typeof readStreamTimeouts>;
+type TimeoutKey = Exclude<keyof StreamTimeouts, 'streamWarningTimeout'>;
+const PROGRESS_INTERVAL_MS = 30_000;
+const SECOND_WARNING_DELAY_SECONDS = 120;
+
+/** One clock per streamed request, including the wait for HTTP headers. */
+export class StreamMonitor {
+  private readonly startedAt = Date.now();
+  private nextProgressAt = this.startedAt + PROGRESS_INTERVAL_MS;
+  private readonly warningSeconds: number[];
+  private timer?: ReturnType<typeof setTimeout>;
+  private firstAt?: number;
+  private lastAt?: number;
+  private thinkingDeltaCount = 0;
+  private textDeltaCount = 0;
+  private toolArgumentDeltaCount = 0;
+  receivedBytes = 0;
+  responseCompleted = false;
+
+  constructor(
+    private readonly limits: StreamTimeouts,
+    private readonly onTimeout: (key: TimeoutKey, seconds: number) => void,
+    private readonly onProgress: () => void,
+    private readonly onWarning: (seconds: number) => void,
+  ) {
+    const first = limits.streamWarningTimeout;
+    this.warningSeconds = first ? [first, first + SECOND_WARNING_DELAY_SECONDS] : [];
+    this.schedule();
+  }
+
+  record(update: StreamDelta): void {
+    if (!update.textDelta && !update.reasoningDelta && !update.toolArgumentDeltas) {
+      return;
+    }
+    if (update.textDelta) { this.textDeltaCount++; }
+    if (update.reasoningDelta) { this.thinkingDeltaCount++; }
+    this.toolArgumentDeltaCount += update.toolArgumentDeltas ?? 0;
+    this.lastAt = Date.now();
+    if (this.firstAt === undefined) {
+      this.firstAt = this.lastAt;
+      // Idle can be shorter than the first-token limit. Later deltas only extend it.
+      this.dispose();
+      this.schedule();
+    }
+  }
+
+  snapshot() {
+    return {
+      durationMs: Date.now() - this.startedAt,
+      firstTokenMs: this.firstAt === undefined ? null : this.firstAt - this.startedAt,
+      lastEffectiveEventAt: this.lastAt === undefined ? null : new Date(this.lastAt).toISOString(),
+      receivedBytes: this.receivedBytes,
+      thinkingDeltaCount: this.thinkingDeltaCount,
+      textDeltaCount: this.textDeltaCount,
+      toolArgumentDeltaCount: this.toolArgumentDeltaCount,
+      responseCompleted: this.responseCompleted,
+    };
+  }
+
+  private schedule(): void {
+    const now = Date.now();
+    const stage = this.firstAt === undefined ? 'streamFirstTokenTimeout' : 'streamIdleTimeout';
+    const stageAt = this.limits[stage] ? (this.lastAt ?? this.startedAt) + this.limits[stage] * 1000 : Infinity;
+    const totalAt = this.limits.streamTotalTimeout ? this.startedAt + this.limits.streamTotalTimeout * 1000 : Infinity;
+    const deadline = Math.min(stageAt, totalAt);
+    if (now >= deadline) {
+      const key = totalAt <= stageAt ? 'streamTotalTimeout' : stage;
+      this.onTimeout(key, this.limits[key]);
+      return;
+    }
+    // A hard deadline takes precedence. A warning replaces a coincident progress log.
+    const elapsed = now - this.startedAt;
+    const warn = this.warningSeconds.length > 0 && elapsed >= this.warningSeconds[0] * 1000;
+    if (warn) {
+      this.onWarning(this.warningSeconds.shift()!);
+    }
+    if (now >= this.nextProgressAt) {
+      if (!warn) { this.onProgress(); }
+      this.nextProgressAt = now + PROGRESS_INTERVAL_MS;
+    }
+    const nextWarningAt = this.startedAt + (this.warningSeconds[0] ?? Infinity) * 1000;
+    this.timer = setTimeout(() => this.schedule(), Math.min(this.nextProgressAt, nextWarningAt, deadline) - now);
+  }
+
+  dispose(): void {
+    clearTimeout(this.timer);
+  }
+}

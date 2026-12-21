@@ -7429,6 +7429,7 @@ function runProtocolStreamTests(protocolsModule: ProtocolsModule): void {
   );
   const finalizedChat = finalizeOpenAIChatStreamState(openAIChatState, () => 'generated_call');
   assert.equal(chatDelta.textDelta, 'hello ');
+  assert.equal(chatDelta.toolArgumentDeltas, 1);
   assert.equal(finalizedChat.content, 'hello world');
   assert.deepEqual(finalizedChat.toolCalls, [
     {
@@ -8057,13 +8058,14 @@ function runProtocolStreamTests(protocolsModule: ProtocolsModule): void {
       name: 'run',
     },
   });
-  applyAnthropicStreamEvent(anthropicState, 'content_block_delta', {
+  const toolDelta = applyAnthropicStreamEvent(anthropicState, 'content_block_delta', {
     index: 1,
     delta: {
       type: 'input_json_delta',
       partial_json: '{"cmd":"npm test"}',
     },
   });
+  assert.equal(toolDelta.toolArgumentDeltas, 1);
   applyAnthropicStreamEvent(anthropicState, 'message_delta', {
     usage: {
       input_tokens: 9,
@@ -9268,6 +9270,172 @@ function runContextBudgetPositiveTests(): void {
   console.log('PASS 纯预算保留默认值、能力上限、独立输出预算与冻结契约');
 }
 
+async function runStreamTimeoutTests(
+  send: (options?: Record<string, unknown>, token?: import('vscode').CancellationToken) => Promise<string[]>,
+  sendNonStreaming: () => Promise<string[]>,
+): Promise<void> {
+  const { mock } = require('node:test') as typeof import('node:test');
+  const { logger } = require('../logging/outputChannelLogger') as typeof import('../logging/outputChannelLogger');
+  const { readStreamTimeouts } = require('../config/configStore') as typeof import('../config/configStore');
+  const original = { fetch: globalThis.fetch, settings: activeState.settings, info: logger.info, warn: logger.warn };
+  const logs: Array<{ message: string; data: Record<string, unknown> }> = [];
+  const flush = () => new Promise<void>((resolve) => setImmediate(resolve));
+  const encoder = new TextEncoder();
+  let signal: AbortSignal;
+  let source: ReadableStreamDefaultController<Uint8Array>;
+  let cancelled = false;
+  let bytes = 0;
+  const push = async (event: string | Record<string, unknown>) => {
+    const chunk = encoder.encode(`${typeof event === 'string' ? event : `data: ${JSON.stringify(event)}`}\n\n`);
+    bytes += chunk.byteLength;
+    source.enqueue(chunk);
+    await flush();
+  };
+  const start = async (settings: Record<string, number>, token?: import('vscode').CancellationToken) => {
+    activeState.settings = settings;
+    logs.length = 0;
+    bytes = 0;
+    cancelled = false;
+    globalThis.fetch = async (_url, init) => {
+      signal = init!.signal!;
+      return new Response(new ReadableStream<Uint8Array>({
+        start(controller) { source = controller; },
+        cancel() { cancelled = true; },
+      }), { headers: { 'content-type': 'text/event-stream' } });
+    };
+    const result = send({}, token);
+    await flush();
+    return { result, signal };
+  };
+  const timeout = () => logs.find((log) => log.message === 'Language model streaming request timed out')?.data;
+  const warnings = () => logs.filter((log) => log.message === 'Language model streaming request still running')
+    .map((log) => log.data.warningSeconds);
+  try {
+    mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 1700000000000 });
+    logger.info = logger.warn = (message, data) => {
+      if (message.startsWith('Language model streaming')) { logs.push({ message, data: data as Record<string, unknown> }); }
+    };
+    activeState.settings = { streamFirstTokenTimeout: -1, streamIdleTimeout: 0.1, streamTotalTimeout: '1', streamWarningTimeout: -1 };
+    assert.deepEqual(readStreamTimeouts(), {
+      streamFirstTokenTimeout: 180, streamIdleTimeout: 120, streamTotalTimeout: 600, streamWarningTimeout: 180,
+    });
+    globalThis.fetch = async (_url, init) => new Promise<Response>((_resolve, reject) => {
+      signal = init!.signal!;
+      signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+    });
+    const headers = send();
+    await flush();
+    mock.timers.tick(179999);
+    assert.equal(timeout(), undefined);
+    mock.timers.tick(1);
+    assert.match((await headers).join(''), /streamFirstTokenTimeout|first output|首个有效输出/);
+    assert.deepEqual(warnings(), [], '首输出硬超时优先于同一时刻的软提醒');
+    assert.equal(timeout()?.durationMs, 180000);
+    assert.equal(timeout()?.firstTokenMs, null);
+    assert.equal(timeout()?.receivedBytes, 0);
+
+    const first = await start({ streamFirstTokenTimeout: 3, streamIdleTimeout: 1, streamTotalTimeout: 0 });
+    mock.timers.tick(2000);
+    await push(': heartbeat');
+    await push({ type: 'response.created' });
+    await push({ type: 'response.output_text.delta', delta: '' });
+    mock.timers.tick(1000);
+    assert.match((await first.result).join(''), /streamFirstTokenTimeout|first output|首个有效输出/);
+    assert.ok(first.signal.aborted && cancelled);
+    assert.equal(timeout()?.timeout, 'streamFirstTokenTimeout');
+    assert.equal(timeout()?.receivedBytes, bytes);
+
+    const idle = await start({ streamFirstTokenTimeout: 0, streamIdleTimeout: 3, streamTotalTimeout: 0 });
+    mock.timers.tick(5000);
+    await push({ type: 'response.reasoning_summary_text.delta', delta: 'private thinking' });
+    mock.timers.tick(2000);
+    await push({ type: 'response.output_text.delta', delta: '正文' });
+    mock.timers.tick(2000);
+    await push({ type: 'response.function_call_arguments.delta', item_id: 'it', delta: 'private argument' });
+    const lastOutput = new Date().toISOString();
+    mock.timers.tick(2999);
+    await push(': ping');
+    assert.equal(idle.signal.aborted, false);
+    mock.timers.tick(1);
+    const idleParts = await idle.result;
+    assert.equal(idleParts[0], '正文');
+    assert.match(idleParts[1], /streamIdleTimeout|without new output|未收到新的有效输出/);
+    assert.equal(timeout()?.timeout, 'streamIdleTimeout');
+    assert.equal(timeout()?.durationMs, 12000);
+    assert.equal(timeout()?.firstTokenMs, 5000);
+    assert.equal(timeout()?.lastEffectiveEventAt, lastOutput);
+    assert.equal(timeout()?.receivedBytes, bytes);
+    assert.equal(timeout()?.thinkingDeltaCount, 1);
+    assert.equal(timeout()?.textDeltaCount, 1);
+    assert.equal(timeout()?.toolArgumentDeltaCount, 1);
+    assert.equal(timeout()?.responseCompleted, false);
+    assert.doesNotMatch(JSON.stringify(logs), /private thinking|private argument|正文/);
+
+    const total = await start({});
+    for (let seconds = 60; seconds < 600; seconds += 60) {
+      mock.timers.tick(60000);
+      assert.deepEqual(warnings(), [180, 300].filter((threshold) => threshold <= seconds));
+      await push({ type: 'response.output_text.delta', delta: 'next' });
+    }
+    assert.ok(logs.some((entry) => entry.message === 'Language model streaming progress'));
+    mock.timers.tick(59999);
+    assert.equal(total.signal.aborted, false);
+    mock.timers.tick(1);
+    const totalParts = await total.result;
+    assert.equal(totalParts.length, 10, '九次输出后追加超时提示，正常结束本轮而不抛错');
+    assert.match(totalParts[9], /streamTotalTimeout|total time limit|总时限/);
+    assert.ok(total.signal.aborted && cancelled);
+    assert.equal(timeout()?.timeout, 'streamTotalTimeout');
+    assert.equal(timeout()?.durationMs, 600000);
+    assert.equal(timeout()?.textDeltaCount, 9);
+
+    const slow = await start({ streamWarningTimeout: 2, streamFirstTokenTimeout: 0 });
+    mock.timers.tick(2000);
+    assert.deepEqual(warnings(), [2]);
+    mock.timers.tick(120000);
+    assert.deepEqual(warnings(), [2, 122]);
+    await push({ type: 'response.output_text.delta', delta: 'slow-ok' });
+    await push('data: [DONE]');
+    assert.deepEqual(await slow.result, ['slow-ok']);
+    assert.equal(slow.signal.aborted, false);
+
+    const done = await start({ streamFirstTokenTimeout: 0, streamIdleTimeout: 0, streamTotalTimeout: 0, streamWarningTimeout: 0 });
+    mock.timers.tick(601000);
+    assert.deepEqual(warnings(), []);
+    await push({ type: 'response.output_text.delta', delta: 'ok' });
+    await push({ type: 'response.completed', response: { id: 'response-ok', output: [] } });
+    assert.deepEqual(await done.result, ['ok']);
+    assert.ok(cancelled, '完成事件后释放未关闭的响应流');
+    assert.equal(logs.find((l) => l.message.endsWith('response completed'))?.data.responseCompleted, true);
+    const count = logs.length;
+    mock.timers.tick(301000);
+    assert.equal(logs.length, count, '请求结束后不再记录进度');
+
+    const cancellation = new FakeEventEmitter<void>();
+    const stopped = await start({}, { isCancellationRequested: false, onCancellationRequested: cancellation.event } as never);
+    const stoppedError = assert.rejects(stopped.result, /requestCancelled|cancelled|已取消/i);
+    cancellation.fire();
+    await stoppedError;
+    mock.timers.tick(301000);
+    assert.equal(timeout(), undefined);
+    assert.ok(stopped.signal.aborted && cancelled);
+
+    globalThis.fetch = async (_url, init) => {
+      mock.timers.tick(601000);
+      assert.equal(init?.signal?.aborted, false);
+      return new Response(JSON.stringify({ output_text: 'non-stream' }));
+    };
+    assert.deepEqual(await sendNonStreaming(), ['non-stream']);
+    console.log('PASS 流式首输出、空闲、总时限、进度诊断、取消及非流式隔离');
+  } finally {
+    mock.timers.reset();
+    activeState.settings = original.settings;
+    globalThis.fetch = original.fetch;
+    logger.info = original.info;
+    logger.warn = original.warn;
+  }
+}
+
 /** 通过真实 provider 和协议响应验证 adapter 的请求边界。 */
 async function runLMChatProviderAdapterContextEndToEndTests(
   genericProviderModule: GenericProviderModule,
@@ -9314,14 +9482,14 @@ async function runLMChatProviderAdapterContextEndToEndTests(
       vendor, provider, usageState, model,
       keyReads: () => keyReads,
       rotateKey: () => { apiKey = 'refreshed-test-key'; },
-      async send(options: Record<string, unknown> = {}): Promise<string[]> {
+      async send(options: Record<string, unknown> = {}, token?: import('vscode').CancellationToken): Promise<string[]> {
         parts.length = 0;
         await adapter.provideLanguageModelChatResponse(
           { id: model.id, name: model.name } as never,
           [{ role: vscode.LanguageModelChatMessageRole.User, name: undefined, content: [new vscode.LanguageModelTextPart('你好')] }],
           options as never,
           { report: (part) => { if (part instanceof vscode.LanguageModelTextPart) { parts.push(part.value); } } },
-          { isCancellationRequested: false, onCancellationRequested: () => new vscode.Disposable(() => {}) },
+          token ?? { isCancellationRequested: false, onCancellationRequested: () => new vscode.Disposable(() => {}) },
         );
         return [...parts];
       },
@@ -9396,6 +9564,12 @@ async function runLMChatProviderAdapterContextEndToEndTests(
       assert.deepEqual(streamFlags, [true, true], '同一模型断流后下一次请求仍使用流式');
       console.log('PASS responses 断流仅影响当前请求');
     } finally { responses.dispose(); }
+
+    const timed = await createHarness('responses', true);
+    const untimed = await createHarness('responses', false);
+    try {
+      await runStreamTimeoutTests(timed.send, untimed.send);
+    } finally { timed.dispose(); untimed.dispose(); }
 
     for (const apiStyle of ['chat-completions', 'responses', 'messages'] as const) {
       const harness = await createHarness(apiStyle);

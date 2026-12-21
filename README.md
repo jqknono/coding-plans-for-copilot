@@ -288,6 +288,8 @@ If the host reports `Failed to load skill`, Coding Plans shows an error and ends
 
 If the provider rejects request parameters or a tool schema, the extension shows a dialog and ends the turn with a message instead of triggering host retries. Check **Output → Coding Plans** for details. Responses strict mode also closes nullable objects and nested object schemas. For tools requiring arbitrary object keys, set `strictMode` to `false` on the vendor.
 
+For streaming diagnostics, set `coding-plans.logLevel` to `info` and open **Output → Coding Plans**. Every 30 seconds and at completion, progress logs show elapsed time, time to first output, last output time, received bytes, thinking/text/tool argument delta counts and whether `response.completed` arrived. Timeout warnings include the same metrics at the default `warn` level. These metrics exclude response content.
+
 `Coding Plans` uses VS Code's native log channel. `coding-plans.logLevel` synchronizes the channel's native level, and Set Log Level in the Output panel can temporarily override it. At `Trace`, the first 1,000 characters of each system/user/assistant message are logged and may contain sensitive context; tool content and image data are excluded from this preview.
 
 Commit-message generation and model selection report results, warnings, and errors in **Output → Coding Plans** (the extension log channel). Generation progress appears in the status bar and is recorded in the same log channel. Set `coding-plans.logLevel` to `info` to include results and progress; the default `warn` level includes warnings and errors. Status-bar progress has no notification Cancel button.
@@ -296,6 +298,10 @@ Commit-message generation and model selection report results, warnings, and erro
 | --- | --- | --- | --- |
 | `coding-plans.locale` | `string` | Empty | Accepts empty, `zh-CN`, or `en-US`. Adds a system instruction for natural-language responses and emitted reasoning/thinking; empty follows the request. |
 | `coding-plans.logLevel` | `string` | `warn` | Sets the native channel level: `trace` / `debug` / `info` / `warn` / `error` / `off`; only `trace` logs request message content previews. |
+| `coding-plans.streamFirstTokenTimeout` | `integer` | `180` | Seconds from starting a streaming request to the first non-empty text, thinking or tool argument delta, including the wait for headers. `0` disables this limit. |
+| `coding-plans.streamIdleTimeout` | `integer` | `120` | Seconds allowed between those outputs after the first one. Heartbeats do not reset the timer. `0` disables this limit. |
+| `coding-plans.streamTotalTimeout` | `integer` | `600` | Maximum seconds per streaming model request, even with continuous output. `0` disables this limit. Local timeouts report the reason and end the turn instead of raising a retryable error. |
+| `coding-plans.streamWarningTimeout` | `integer` | `180` | Log a warning at this many seconds and again 120 seconds later (defaults: 180 and 300 s). Neither stops the request. `0` disables both warnings. |
 | `coding-plans.autoRefreshModels` | `boolean` | `false` | Controls automatic picker synchronization and empty-query refresh. Local configuration still rebuilds immediately when disabled; remote discovery uses the manual update command. |
 | `coding-plans.maxContextWindowOverride` | `0` or `integer ≥ 2` | `0` | Window-level override for the total context capability advertised by every Coding Plans model. `0` uses each model's declared capability. Positive overrides constrain plugin budgets but cannot increase upstream capacity. |
 | `coding-plans.terminalIntent.enabled` | `boolean` | `true` | Show the Terminal Intent panel and capture `run_in_terminal` `explanation` and `goal` values. |

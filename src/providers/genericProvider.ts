@@ -13,7 +13,8 @@ import {
   getCompactErrorMessage,
   normalizeHttpBaseUrl,
 } from './baseProvider';
-import { ConfigStore, VendorApiStyle, VendorAuthType, VendorConfig, VendorModelConfig } from '../config/configStore';
+import { ConfigStore, readStreamTimeouts, VendorApiStyle, VendorAuthType, VendorConfig, VendorModelConfig } from '../config/configStore';
+import { StreamMonitor } from './streamMonitor';
 import {
   ANTHROPIC_EFFORT_VALUES,
   AnthropicEffort,
@@ -94,6 +95,8 @@ import type { ModelLimits, ResolvedModelBudget } from './contextBudget';
 interface RequestLifetime {
   signal: AbortSignal;
   streaming: boolean;
+  monitor?: StreamMonitor;
+  timeoutError?: vscode.LanguageModelError;
   dispose(): void;
 }
 
@@ -183,6 +186,9 @@ interface StreamingCompletionResult {
   responseId?: string;
   streamedReasoning?: boolean;
 }
+
+/** Only local hard deadlines stop the chat turn; upstream timeouts keep their error policy. */
+export class StreamTimeoutError extends vscode.LanguageModelError {}
 
 export class RequestValidationError extends vscode.LanguageModelError {
   constructor(message: string, readonly toolSchema: boolean) {
@@ -760,7 +766,10 @@ export class GenericAIProvider extends BaseAIProvider {
     const lifetime: RequestLifetime = {
       signal: controller.signal,
       streaming: false,
-      dispose: () => cancellation?.dispose(),
+      dispose: () => {
+        lifetime.monitor?.dispose();
+        cancellation?.dispose();
+      },
     };
     request.lifetime = lifetime;
     try {
@@ -787,6 +796,22 @@ export class GenericAIProvider extends BaseAIProvider {
         request: requestSummary,
       });
 
+      if (this.isStreamingAllowed(request)) {
+        lifetime.monitor = new StreamMonitor(readStreamTimeouts(), (key, seconds) => {
+          if (controller.signal.aborted) { return; }
+          lifetime.timeoutError = new StreamTimeoutError(getMessage(key, seconds));
+          logger.warn('Language model streaming request timed out', {
+            ...trace, timeout: key, timeoutSeconds: seconds, ...lifetime.monitor?.snapshot(),
+          });
+          controller.abort(lifetime.timeoutError);
+        }, () => {
+          logger.info('Language model streaming progress', { ...trace, ...lifetime.monitor?.snapshot() });
+        }, (warningSeconds) => {
+          logger.warn('Language model streaming request still running', {
+            ...trace, warningSeconds, ...lifetime.monitor?.snapshot(),
+          });
+        });
+      }
       const result = await (mapping.apiStyle === 'messages'
         ? this.sendAnthropicRequest(request, mapping.vendor, mapping.modelName, baseUrl, apiKey, trace)
         : mapping.apiStyle === 'responses'
@@ -796,7 +821,7 @@ export class GenericAIProvider extends BaseAIProvider {
       return result;
     } catch (error) {
       if (controller.signal.aborted) {
-        throw new vscode.LanguageModelError(getMessage('requestCancelled'));
+        throw lifetime.timeoutError ?? new vscode.LanguageModelError(getMessage('requestCancelled'));
       }
       throw error;
     } finally {
@@ -1528,7 +1553,7 @@ export class GenericAIProvider extends BaseAIProvider {
           async (queue) => {
             const state = createOpenAIChatStreamState();
             let streamedReasoning = false;
-            for await (const event of this.readSseEvents(response)) {
+            for await (const event of this.readSseEvents(response, request.lifetime)) {
               if (event.data === '[DONE]') {
                 break;
               }
@@ -1538,6 +1563,7 @@ export class GenericAIProvider extends BaseAIProvider {
               }
               this.checkResponseError(chunk, event.event);
               const update = applyOpenAIChatStreamChunk(state, chunk, () => this.generateToolCallId());
+              request.lifetime?.monitor?.record(update);
               if (this.enqueueStreamContent(queue, update)) {
                 streamedReasoning = true;
               }
@@ -1677,7 +1703,7 @@ export class GenericAIProvider extends BaseAIProvider {
           async (queue) => {
             const state = createOpenAIResponsesStreamState();
             let streamedReasoning = false;
-            for await (const event of this.readSseEvents(response)) {
+            for await (const event of this.readSseEvents(response, request.lifetime)) {
               if (event.data === '[DONE]') {
                 break;
               }
@@ -1689,8 +1715,14 @@ export class GenericAIProvider extends BaseAIProvider {
               const update = applyOpenAIResponsesStreamEvent(state, event.event, streamEvent, () =>
                 this.generateToolCallId(),
               );
+              const monitor = request.lifetime?.monitor;
+              monitor?.record(update);
               if (this.enqueueStreamContent(queue, update)) {
                 streamedReasoning = true;
+              }
+              if ((event.event || streamEvent.type) === 'response.completed') {
+                if (monitor) { monitor.responseCompleted = true; }
+                break;
               }
             }
             const finalized = finalizeOpenAIResponsesStreamState(state, () => this.generateToolCallId());
@@ -1862,7 +1894,7 @@ export class GenericAIProvider extends BaseAIProvider {
             const state = createAnthropicStreamState();
             const streamEventSummaries: Array<Record<string, unknown>> = [];
             let streamedReasoning = false;
-            for await (const event of this.readSseEvents(response)) {
+            for await (const event of this.readSseEvents(response, request.lifetime)) {
               if (event.data === '[DONE]') {
                 break;
               }
@@ -1886,9 +1918,11 @@ export class GenericAIProvider extends BaseAIProvider {
                 throw this.toProviderError(this.buildAnthropicStreamError(streamEvent));
               }
               const update = applyAnthropicStreamEvent(state, event.event, streamEvent);
+              request.lifetime?.monitor?.record(update);
               if (this.enqueueStreamContent(queue, update)) {
                 streamedReasoning = true;
               }
+              if ((event.event || streamEvent.type) === 'message_stop') { break; }
             }
             const finalized = finalizeAnthropicStreamState(state, () => this.generateToolCallId());
             logger.info('messages stream thinking summary', {
@@ -2995,6 +3029,7 @@ export class GenericAIProvider extends BaseAIProvider {
         provider.logModelTokenUsage(request, vendor, modelName, normalizedUsage);
         logger.info('Language model streaming response completed', {
           ...trace,
+          ...request.lifetime?.monitor?.snapshot(),
           responseId: finalized.responseId,
           contentLength: finalized.content.length,
           reasoningContentLength: finalized.reasoningContent?.length ?? 0,
@@ -3008,11 +3043,12 @@ export class GenericAIProvider extends BaseAIProvider {
         return finalized;
       } catch (error) {
         const providerError = request.lifetime?.signal.aborted
-          ? new vscode.LanguageModelError(getMessage('requestCancelled'))
+          ? request.lifetime.timeoutError ?? new vscode.LanguageModelError(getMessage('requestCancelled'))
           : error instanceof vscode.LanguageModelError ? error : provider.toProviderError(error);
         logger.error('Language model streaming response failed', {
           ...trace,
-          error: provider.summarizeError(error),
+          ...request.lifetime?.monitor?.snapshot(),
+          error: provider.summarizeError(request.lifetime?.timeoutError ?? error),
         });
         queue.fail(providerError);
         throw providerError;
@@ -3147,17 +3183,35 @@ export class GenericAIProvider extends BaseAIProvider {
     };
   }
 
-  private async *readSseEvents(response: Response): AsyncIterable<ParsedSseEvent> {
+  private async *readSseEvents(response: Response, lifetime?: RequestLifetime): AsyncIterable<ParsedSseEvent> {
     if (!response.body) {
       return;
     }
 
     const reader = response.body.getReader();
+    const cancel = () => { void reader.cancel().catch(() => undefined); };
+    lifetime?.signal.addEventListener('abort', cancel, { once: true });
+    try {
+      lifetime?.signal.throwIfAborted();
+      yield* this.parseSseBody(reader, lifetime);
+    } finally {
+      lifetime?.signal.removeEventListener('abort', cancel);
+      cancel();
+      reader.releaseLock();
+    }
+  }
+
+  private async *parseSseBody(
+    reader: ReadableStreamDefaultReader<Uint8Array>,
+    lifetime?: RequestLifetime,
+  ): AsyncIterable<ParsedSseEvent> {
     const decoder = new TextDecoder();
     let buffer = '';
 
     while (true) {
       const { value, done } = await reader.read();
+      lifetime?.signal.throwIfAborted();
+      if (value && lifetime?.monitor) { lifetime.monitor.receivedBytes += value.byteLength; }
       buffer += decoder.decode(value ?? new Uint8Array(), { stream: !done });
 
       while (true) {

@@ -1,5 +1,9 @@
 {
   "displayName": "编码套餐 for Copilot",
+  "configuration.coding-plans.streamFirstTokenTimeout.description": "等待首个正文、思考或工具参数输出的秒数，包含等待响应头的时间。设为 0 关闭此限制。",
+  "configuration.coding-plans.streamIdleTimeout.description": "首次输出后允许的最长有效输出间隔（秒）。心跳不重置计时。设为 0 关闭此限制。",
+  "configuration.coding-plans.streamTotalTimeout.description": "单次流式模型请求的最长持续时间（秒），即使持续输出也生效。设为 0 关闭此限制。",
+  "configuration.coding-plans.streamWarningTimeout.description": "流式请求达到指定秒数时记录警告，120 秒后再提醒一次，不中断生成。设为 0 关闭两次提醒。",
   "description": "通过配置的供应商资料接入 AI 模型套餐。",
   "commands.coding-plans.manage.title": "管理编码套餐配置",
   "commands.coding-plans.refreshModels.title": "刷新编码套餐模型列表",

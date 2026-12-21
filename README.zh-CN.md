@@ -283,6 +283,8 @@ code --install-extension techfetch-dev.coding-plans-for-copilot
 
 供应商拒绝请求参数或工具参数结构时，插件会弹窗并以文本提示结束本轮，避免宿主重复请求。详情见 **输出 → Coding Plans**。Responses 严格模式也会限制可空对象与嵌套对象，只允许已声明的字段；工具需要任意动态键时，请将该供应商的 `strictMode` 设为 `false`。
 
+将 `coding-plans.logLevel` 设为 `info`，在 **输出 → Coding Plans** 查看流式诊断。每 30 秒及完成时记录请求耗时、首个有效输出耗时、最后有效输出时间、接收字节数、思考/正文/工具参数增量次数，以及是否收到 `response.completed`。默认 `warn` 级别也可在超时警告中查看这些指标，指标不包含响应正文。
+
 `Coding Plans` 输出使用 VS Code 原生日志通道；`coding-plans.logLevel` 会同步设置该通道的原生日志等级，也可通过输出面板中的 Set Log Level 临时调整。设为 `Trace` 时，请求中的 system/user/assistant 文本会分别记录前 1000 个字符，可能包含敏感上下文；tool 内容和图片数据不会写入该预览。
 
 提交消息生成与模型选择的结果、警告和错误统一记录在 **输出（Output）→ Coding Plans** 日志通道；生成进度显示在状态栏，并写入同一日志通道。将 `coding-plans.logLevel` 设为 `info` 可查看结果和进度，默认 `warn` 级别记录警告和错误。状态栏进度不提供通知中的取消按钮。
@@ -291,6 +293,10 @@ code --install-extension techfetch-dev.coding-plans-for-copilot
 | --- | --- | --- | --- |
 | `coding-plans.locale` | `string` | 空 | 允许空值、`zh-CN`、`en-US`；通过 system 指令指定自然语言响应和模型输出的 reasoning/thinking 语言，留空时跟随请求。 |
 | `coding-plans.logLevel` | `string` | `warn` | 设置原生通道等级：`trace` / `debug` / `info` / `warn` / `error` / `off`；只有 `trace` 记录请求消息内容预览。 |
+| `coding-plans.streamFirstTokenTimeout` | `integer` | `180` | 从发起流式请求到首个非空正文、思考或工具参数增量的最长等待秒数，含等待响应头。`0` 关闭此限制。 |
+| `coding-plans.streamIdleTimeout` | `integer` | `120` | 首次有效输出后，两次有效输出之间允许的最长秒数。心跳不重置计时。`0` 关闭此限制。 |
+| `coding-plans.streamTotalTimeout` | `integer` | `600` | 每次流式模型请求的总时限（秒），持续输出也不延长。`0` 关闭此限制。插件主动超时会报告原因并结束本轮，不向宿主抛出可重试错误。 |
+| `coding-plans.streamWarningTimeout` | `integer` | `180` | 达到指定秒数时记录警告，120 秒后再提醒一次（默认第 180、300 秒），不打断生成。`0` 关闭两次提醒。 |
 | `coding-plans.autoRefreshModels` | `boolean` | `false` | 控制自动模型选择器同步及空查询刷新。关闭后，本地配置仍即时重建生效；远端发现使用手动更新命令。 |
 | `coding-plans.maxContextWindowOverride` | `0` 或 `integer ≥ 2` | `0` | 窗口级总上下文能力覆盖，作用于所有 Coding Plans 模型。`0` 使用模型声明值；正数覆盖会约束插件预算，但无法提高上游真实容量。 |
 | `coding-plans.terminalIntent.enabled` | `boolean` | `true` | 控制是否显示 Terminal Intent 面板，并采集 `run_in_terminal` 的 `explanation` 与 `goal`。 |

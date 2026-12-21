@@ -545,9 +545,10 @@ export function applyOpenAIChatStreamChunk(
   state: OpenAIChatStreamState,
   chunk: OpenAIChatStreamChunk,
   generateToolCallId: GenerateToolCallId,
-): { textDelta: string; reasoningDelta: string } & StreamThinkingIdentity {
+): StreamDelta & { reasoningDelta: string } {
   let textDelta = '';
   let reasoningDelta = '';
+  let toolArgumentDeltas = 0;
   if (typeof chunk.id === 'string' && chunk.id.trim().length > 0) {
     state.responseId = chunk.id;
   }
@@ -597,6 +598,7 @@ export function applyOpenAIChatStreamChunk(
       const functionArguments = toolCall.function?.arguments;
       if (typeof functionArguments === 'string' && functionArguments.length > 0) {
         existing.arguments += functionArguments;
+        toolArgumentDeltas++;
       }
       state.toolCalls.set(toolIndex, existing);
     }
@@ -621,6 +623,7 @@ export function applyOpenAIChatStreamChunk(
   return {
     textDelta,
     reasoningDelta,
+    ...(toolArgumentDeltas ? { toolArgumentDeltas } : {}),
     ...(reasoningDelta.length > 0 ? { thinkingId: ensureOpenAIChatReasoningSequenceId(state) } : {}),
   };
 }
@@ -659,9 +662,13 @@ export function createOpenAIResponsesStreamState(): OpenAIResponsesStreamState {
   };
 }
 
-/** 同一次流式请求中属于同一段思考的增量共享此标识，供宿主合并呈现。 */
-export interface StreamThinkingIdentity {
+export interface StreamDelta {
+  textDelta: string;
+  reasoningDelta?: string;
+  /** 同一段思考的增量共享标识，供宿主合并呈现。 */
   thinkingId?: string;
+  /** 一个 Chat Completions 分片可能同时携带多个工具的参数。 */
+  toolArgumentDeltas?: number;
 }
 
 function ensureOpenAIChatReasoningSequenceId(state: OpenAIChatStreamState): string {
@@ -824,7 +831,7 @@ export function applyOpenAIResponsesStreamEvent(
   eventType: string | undefined,
   payload: OpenAIResponsesStreamEvent,
   generateToolCallId: GenerateToolCallId,
-): { textDelta: string; reasoningDelta?: string } & StreamThinkingIdentity {
+): StreamDelta {
   const resolvedEventType = eventType || payload.type;
   let textDelta = '';
 
@@ -906,6 +913,7 @@ export function applyOpenAIResponsesStreamEvent(
     }
     if (typeof payload.delta === 'string' && payload.delta.length > 0) {
       toolCall.arguments += payload.delta;
+      return { textDelta, toolArgumentDeltas: 1 };
     }
     return { textDelta };
   }
@@ -1021,7 +1029,7 @@ export function applyAnthropicStreamEvent(
   state: AnthropicStreamState,
   eventType: string | undefined,
   payload: AnthropicStreamEvent,
-): { textDelta: string; reasoningDelta?: string; thinkingId?: string; completedThinking?: ChatThinkingBlock } {
+): StreamDelta & { completedThinking?: ChatThinkingBlock } {
   const resolvedEventType = eventType || payload.type;
   let textDelta = '';
 
@@ -1129,8 +1137,9 @@ export function applyAnthropicStreamEvent(
       block.signature = `${block.signature ?? ''}${payload.delta.signature}`;
     }
 
-    if (payload.delta?.type === 'input_json_delta' && typeof payload.delta.partial_json === 'string') {
+    if (payload.delta?.type === 'input_json_delta' && typeof payload.delta.partial_json === 'string' && payload.delta.partial_json) {
       block.inputJson += payload.delta.partial_json;
+      return { textDelta, toolArgumentDeltas: 1 };
     }
     return { textDelta };
   }

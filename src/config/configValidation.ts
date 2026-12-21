@@ -128,6 +128,10 @@ const rootRule = object({
   logLevel: enumeration('trace', 'debug', 'info', 'warn', 'error', 'off'),
   locale: enumeration('', 'zh-CN', 'en-US'),
   autoRefreshModels: boolean,
+  streamFirstTokenTimeout: integer(0),
+  streamIdleTimeout: integer(0),
+  streamTotalTimeout: integer(0),
+  streamWarningTimeout: integer(0),
   maxContextWindowOverride: zeroOrInteger(2),
   terminalIntent: object({ enabled: boolean, maxEntries: integer(1) }),
   commitMessage: object({
