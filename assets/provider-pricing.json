@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T08:25:03.820Z",
+  "updatedAt": "2026-12-21T17:40:44.661Z",
   "providers": [
     {
       "provider": "aliyun-ai",
@@ -1952,8 +1952,12 @@
             "高峰期专属资源优先保障"
           ]
         }
-      ]
+      ],
+      "staleReason": "最近一次抓取解析失败，当前展示的是上次成功抓取结果，可能信息已过时。",
+      "staleFailure": "zhipu-ai: Playwright parse failed: page.goto: Timeout 20000ms exceeded. Call log: - navigating to \"https://bigmodel.cn/glm-coding\", waiting until \"commit\" ; Pure JS parse failed: fetch failed; Legacy JS parse failed: fetch failed"
     }
   ],
-  "failures": []
+  "failures": [
+    "zhipu-ai: Playwright parse failed: page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://bigmodel.cn/glm-coding\", waiting until \"commit\"\n; Pure JS parse failed: fetch failed; Legacy JS parse failed: fetch failed"
+  ]
 }
