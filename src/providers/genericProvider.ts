@@ -113,7 +113,6 @@ interface GenericChatRequest {
   budget: ResolvedModelBudget;
   modelSnapshot: BaseLanguageModel;
   configuredModel?: VendorModelConfig;
-  streamingAllowed?: boolean;
   lifetime?: RequestLifetime;
 }
 
@@ -330,7 +329,6 @@ export class GenericAIProvider extends BaseAIProvider {
   private modelVendorMap = new Map<string, ModelVendorMapping>();
   private readonly requestContexts = new WeakMap<vscode.LanguageModelChatRequestOptions, CapturedRequestContext>();
   private readonly vendorDiscoveryState = new Map<string, VendorDiscoveryState>();
-  private readonly disabledStreamingModelIds = new Set<string>();
   private readonly emptyOpenAIChatPromptedModelKeys = new Set<string>();
   private refreshModelsInFlight: Promise<void> | undefined;
   private refreshModelsPending = false;
@@ -736,7 +734,6 @@ export class GenericAIProvider extends BaseAIProvider {
       capabilities: { ...modelSnapshot.capabilities },
       budget: input.budget ?? resolveRequestBudget(modelSnapshot.contextBudget, options?.modelOptions?.contextSize),
       configuredModel: context.configuredModel,
-      streamingAllowed: modelSnapshot.streaming !== false && !this.isStreamingDisabledForSession(input.modelId),
     };
 
     const baseUrl = normalizeHttpBaseUrl(mapping.vendor.baseUrl);
@@ -2681,25 +2678,8 @@ export class GenericAIProvider extends BaseAIProvider {
     };
   }
 
-  private isStreamingDisabledForSession(modelId: string): boolean {
-    return this.disabledStreamingModelIds.has(modelId);
-  }
-
   private isStreamingAllowed(request: GenericChatRequest): boolean {
-    return request.streamingAllowed ?? request.modelSnapshot.streaming !== false;
-  }
-
-  private disableStreamingForSession(modelId: string, reason: string, trace?: RequestTraceContext): void {
-    if (this.disabledStreamingModelIds.has(modelId)) {
-      return;
-    }
-
-    this.disabledStreamingModelIds.add(modelId);
-    logger.warn('Disabled streaming for current session', {
-      ...trace,
-      modelId,
-      reason,
-    });
+    return request.modelSnapshot.streaming !== false;
   }
 
   private isAnthropicErrorStreamEvent(eventType: string | undefined, payload: AnthropicStreamEvent): boolean {
@@ -3030,9 +3010,6 @@ export class GenericAIProvider extends BaseAIProvider {
         const providerError = request.lifetime?.signal.aborted
           ? new vscode.LanguageModelError(getMessage('requestCancelled'))
           : error instanceof vscode.LanguageModelError ? error : provider.toProviderError(error);
-        if (!request.lifetime?.signal.aborted && !provider.isAbortError(error) && !(providerError instanceof RequestValidationError)) {
-          provider.disableStreamingForSession(request.modelId, `${protocol}_stream_error`, trace);
-        }
         logger.error('Language model streaming response failed', {
           ...trace,
           error: provider.summarizeError(error),

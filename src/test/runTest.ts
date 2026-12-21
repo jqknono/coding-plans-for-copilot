@@ -195,7 +195,17 @@ function createVscodeMock() {
     constructor(public readonly response: unknown[]) {}
   }
 
-  class FakeLanguageModelError extends Error {}
+  class FakeLanguageModelError extends Error {
+    constructor(message?: string, public readonly code?: string) {
+      super(message);
+    }
+
+    /* eslint-disable @typescript-eslint/naming-convention -- Match VS Code's LanguageModelError factory names. */
+    static Blocked(message?: string) { return new FakeLanguageModelError(message, 'Blocked'); }
+    static NoPermissions(message?: string) { return new FakeLanguageModelError(message, 'NoPermissions'); }
+    static NotFound(message?: string) { return new FakeLanguageModelError(message, 'NotFound'); }
+    /* eslint-enable @typescript-eslint/naming-convention */
+  }
 
   return {
     EventEmitter: FakeEventEmitter,
@@ -6562,9 +6572,8 @@ async function runGenericProviderAnthropicStreamErrorEventTests(
         return true;
       },
     );
-    assert.equal(payloads[0]?.stream, true);
-    assert.equal(payloads[1]?.stream, false);
-    console.log('PASS anthropic 流式 error 事件后当前会话会持续使用非流式');
+    assert.deepEqual(payloads.map((payload) => payload.stream), [true, true]);
+    console.log('PASS anthropic 流式 error 事件后下一次请求仍默认使用流式');
   } finally {
     globalThis.fetch = originalFetch;
     provider.dispose();
@@ -9352,7 +9361,7 @@ async function runLMChatProviderAdapterContextEndToEndTests(
         assert.equal(request.headers.get('x-api-key'), null, '重试沿用入口认证方式');
         assert.equal(request.body.max_tokens, 64000);
       }
-      assert.deepEqual(requests.map((request) => request.body.stream), [true, false], '空流后沿用会话降级策略完成重试');
+      assert.deepEqual(requests.map((request) => request.body.stream), [true, true], '空流重试沿用入口流式配置');
       // 刷新也读取凭据；重试只复用入口读取结果。
       assert.equal(retry.keyReads() - keyReadsBefore, 2, '入口请求与配置刷新各读取一次凭据');
       const snapshot = retry.usageState.getSnapshot()!;
@@ -9367,6 +9376,26 @@ async function runLMChatProviderAdapterContextEndToEndTests(
       assert.equal(refreshed.contextBudget.outputTokens, 8000, '刷新后的模型发布新输出预算');
       console.log('PASS adapter 空流自动重试跨配置刷新沿用入口端点、认证与预算');
     } finally { retry.dispose(); }
+
+    const responses = await createHarness('responses', true);
+    try {
+      const streamFlags: boolean[] = [];
+      globalThis.fetch = async (_url, init) => {
+        streamFlags.push(JSON.parse(String(init?.body)).stream);
+        const headers = { 'content-type': 'text/event-stream' };
+        if (streamFlags.length === 1) {
+          return new Response(new ReadableStream({
+            start(controller) { controller.error(new TypeError('connection reset')); },
+          }), { headers });
+        }
+        return new Response('data: {"type":"response.output_text.delta","delta":"完成"}\n\ndata: [DONE]\n\n', { headers });
+      };
+      await assert.rejects(responses.send(), /connection reset/);
+      assert.deepEqual(streamFlags, [true], '断流不自动重发');
+      assert.deepEqual(await responses.send(), ['完成']);
+      assert.deepEqual(streamFlags, [true, true], '同一模型断流后下一次请求仍使用流式');
+      console.log('PASS responses 断流仅影响当前请求');
+    } finally { responses.dispose(); }
 
     for (const apiStyle of ['chat-completions', 'responses', 'messages'] as const) {
       const harness = await createHarness(apiStyle);
@@ -9384,6 +9413,7 @@ async function runLMChatProviderAdapterContextEndToEndTests(
           return new Response(JSON.stringify(payload), { headers: { 'content-type': 'application/json' } });
         }) as typeof fetch;
         assert.deepEqual(await harness.send({ modelConfiguration: { contextSize: 128000 } }), ['带用量完成']);
+        assert.equal(bodies[0].stream, false, `${apiStyle} 尊重显式 streaming: false`);
         const previous = harness.usageState.getSnapshot()!;
         assert.equal(previous.usageAvailable, true);
         assert.equal(previous.promptTokens, 12000);
