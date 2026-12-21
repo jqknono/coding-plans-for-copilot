@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20T14:09:52.813Z",
+  "updatedAt": "2026-12-21T08:25:03.820Z",
   "providers": [
     {
       "provider": "aliyun-ai",
@@ -573,9 +573,7 @@
             "Lite 与 Pro 共计 12000 个专属免费名额"
           ]
         }
-      ],
-      "staleReason": "最近一次抓取解析失败，当前展示的是上次成功抓取结果，可能信息已过时。",
-      "staleFailure": "cucloud-coding-plan: Playwright activity fetch failed: page.goto: Timeout 30000ms exceeded. Call log: - navigating to \"https://www.cucloud.cn/activity/kickoffseason.html\", waiting until \"commit\" ; HTML fetch failed: fetch failed"
+      ]
     },
     {
       "provider": "devin-ai",
@@ -1257,9 +1255,7 @@
             "抢先体验新功能"
           ]
         }
-      ],
-      "staleReason": "最近一次抓取解析失败，当前展示的是上次成功抓取结果，可能信息已过时。",
-      "staleFailure": "mthreads-coding-plan: page.goto: Timeout 30000ms exceeded. Call log: - navigating to \"https://code.mthreads.com/\", waiting until \"commit\""
+      ]
     },
     {
       "provider": "opencode",
@@ -1959,8 +1955,5 @@
       ]
     }
   ],
-  "failures": [
-    "mthreads-coding-plan: page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"https://code.mthreads.com/\", waiting until \"commit\"\n",
-    "cucloud-coding-plan: Playwright activity fetch failed: page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"https://www.cucloud.cn/activity/kickoffseason.html\", waiting until \"commit\"\n; HTML fetch failed: fetch failed"
-  ]
+  "failures": []
 }
