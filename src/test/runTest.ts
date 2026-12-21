@@ -9317,8 +9317,9 @@ async function runStreamTimeoutTests(
     };
     activeState.settings = { streamFirstTokenTimeout: -1, streamIdleTimeout: 0.1, streamTotalTimeout: '1', streamWarningTimeout: -1 };
     assert.deepEqual(readStreamTimeouts(), {
-      streamFirstTokenTimeout: 180, streamIdleTimeout: 120, streamTotalTimeout: 600, streamWarningTimeout: 180,
+      streamFirstTokenTimeout: 0, streamIdleTimeout: 0, streamTotalTimeout: 0, streamWarningTimeout: 180,
     });
+    activeState.settings = { streamFirstTokenTimeout: 180 };
     globalThis.fetch = async (_url, init) => new Promise<Response>((_resolve, reject) => {
       signal = init!.signal!;
       signal.addEventListener('abort', () => reject(signal.reason), { once: true });
@@ -9333,6 +9334,49 @@ async function runStreamTimeoutTests(
     assert.equal(timeout()?.durationMs, 180000);
     assert.equal(timeout()?.firstTokenMs, null);
     assert.equal(timeout()?.receivedBytes, 0);
+    assert.equal(timeout()?.lastNetworkDataAt, null);
+    assert.equal(timeout()?.lastSseEventAt, null);
+
+    const hidden = await start({});
+    mock.timers.tick(1000);
+    await push({ type: 'response.in_progress' });
+    const inProgressAt = new Date().toISOString();
+    mock.timers.tick(1000);
+    await push('data: invalid-json');
+    const malformedAt = new Date().toISOString();
+    mock.timers.tick(178000);
+    const warning = logs.find((l) => l.data.warningSeconds === 180)?.data;
+    assert.equal(warning?.lastNetworkDataAt, malformedAt);
+    assert.equal(warning?.lastSseEventAt, inProgressAt);
+    assert.equal(warning?.lastEffectiveEventAt, null);
+    assert.equal(warning?.firstTokenMs, null);
+    mock.timers.tick(30000);
+    await push({ type: 'response.output_text.delta', delta: 'first' });
+    const firstOutputAt = new Date().toISOString();
+    mock.timers.tick(90000);
+    assert.deepEqual(warnings(), [180, 300]);
+    mock.timers.tick(360000);
+    assert.equal(hidden.signal.aborted, false, '默认允许首输出等待、长时间静默及总耗时超过 600 秒');
+    assert.equal(timeout(), undefined);
+    await push('data: [DONE]');
+    assert.deepEqual(await hidden.result, ['first']);
+    const completed = logs.find((l) => l.message.endsWith('response completed'))?.data;
+    assert.equal(completed?.firstTokenMs, 210000);
+    assert.equal(completed?.lastEffectiveEventAt, firstOutputAt);
+    assert.equal(completed?.lastSseEventAt, new Date().toISOString());
+    assert.equal(completed?.lastNetworkDataAt, completed?.lastSseEventAt);
+
+    const upstream = await start({});
+    const upstreamError = assert.rejects(upstream.result, /stream closed before response\.completed|requestFailed/);
+    await push({ type: 'response.output_text.delta', delta: 'partial' });
+    mock.timers.tick(900000);
+    assert.equal(upstream.signal.aborted, false);
+    await push({
+      type: 'response.failed',
+      response: { error: { type: 'server_error', code: 'request_timeout', message: 'stream closed before response.completed' } },
+    });
+    await upstreamError;
+    assert.equal(timeout(), undefined, '上游 request_timeout 交给宿主处理，不转换成本地主动超时');
 
     const first = await start({ streamFirstTokenTimeout: 3, streamIdleTimeout: 1, streamTotalTimeout: 0 });
     mock.timers.tick(2000);
@@ -9353,8 +9397,12 @@ async function runStreamTimeoutTests(
     mock.timers.tick(2000);
     await push({ type: 'response.function_call_arguments.delta', item_id: 'it', delta: 'private argument' });
     const lastOutput = new Date().toISOString();
-    mock.timers.tick(2999);
+    mock.timers.tick(1000);
+    await push({ type: 'response.in_progress' });
+    const lastSse = new Date().toISOString();
+    mock.timers.tick(1999);
     await push(': ping');
+    const lastNetwork = new Date().toISOString();
     assert.equal(idle.signal.aborted, false);
     mock.timers.tick(1);
     const idleParts = await idle.result;
@@ -9364,6 +9412,8 @@ async function runStreamTimeoutTests(
     assert.equal(timeout()?.durationMs, 12000);
     assert.equal(timeout()?.firstTokenMs, 5000);
     assert.equal(timeout()?.lastEffectiveEventAt, lastOutput);
+    assert.equal(timeout()?.lastSseEventAt, lastSse);
+    assert.equal(timeout()?.lastNetworkDataAt, lastNetwork);
     assert.equal(timeout()?.receivedBytes, bytes);
     assert.equal(timeout()?.thinkingDeltaCount, 1);
     assert.equal(timeout()?.textDeltaCount, 1);
@@ -9371,7 +9421,7 @@ async function runStreamTimeoutTests(
     assert.equal(timeout()?.responseCompleted, false);
     assert.doesNotMatch(JSON.stringify(logs), /private thinking|private argument|正文/);
 
-    const total = await start({});
+    const total = await start({ streamTotalTimeout: 600 });
     for (let seconds = 60; seconds < 600; seconds += 60) {
       mock.timers.tick(60000);
       assert.deepEqual(warnings(), [180, 300].filter((threshold) => threshold <= seconds));
@@ -9420,6 +9470,7 @@ async function runStreamTimeoutTests(
     assert.equal(timeout(), undefined);
     assert.ok(stopped.signal.aborted && cancelled);
 
+    activeState.settings = { streamTotalTimeout: 600 };
     globalThis.fetch = async (_url, init) => {
       mock.timers.tick(601000);
       assert.equal(init?.signal?.aborted, false);

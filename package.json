@@ -297,21 +297,21 @@
                 "coding-plans.streamFirstTokenTimeout": {
                     "type": "integer",
                     "minimum": 0,
-                    "default": 180,
+                    "default": 0,
                     "description": "%configuration.coding-plans.streamFirstTokenTimeout.description%",
                     "order": 7
                 },
                 "coding-plans.streamIdleTimeout": {
                     "type": "integer",
                     "minimum": 0,
-                    "default": 120,
+                    "default": 0,
                     "description": "%configuration.coding-plans.streamIdleTimeout.description%",
                     "order": 8
                 },
                 "coding-plans.streamTotalTimeout": {
                     "type": "integer",
                     "minimum": 0,
-                    "default": 600,
+                    "default": 0,
                     "description": "%configuration.coding-plans.streamTotalTimeout.description%",
                     "order": 9
                 },

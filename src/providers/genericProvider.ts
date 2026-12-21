@@ -172,9 +172,9 @@ interface ResolvedAnthropicThinkingOptions {
   effort?: AnthropicEffort;
 }
 
-interface ParsedSseEvent {
+interface ParsedSseEvent<T = string> {
   event?: string;
-  data: string;
+  data: T;
 }
 
 interface StreamingCompletionResult {
@@ -1553,14 +1553,8 @@ export class GenericAIProvider extends BaseAIProvider {
           async (queue) => {
             const state = createOpenAIChatStreamState();
             let streamedReasoning = false;
-            for await (const event of this.readSseEvents(response, request.lifetime)) {
-              if (event.data === '[DONE]') {
-                break;
-              }
-              const chunk = this.tryParseJson<OpenAIChatStreamChunk>(event.data);
-              if (!chunk) {
-                continue;
-              }
+            for await (const event of this.readSseEvents<OpenAIChatStreamChunk>(response, request.lifetime)) {
+              const chunk = event.data;
               this.checkResponseError(chunk, event.event);
               const update = applyOpenAIChatStreamChunk(state, chunk, () => this.generateToolCallId());
               request.lifetime?.monitor?.record(update);
@@ -1703,14 +1697,8 @@ export class GenericAIProvider extends BaseAIProvider {
           async (queue) => {
             const state = createOpenAIResponsesStreamState();
             let streamedReasoning = false;
-            for await (const event of this.readSseEvents(response, request.lifetime)) {
-              if (event.data === '[DONE]') {
-                break;
-              }
-              const streamEvent = this.tryParseJson<OpenAIResponsesStreamEvent>(event.data);
-              if (!streamEvent) {
-                continue;
-              }
+            for await (const event of this.readSseEvents<OpenAIResponsesStreamEvent>(response, request.lifetime)) {
+              const streamEvent = event.data;
               this.checkResponseError(streamEvent, event.event);
               const update = applyOpenAIResponsesStreamEvent(state, event.event, streamEvent, () =>
                 this.generateToolCallId(),
@@ -1894,14 +1882,8 @@ export class GenericAIProvider extends BaseAIProvider {
             const state = createAnthropicStreamState();
             const streamEventSummaries: Array<Record<string, unknown>> = [];
             let streamedReasoning = false;
-            for await (const event of this.readSseEvents(response, request.lifetime)) {
-              if (event.data === '[DONE]') {
-                break;
-              }
-              const streamEvent = this.tryParseJson<AnthropicStreamEvent>(event.data);
-              if (!streamEvent) {
-                continue;
-              }
+            for await (const event of this.readSseEvents<AnthropicStreamEvent>(response, request.lifetime)) {
+              const streamEvent = event.data;
               const eventSummary = this.summarizeAnthropicStreamEvent(event.event, streamEvent);
               if (streamEventSummaries.length < 40) {
                 streamEventSummaries.push(eventSummary);
@@ -3183,7 +3165,7 @@ export class GenericAIProvider extends BaseAIProvider {
     };
   }
 
-  private async *readSseEvents(response: Response, lifetime?: RequestLifetime): AsyncIterable<ParsedSseEvent> {
+  private async *readSseEvents<T extends object>(response: Response, lifetime?: RequestLifetime): AsyncIterable<ParsedSseEvent<T>> {
     if (!response.body) {
       return;
     }
@@ -3193,7 +3175,16 @@ export class GenericAIProvider extends BaseAIProvider {
     lifetime?.signal.addEventListener('abort', cancel, { once: true });
     try {
       lifetime?.signal.throwIfAborted();
-      yield* this.parseSseBody(reader, lifetime);
+      for await (const frame of this.parseSseBody(reader, lifetime)) {
+        if (frame.data === '[DONE]') {
+          lifetime?.monitor?.recordSseEvent();
+          break;
+        }
+        const data = this.tryParseJson<T>(frame.data);
+        if (!data || typeof data !== 'object' || Array.isArray(data)) { continue; }
+        lifetime?.monitor?.recordSseEvent();
+        yield { event: frame.event, data };
+      }
     } finally {
       lifetime?.signal.removeEventListener('abort', cancel);
       cancel();
@@ -3211,7 +3202,7 @@ export class GenericAIProvider extends BaseAIProvider {
     while (true) {
       const { value, done } = await reader.read();
       lifetime?.signal.throwIfAborted();
-      if (value && lifetime?.monitor) { lifetime.monitor.receivedBytes += value.byteLength; }
+      if (value) { lifetime?.monitor?.recordNetworkData(value.byteLength); }
       buffer += decoder.decode(value ?? new Uint8Array(), { stream: !done });
 
       while (true) {

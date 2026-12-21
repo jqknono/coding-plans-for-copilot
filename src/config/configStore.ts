@@ -44,9 +44,9 @@ export function readStreamTimeouts() {
     return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : fallback;
   };
   return {
-    streamFirstTokenTimeout: seconds('streamFirstTokenTimeout', 180),
-    streamIdleTimeout: seconds('streamIdleTimeout', 120),
-    streamTotalTimeout: seconds('streamTotalTimeout', 600),
+    streamFirstTokenTimeout: seconds('streamFirstTokenTimeout', 0),
+    streamIdleTimeout: seconds('streamIdleTimeout', 0),
+    streamTotalTimeout: seconds('streamTotalTimeout', 0),
     streamWarningTimeout: seconds('streamWarningTimeout', 180),
   };
 }

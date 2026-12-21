@@ -14,10 +14,12 @@ export class StreamMonitor {
   private timer?: ReturnType<typeof setTimeout>;
   private firstAt?: number;
   private lastAt?: number;
+  private lastNetworkDataAt?: number;
+  private lastSseEventAt?: number;
   private thinkingDeltaCount = 0;
   private textDeltaCount = 0;
   private toolArgumentDeltaCount = 0;
-  receivedBytes = 0;
+  private receivedBytes = 0;
   responseCompleted = false;
 
   constructor(
@@ -29,6 +31,18 @@ export class StreamMonitor {
     const first = limits.streamWarningTimeout;
     this.warningSeconds = first ? [first, first + SECOND_WARNING_DELAY_SECONDS] : [];
     this.schedule();
+  }
+
+  // Network and protocol activity are diagnostic only, not model output.
+  recordNetworkData(byteLength: number): void {
+    if (byteLength > 0) {
+      this.receivedBytes += byteLength;
+      this.lastNetworkDataAt = Date.now();
+    }
+  }
+
+  recordSseEvent(): void {
+    this.lastSseEventAt = Date.now();
   }
 
   record(update: StreamDelta): void {
@@ -48,10 +62,13 @@ export class StreamMonitor {
   }
 
   snapshot() {
+    const timestamp = (at?: number) => at === undefined ? null : new Date(at).toISOString();
     return {
       durationMs: Date.now() - this.startedAt,
       firstTokenMs: this.firstAt === undefined ? null : this.firstAt - this.startedAt,
-      lastEffectiveEventAt: this.lastAt === undefined ? null : new Date(this.lastAt).toISOString(),
+      lastNetworkDataAt: timestamp(this.lastNetworkDataAt),
+      lastSseEventAt: timestamp(this.lastSseEventAt),
+      lastEffectiveEventAt: timestamp(this.lastAt),
       receivedBytes: this.receivedBytes,
       thinkingDeltaCount: this.thinkingDeltaCount,
       textDeltaCount: this.textDeltaCount,
