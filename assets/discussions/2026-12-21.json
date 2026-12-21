@@ -1,0 +1,154 @@
+{
+  "date": "2026-12-21",
+  "generatedAt": "2026-12-21T14:29:20.114Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 63,
+    "postsAfterKeywordFilter": 26,
+    "relevantPosts": 3,
+    "discussionsCreated": 3,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "Anthropic": 1,
+      "zcode": 1,
+      "OpenAI": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1266443",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1266443",
+      "title": "Claude 安全舱第三波公测：Claude 运行在海外服务器，与国内环境完全隔离，开发仍在本机｜兑换码 FREE 送一个月 Pro",
+      "content": "在国内使用 Claude，最难的不是拿到账号，而是环境。代理节点、IP 归属地、时区、系统语言、设备信息，任何一项都可能暴露你的真实位置；切换节点、更换网络、代理断线，每一次都是一次风险。 Claude 安全舱 的做法不是逐项修补这些环境，而是让 Claude 完全接触不到它们。第三波公测今天开始， 兑换码 FREE，送 30 天 Pro ，领取方式在文末。 核心：Claude 与国内环境完全隔离 安全舱是一个 Claude Code 桌面客户端，支持 Windows、macOS 和 Linux。官方原版 Claude Code 运行在你的海外服务器上，而不是你的电脑上。 登录和每一次请求都发生在服务器上。 Claude 账号在服务器的浏览器里登录，出口 IP、时区、语言和系统信息全部来自这台服务器。 你的电脑全程不连接 Anthropic。 本机的 IP、代理、时区和设备信息不会出现在任何一次请求中。切换节点、更换网络、代理断线，都与 Claude 无关。 在 Anthropic 看来，这是一个长期在同一台海外设备上使用的账号。 你在国内、在出差，还是换了电脑，它看到的都不变。 开发",
+      "author": "OnminiaiAiincs",
+      "createdAt": "2026-12-21T14:01:58.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.95,
+        "supplier": "Anthropic",
+        "supplierCategory": "international-provider",
+        "sentiment": "positive",
+        "sentimentConfidence": 0.96,
+        "summary": "帖子公布 Claude 安全舱第三波公测，提供免费一个月 Pro 兑换码，并详细介绍了环境隔离、多平台会话、对话与代码模式、服务器配置及外观定制等新功能。",
+        "topics": [
+          "兑换码",
+          "Pro",
+          "安全舱",
+          "功能更新",
+          "体验"
+        ],
+        "planMentioned": "Claude Pro",
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/549",
+      "analyzedAt": "2026-12-21T14:56:57.816Z"
+    },
+    {
+      "id": "v2ex-1266398",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1266398",
+      "title": "zcode GLM 最近的用量感觉比以前快是怎么回事",
+      "content": "上个月一直用的 5.3, 试了几下 5.4 感觉太快了就用回 5.3 了, 结果感觉还是飞速的,Pro 额度不是 5 小时到了就是周限到了,都得用重置卡了 也没有怎么高强度用, 就很奇怪, 难道是 zcode 里有什么改动吗?",
+      "author": "paopjian",
+      "createdAt": "2026-12-21T09:41:41.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.94,
+        "supplier": "zcode",
+        "supplierCategory": "other",
+        "sentiment": "neutral",
+        "sentimentConfidence": 0.5,
+        "summary": "上个月一直用 zcode GLM 的 5.3 版本，尝试 5.4 觉得太快又回退到 5.3，但仍感觉飞速；发现 Pro 额度从每日 5 小时变成周限，还要用重置卡，且没有高强度使用，这让他感到奇怪，是否有系统更新导致用量提升？",
+        "topics": [
+          "用量",
+          "速度",
+          "Pro 额度",
+          "周限",
+          "重置卡",
+          "zcode",
+          "GLM"
+        ],
+        "planMentioned": "zcode GLM",
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/550",
+      "analyzedAt": "2026-12-21T14:57:05.602Z"
+    },
+    {
+      "id": "linuxdo-3403066",
+      "source": "linuxdo",
+      "sourceUrl": "https://linux.do/t/topic/3403066",
+      "title": "ChatGPT Business 12 months free 用Muse绑bybit秒过",
+      "content": "7 posts - 5 participants Read full topic",
+      "author": "ken_tech",
+      "createdAt": "2026-12-21T14:13:14.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.9,
+        "supplier": "OpenAI",
+        "supplierCategory": "international-provider",
+        "sentiment": "positive",
+        "sentimentConfidence": 0.9,
+        "summary": "帖子讨论通过 Muse 绑定 bybit 获得 ChatGPT Business 12 个月免费订阅的方法。",
+        "topics": [
+          "定价",
+          "免费",
+          "ChatGPT Business",
+          "抽奖"
+        ],
+        "planMentioned": "ChatGPT Business",
+        "language": "zh",
+        "category": "社区资讯"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/551",
+      "analyzedAt": "2026-12-21T14:57:11.077Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/t/3403130.json → 403",
+    "linuxdo: https://linux.do/t/3403105.json → 403",
+    "linuxdo: https://linux.do/t/3403103.json → 403",
+    "linuxdo: https://linux.do/t/3403099.json → 403",
+    "linuxdo: https://linux.do/t/3403089.json → 403",
+    "linuxdo: https://linux.do/t/3403073.json → 403",
+    "linuxdo: https://linux.do/t/3403070.json → 403",
+    "linuxdo: https://linux.do/t/3403067.json → 403",
+    "linuxdo: https://linux.do/t/3403066.json → 403",
+    "linuxdo: https://linux.do/t/3403025.json → 403",
+    "analysis failed for v2ex-1266444: The operation was aborted due to timeout",
+    "analysis failed for v2ex-1266420: The operation was aborted due to timeout",
+    "analysis failed for v2ex-1266418: The operation was aborted due to timeout",
+    "analysis failed for v2ex-1266416: The operation was aborted due to timeout",
+    "analysis failed for v2ex-1266319: The operation was aborted due to timeout",
+    "analysis failed for linuxdo-3403145: The operation was aborted due to timeout",
+    "analysis failed for linuxdo-3403073: The operation was aborted due to timeout",
+    "analysis failed for linuxdo-3403067: The operation was aborted due to timeout"
+  ]
+}
