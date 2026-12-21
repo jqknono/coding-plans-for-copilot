@@ -1330,6 +1330,8 @@ function needsNullPlaceholder(schema: ToolSchema, key: string, field: unknown, r
 // Walk only schema positions: property names, enum values and examples are user data.
 function strictToolSchema(schema: ToolSchema, root = schema): ToolSchema {
   const result = { ...schema };
+  // Responses strict schemas reject this keyword, not fields named propertyNames.
+  delete result.propertyNames;
   const convert = (child: unknown): unknown => isToolSchema(child) ? strictToolSchema(child, root) : child;
   const objectType = schema.type === 'object' || (Array.isArray(schema.type) && schema.type.includes('object'));
   if (objectType || isToolSchema(schema.properties)) {

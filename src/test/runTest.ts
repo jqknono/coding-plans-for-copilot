@@ -7312,7 +7312,7 @@ function runStrictToolSchemaTests({ buildOpenAIResponsesToolDefinitions, restore
   const parameters = {
     type: 'object',
     properties: {
-      input: { type: ['object', 'null'], additionalProperties: true },
+      input: { type: ['object', 'null'], additionalProperties: true, propertyNames: { type: 'string' } },
       rows: { type: 'array', items: { anyOf: [{ $ref: '#/$defs/row' }, { type: 'null' }] } },
       choice: { oneOf: [leaf, { type: 'string' }] },
       tagged: { anyOf: [
@@ -7321,11 +7321,17 @@ function runStrictToolSchemaTests({ buildOpenAIResponsesToolDefinitions, restore
       ] },
     },
     required: ['input', 'rows'],
+    propertyNames: { pattern: '^[a-z]' },
     $defs: { row: { allOf: [leaf] } },
+    definitions: { named: { type: 'object', properties: { propertyNames: { type: 'string' } } } },
     examples: [{ type: 'object' }],
   };
   const definitions = [{ type: 'function' as const, function: { name: 'open_canvas', parameters } }];
   const schema = buildOpenAIResponsesToolDefinitions(definitions)![0].parameters as any;
+  assert.equal('propertyNames' in schema, false);
+  assert.deepEqual(schema.definitions.named.required, ['propertyNames']);
+  assert.deepEqual(parameters.propertyNames, { pattern: '^[a-z]' });
+  assert.deepEqual(parameters.properties.input.propertyNames, { type: 'string' });
   assert.deepEqual(schema.properties.input, {
     type: ['object', 'null'], additionalProperties: false, required: [], properties: {},
   });
