@@ -7744,6 +7744,7 @@ function runProtocolStreamTests(protocolsModule: ProtocolsModule): void {
   const responsesSummaryDeltas = [
     { item_id: 'rs_1', summary_index: 0, delta: '先检查 ' },
     { item_id: 'rs_1', summary_index: 0, delta: 'tool' },
+    { item_id: 'rs_1', summary_index: 1, delta: '**下一步**' },
     { item_id: 'rs_2', summary_index: 0, delta: '另一段' },
   ].map((payload) => applyOpenAIResponsesStreamEvent(
     responsesSummaryIdentityState,
@@ -7751,7 +7752,25 @@ function runProtocolStreamTests(protocolsModule: ProtocolsModule): void {
     payload,
     () => 'generated_call',
   ));
-  assert.deepEqual(responsesSummaryDeltas.map((delta) => delta.thinkingId), ['rs_1:0', 'rs_1:0', 'rs_2:0']);
+  assert.deepEqual(responsesSummaryDeltas.map((delta) => delta.thinkingId), ['rs_1:0', 'rs_1:0', 'rs_1:1', 'rs_2:0']);
+  const expectedSummary = '先检查 tool\n\n**下一步**\n\n另一段';
+  assert.equal(responsesSummaryDeltas.map((delta) => delta.reasoningDelta).join(''), expectedSummary);
+  assert.equal(responsesSummaryIdentityState.reasoningContent, expectedSummary);
+
+  const unindexedState = createOpenAIResponsesStreamState();
+  for (const delta of ['**A**', '**B**', '\n\n**C**']) {
+    applyOpenAIResponsesStreamEvent(unindexedState, 'response.reasoning_summary_text.delta', { delta }, generateResponsesToolCallId);
+    applyOpenAIResponsesStreamEvent(unindexedState, 'response.reasoning_summary_text.done', {}, generateResponsesToolCallId);
+  }
+  assert.equal(unindexedState.reasoningContent, '**A**\n\n**B**\n\n**C**');
+
+  const completedSummary = applyOpenAIResponsesStreamEvent(createOpenAIResponsesStreamState(), 'response.completed', {
+    response: { id: 'resp_summary', output: [{ type: 'reasoning', summary: [
+      { type: 'summary_text', text: '**A**' },
+      { type: 'summary_text', text: '**B**' },
+    ] }] },
+  }, generateResponsesToolCallId);
+  assert.equal(completedSummary.reasoningDelta, '**A**\n\n**B**');
 
   const interleavedResponsesState = createOpenAIResponsesStreamState();
   let generatedInterleavedToolCallIds = 0;
@@ -9594,17 +9613,22 @@ async function runLMChatProviderAdapterContextEndToEndTests(
     const adapter = new LMChatProviderAdapter(provider, undefined, usageState);
     const model = provider.getModel('adapter-context/model')!;
     const parts: string[] = [];
+    const toolInputs: unknown[] = [];
     return {
-      vendor, provider, usageState, model,
+      vendor, provider, usageState, model, toolInputs,
       keyReads: () => keyReads,
       rotateKey: () => { apiKey = 'refreshed-test-key'; },
       async send(options: Record<string, unknown> = {}, token?: import('vscode').CancellationToken): Promise<string[]> {
         parts.length = 0;
+        toolInputs.length = 0;
         await adapter.provideLanguageModelChatResponse(
           { id: model.id, name: model.name } as never,
           [{ role: vscode.LanguageModelChatMessageRole.User, name: undefined, content: [new vscode.LanguageModelTextPart('你好')] }],
           options as never,
-          { report: (part) => { if (part instanceof vscode.LanguageModelTextPart) { parts.push(part.value); } } },
+          { report: (part) => {
+            if (part instanceof vscode.LanguageModelTextPart) { parts.push(part.value); }
+            if (part instanceof vscode.LanguageModelToolCallPart) { toolInputs.push(part.input); }
+          } },
           token ?? { isCancellationRequested: false, onCancellationRequested: () => new vscode.Disposable(() => {}) },
         );
         return [...parts];
@@ -9686,6 +9710,9 @@ async function runLMChatProviderAdapterContextEndToEndTests(
     try {
       await runStreamTimeoutTests(timed.send, untimed.send);
     } finally { timed.dispose(); untimed.dispose(); }
+
+    const toolStreams = require('./toolArgumentStream.test') as typeof import('./toolArgumentStream.test');
+    await toolStreams.runToolArgumentStreamTests(createHarness);
 
     for (const apiStyle of ['chat-completions', 'responses', 'messages'] as const) {
       const harness = await createHarness(apiStyle);

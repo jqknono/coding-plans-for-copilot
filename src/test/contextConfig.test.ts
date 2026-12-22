@@ -312,7 +312,7 @@ export function runManifestValidationTests(): void {
   const properties = manifest.contributes.configuration.properties as Record<string, Schema>;
   const mode = manifest.contributes.configuration.properties['coding-plans.useNativeCustomEndpoint'];
   assert.equal(mode.default, false);
-  assert.equal(mode.included, false);
+  assert.notEqual(mode.included, false, 'Expose the native mode switch in VS Code Settings');
   assert.ok(mode.tags.includes('experimental'));
   assert.equal(mode.scope, 'application');
   assert.equal(mode.type, 'boolean');

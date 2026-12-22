@@ -80,6 +80,8 @@
   "streamFirstTokenTimeout": "Streaming request timed out waiting for the first output ({0}s).",
   "streamIdleTimeout": "Streaming request timed out after {0}s without new output.",
   "streamTotalTimeout": "Streaming request timed out after {0}s without receiving data.",
+  "toolArgumentWhitespaceLoop": "Stopped this request because the model kept generating whitespace in tool arguments. No tool calls from this response were submitted.",
+  "toolArgumentRepetitionLoop": "Stopped this request because the model kept repeating a fragment in tool arguments. No tool calls from this response were submitted.",
   "apiKeyInvalid": "API Key is invalid or expired",
   "rateLimitExceeded": "Rate limit exceeded",
   "invalidRequest": "Invalid request: {0}",

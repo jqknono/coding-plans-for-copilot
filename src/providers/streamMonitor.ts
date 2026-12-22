@@ -1,5 +1,6 @@
 import type { readStreamTimeouts } from '../config/configStore';
 import type { StreamDelta } from './genericProviderProtocols';
+import { ToolArgumentMonitor } from './toolArgumentStream';
 
 type StreamTimeouts = ReturnType<typeof readStreamTimeouts>;
 type TimeoutKey = Exclude<keyof StreamTimeouts, 'streamWarningTimeout'>;
@@ -27,6 +28,7 @@ export class StreamMonitor {
     private readonly onTimeout: (key: TimeoutKey, seconds: number) => void,
     private readonly onProgress: () => void,
     private readonly onWarning: (seconds: number) => void,
+    readonly toolArguments = new ToolArgumentMonitor(),
   ) {
     const first = limits.streamWarningTimeout;
     this.warningSeconds = first ? [first, first + SECOND_WARNING_DELAY_SECONDS] : [];
@@ -74,6 +76,7 @@ export class StreamMonitor {
       thinkingDeltaCount: this.thinkingDeltaCount,
       textDeltaCount: this.textDeltaCount,
       toolArgumentDeltaCount: this.toolArgumentDeltaCount,
+      toolArguments: this.toolArguments.snapshot(),
       responseCompleted: this.responseCompleted,
     };
   }

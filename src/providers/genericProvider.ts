@@ -16,6 +16,7 @@ import {
 } from './baseProvider';
 import { ConfigStore, readStreamTimeouts, VendorApiStyle, VendorConfig, VendorModelConfig } from '../config/configStore';
 import { StreamMonitor } from './streamMonitor';
+import { ToolArgumentLoopError, ToolArgumentMonitor } from './toolArgumentStream';
 import {
   ANTHROPIC_EFFORT_VALUES,
   AnthropicEffort,
@@ -89,7 +90,8 @@ interface RequestLifetime {
   signal: AbortSignal;
   streaming: boolean;
   monitor?: StreamMonitor;
-  timeoutError?: vscode.LanguageModelError;
+  localError?: vscode.LanguageModelError;
+  abort(error: vscode.LanguageModelError): void;
   dispose(): void;
 }
 
@@ -175,8 +177,9 @@ interface StreamingCompletionResult {
   streamedReasoning?: boolean;
 }
 
-/** Only local hard deadlines stop the chat turn; upstream timeouts keep their error policy. */
+/** Local stream stops are terminal for this turn. Upstream errors keep their own policy. */
 export class StreamTimeoutError extends vscode.LanguageModelError {}
+export class RepeatingToolArgumentsError extends vscode.LanguageModelError {}
 
 export class RequestValidationError extends vscode.LanguageModelError {
   constructor(message: string, readonly toolSchema: boolean) {
@@ -730,6 +733,11 @@ export class GenericAIProvider extends BaseAIProvider {
     const lifetime: RequestLifetime = {
       signal: controller.signal,
       streaming: false,
+      abort(error) {
+        if (controller.signal.aborted) { return; }
+        this.localError = error;
+        controller.abort(error);
+      },
       dispose: () => {
         lifetime.monitor?.dispose();
         cancellation?.dispose();
@@ -761,20 +769,22 @@ export class GenericAIProvider extends BaseAIProvider {
       });
 
       if (this.isStreamingAllowed(request)) {
+        const toolArguments = new ToolArgumentMonitor((issue, stats) => {
+          logger.warn('Language model streaming tool argument diagnostic', { ...trace, issue, ...stats });
+        });
         lifetime.monitor = new StreamMonitor(readStreamTimeouts(), (key, seconds) => {
           if (controller.signal.aborted) { return; }
-          lifetime.timeoutError = new StreamTimeoutError(getMessage(key, seconds));
           logger.warn('Language model streaming request timed out', {
             ...trace, timeout: key, timeoutSeconds: seconds, ...lifetime.monitor?.snapshot(),
           });
-          controller.abort(lifetime.timeoutError);
+          lifetime.abort(new StreamTimeoutError(getMessage(key, seconds)));
         }, () => {
           logger.info('Language model streaming progress', { ...trace, ...lifetime.monitor?.snapshot() });
         }, (warningSeconds) => {
           logger.warn('Language model streaming request still running', {
             ...trace, warningSeconds, ...lifetime.monitor?.snapshot(),
           });
-        });
+        }, toolArguments);
       }
       const result = await (mapping.apiStyle === 'messages'
         ? this.sendAnthropicRequest(request, mapping.vendor, mapping.modelName, baseUrl, apiKey, trace)
@@ -785,7 +795,7 @@ export class GenericAIProvider extends BaseAIProvider {
       return result;
     } catch (error) {
       if (controller.signal.aborted) {
-        throw lifetime.timeoutError ?? new vscode.LanguageModelError(getMessage('requestCancelled'));
+        throw lifetime.localError ?? new vscode.LanguageModelError(getMessage('requestCancelled'));
       }
       throw error;
     } finally {
@@ -1317,7 +1327,7 @@ export class GenericAIProvider extends BaseAIProvider {
           vendor,
           modelName,
           async (queue) => {
-            const state = createOpenAIChatStreamState();
+            const state = createOpenAIChatStreamState(request.lifetime?.monitor?.toolArguments);
             let streamedReasoning = false;
             for await (const event of this.readSseEvents<OpenAIChatStreamChunk>(response, request.lifetime)) {
               const chunk = event.data;
@@ -1461,7 +1471,7 @@ export class GenericAIProvider extends BaseAIProvider {
           vendor,
           modelName,
           async (queue) => {
-            const state = createOpenAIResponsesStreamState();
+            const state = createOpenAIResponsesStreamState(request.lifetime?.monitor?.toolArguments);
             let streamedReasoning = false;
             for await (const event of this.readSseEvents<OpenAIResponsesStreamEvent>(response, request.lifetime)) {
               const streamEvent = event.data;
@@ -1645,7 +1655,7 @@ export class GenericAIProvider extends BaseAIProvider {
           vendor,
           modelName,
           async (queue) => {
-            const state = createAnthropicStreamState();
+            const state = createAnthropicStreamState(request.lifetime?.monitor?.toolArguments);
             const streamEventSummaries: Array<Record<string, unknown>> = [];
             let streamedReasoning = false;
             for await (const event of this.readSseEvents<AnthropicStreamEvent>(response, request.lifetime)) {
@@ -2626,13 +2636,17 @@ export class GenericAIProvider extends BaseAIProvider {
         queue.close();
         return finalized;
       } catch (error) {
+        if (error instanceof ToolArgumentLoopError) {
+          const key = error.reason === 'whitespace' ? 'toolArgumentWhitespaceLoop' : 'toolArgumentRepetitionLoop';
+          request.lifetime?.abort(new RepeatingToolArgumentsError(getMessage(key)));
+        }
         const providerError = request.lifetime?.signal.aborted
-          ? request.lifetime.timeoutError ?? new vscode.LanguageModelError(getMessage('requestCancelled'))
+          ? request.lifetime.localError ?? new vscode.LanguageModelError(getMessage('requestCancelled'))
           : error instanceof vscode.LanguageModelError ? error : provider.toProviderError(error);
         logger.error('Language model streaming response failed', {
           ...trace,
           ...request.lifetime?.monitor?.snapshot(),
-          error: provider.summarizeError(request.lifetime?.timeoutError ?? error),
+          error: provider.summarizeError(request.lifetime?.localError ?? error),
         });
         queue.fail(providerError);
         throw providerError;

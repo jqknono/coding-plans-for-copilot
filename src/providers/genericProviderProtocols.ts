@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { ToolArgumentBuffer, ToolArgumentMonitor } from './toolArgumentStream';
 import {
   ChatContentPart,
   ChatImageContentPart,
@@ -385,6 +386,7 @@ export interface AnthropicStreamEvent {
 }
 
 export interface OpenAIChatStreamState {
+  argumentMonitor: ToolArgumentMonitor;
   content: string;
   fallbackContent: string;
   responseId?: string;
@@ -392,12 +394,13 @@ export interface OpenAIChatStreamState {
   finishReason?: string;
   /** 本次请求内所有 Chat Completions 思考增量共享的序列标识。 */
   reasoningSequenceId?: string;
+  toolCallIndexes: Map<string, number>;
   toolCalls: Map<
     number,
     {
       id?: string;
       name?: string;
-      arguments: string;
+      arguments: ToolArgumentBuffer;
     }
   >;
 }
@@ -407,12 +410,12 @@ interface OpenAIResponsesStreamToolCall {
   callId?: string;
   itemId?: string;
   name?: string;
-  arguments: string;
-  argumentsComplete: boolean;
+  arguments: ToolArgumentBuffer;
   order: number;
 }
 
 export interface OpenAIResponsesStreamState {
+  argumentMonitor: ToolArgumentMonitor;
   content: string;
   reasoningContent: string;
   responseId?: string;
@@ -420,6 +423,8 @@ export interface OpenAIResponsesStreamState {
   finalResponse?: OpenAIResponsesResponse;
   /** 已见到的 Responses reasoning item，用于在缺少 item_id 时仍保持同一段思考的稳定标识。 */
   reasoningItemIds: string[];
+  lastSummaryId?: string;
+  summaryEnded?: boolean;
   toolCalls: Map<string, OpenAIResponsesStreamToolCall>;
   toolCallAliases: Map<string, string>;
   nextToolCallOrder: number;
@@ -427,6 +432,7 @@ export interface OpenAIResponsesStreamState {
 }
 
 export interface AnthropicStreamState {
+  argumentMonitor: ToolArgumentMonitor;
   content: string;
   reasoningContent: string;
   responseId?: string;
@@ -443,17 +449,19 @@ export interface AnthropicStreamState {
       text: string;
       id?: string;
       name?: string;
-      inputJson: string;
+      inputJson?: ToolArgumentBuffer;
     }
   >;
 }
 
 type GenerateToolCallId = () => string;
 
-export function createOpenAIChatStreamState(): OpenAIChatStreamState {
+export function createOpenAIChatStreamState(argumentMonitor = new ToolArgumentMonitor()): OpenAIChatStreamState {
   return {
+    argumentMonitor,
     content: '',
     fallbackContent: '',
+    toolCallIndexes: new Map(),
     toolCalls: new Map(),
   };
 }
@@ -544,7 +552,7 @@ export function readOpenAIChatMessageReasoningText(
 export function applyOpenAIChatStreamChunk(
   state: OpenAIChatStreamState,
   chunk: OpenAIChatStreamChunk,
-  generateToolCallId: GenerateToolCallId,
+  _generateToolCallId: GenerateToolCallId,
 ): StreamDelta & { reasoningDelta: string } {
   let textDelta = '';
   let reasoningDelta = '';
@@ -577,46 +585,40 @@ export function applyOpenAIChatStreamChunk(
       reasoningDelta += fallbackText;
     }
 
-    const toolCalls =
-      choice.delta?.tool_calls ??
-      choice.message?.tool_calls?.map((toolCall, index) => ({
-        index,
-        id: toolCall.id,
-        type: toolCall.type,
-        function: toolCall.function,
-      }));
-    for (const toolCall of toolCalls ?? []) {
-      const toolIndex = typeof toolCall.index === 'number' ? toolCall.index : state.toolCalls.size;
-      const existing = state.toolCalls.get(toolIndex) ?? { arguments: '' };
-      if (typeof toolCall.id === 'string' && toolCall.id.trim().length > 0) {
-        existing.id = toolCall.id;
+    for (const calls of [choice.delta?.tool_calls, choice.message?.tool_calls]) {
+      if (!calls) { continue; }
+      for (const [position, toolCall] of calls.entries()) {
+        const id = readNonEmptyStreamIdentifier(toolCall.id);
+        // Some proxies omit index even for interleaved calls. Prefer a known ID to array position.
+        const known = id ? state.toolCallIndexes.get(id) : undefined;
+        let toolIndex = known ?? ('index' in toolCall && typeof toolCall.index === 'number' ? toolCall.index : position);
+        const occupied = state.toolCalls.get(toolIndex)?.id;
+        if (id && occupied && occupied !== id) {
+          toolIndex = state.toolCalls.size;
+          while (state.toolCalls.has(toolIndex)) { toolIndex++; }
+        }
+        if (id) { state.toolCallIndexes.set(id, toolIndex); }
+        const existing = state.toolCalls.get(toolIndex) ?? { arguments: state.argumentMonitor.create() };
+        if (id) { existing.id = id; }
+        const functionName = toolCall.function?.name;
+        if (typeof functionName === 'string' && functionName.trim().length > 0) {
+          existing.name = functionName;
+        }
+        const functionArguments = toolCall.function?.arguments;
+        if (typeof functionArguments === 'string') {
+          if (calls === choice.message?.tool_calls) {
+            existing.arguments.complete(functionArguments, 'message');
+          } else if (functionArguments) {
+            existing.arguments.append(functionArguments);
+          }
+          if (functionArguments) { toolArgumentDeltas++; }
+        }
+        state.toolCalls.set(toolIndex, existing);
       }
-      const functionName = toolCall.function?.name;
-      if (typeof functionName === 'string' && functionName.trim().length > 0) {
-        existing.name = functionName;
-      }
-      const functionArguments = toolCall.function?.arguments;
-      if (typeof functionArguments === 'string' && functionArguments.length > 0) {
-        existing.arguments += functionArguments;
-        toolArgumentDeltas++;
-      }
-      state.toolCalls.set(toolIndex, existing);
     }
 
     if (typeof choice.finish_reason === 'string' && choice.finish_reason.length > 0) {
       state.finishReason = choice.finish_reason;
-    }
-  }
-
-  if (state.toolCalls.size === 0 && chunk.choices?.some((choice) => Array.isArray(choice.message?.tool_calls))) {
-    for (const choice of chunk.choices) {
-      for (const [index, toolCall] of (choice.message?.tool_calls ?? []).entries()) {
-        state.toolCalls.set(index, {
-          id: toolCall.id || generateToolCallId(),
-          name: toolCall.function?.name,
-          arguments: toolCall.function?.arguments ?? '{}',
-        });
-      }
     }
   }
 
@@ -644,15 +646,16 @@ export function finalizeOpenAIChatStreamState(
         type: 'function',
         function: {
           name: toolCall.name || 'unknown_tool',
-          arguments: toolCall.arguments || '{}',
+          arguments: toolCall.arguments.finish(),
         },
       })),
     usage: state.usage,
   };
 }
 
-export function createOpenAIResponsesStreamState(): OpenAIResponsesStreamState {
+export function createOpenAIResponsesStreamState(argumentMonitor = new ToolArgumentMonitor()): OpenAIResponsesStreamState {
   return {
+    argumentMonitor,
     content: '',
     reasoningContent: '',
     reasoningItemIds: [],
@@ -677,6 +680,10 @@ function ensureOpenAIChatReasoningSequenceId(state: OpenAIChatStreamState): stri
     state.reasoningSequenceId = responseId ? `reasoning_${responseId}` : 'reasoning';
   }
   return state.reasoningSequenceId;
+}
+
+function summarySeparator(previous: string, next: string): string {
+  return previous.endsWith('\n') || next.startsWith('\n') || next.startsWith('\r\n') ? '' : '\n\n';
 }
 
 function resolveOpenAIResponsesReasoningSequenceId(
@@ -733,12 +740,7 @@ function mergeOpenAIResponsesToolCalls(
   primary.callId ??= secondary.callId;
   primary.itemId ??= secondary.itemId;
   primary.name ??= secondary.name;
-  if (secondary.argumentsComplete && (!primary.argumentsComplete || secondary.arguments.length >= primary.arguments.length)) {
-    primary.arguments = secondary.arguments;
-    primary.argumentsComplete = true;
-  } else if (!primary.argumentsComplete && !secondary.argumentsComplete && secondary.arguments.length > 0) {
-    primary.arguments += secondary.arguments;
-  }
+  state.argumentMonitor.merge(primary.arguments, secondary.arguments);
   primary.order = Math.min(primary.order, secondary.order);
 
   state.toolCalls.delete(secondaryKey);
@@ -784,8 +786,7 @@ function resolveOpenAIResponsesToolCall(
       id: toolCallId,
       callId,
       itemId,
-      arguments: '',
-      argumentsComplete: false,
+      arguments: state.argumentMonitor.create(),
       order: state.nextToolCallOrder,
     });
     state.nextToolCallOrder += 1;
@@ -813,16 +814,14 @@ function applyCompletedOpenAIResponsesToolCall(
   toolCall: OpenAIResponsesStreamToolCall,
   name: unknown,
   rawArguments: unknown,
+  source: 'arguments.done' | 'output_item.done' | 'response.completed',
 ): void {
   const resolvedName = readNonEmptyStreamIdentifier(name);
   if (resolvedName) {
     toolCall.name = resolvedName;
   }
   if (typeof rawArguments === 'string') {
-    if (rawArguments.length > 0 || toolCall.arguments.length === 0) {
-      toolCall.arguments = rawArguments;
-    }
-    toolCall.argumentsComplete = true;
+    toolCall.arguments.complete(rawArguments, source);
   }
 }
 
@@ -861,9 +860,9 @@ export function applyOpenAIResponsesStreamEvent(
         toolCall.name = name;
       }
       if (resolvedEventType === 'response.completed') {
-        applyCompletedOpenAIResponsesToolCall(toolCall, item.name, item.arguments);
-      } else if (typeof item.arguments === 'string' && item.arguments.length > 0 && toolCall.arguments.length === 0) {
-        toolCall.arguments = item.arguments;
+        applyCompletedOpenAIResponsesToolCall(toolCall, item.name, item.arguments, 'response.completed');
+      } else if (typeof item.arguments === 'string' && item.arguments.length > 0) {
+        toolCall.arguments.seed(item.arguments);
       }
     }
   }
@@ -885,24 +884,29 @@ export function applyOpenAIResponsesStreamEvent(
     return { textDelta };
   }
 
+  if (resolvedEventType === 'response.reasoning_summary_text.done' ||
+      resolvedEventType === 'response.reasoning_summary_part.done') {
+    state.summaryEnded = true;
+    return { textDelta };
+  }
+
   if (
     resolvedEventType === 'response.reasoning_text.delta' ||
     resolvedEventType === 'response.reasoning_summary_text.delta'
   ) {
-    const reasoningDelta =
-      typeof payload.delta === 'string'
-        ? payload.delta
-        : '';
-    if (reasoningDelta.length > 0) {
-      state.reasoningContent += reasoningDelta;
+    let reasoningDelta = typeof payload.delta === 'string' ? payload.delta : '';
+    if (!reasoningDelta) { return { textDelta, reasoningDelta }; }
+    const thinkingId = resolveOpenAIResponsesReasoningSequenceId(state, payload);
+    if (resolvedEventType === 'response.reasoning_summary_text.delta') {
+      // VS Code may concatenate adjacent thinking parts even when their IDs differ.
+      if (state.lastSummaryId !== undefined && (state.summaryEnded || state.lastSummaryId !== thinkingId)) {
+        reasoningDelta = summarySeparator(state.reasoningContent, reasoningDelta) + reasoningDelta;
+      }
+      state.lastSummaryId = thinkingId;
+      state.summaryEnded = false;
     }
-    return {
-      textDelta,
-      reasoningDelta,
-      ...(reasoningDelta.length > 0
-        ? { thinkingId: resolveOpenAIResponsesReasoningSequenceId(state, payload) }
-        : {}),
-    };
+    state.reasoningContent += reasoningDelta;
+    return { textDelta, reasoningDelta, thinkingId };
   }
 
   if (resolvedEventType === 'response.function_call_arguments.delta') {
@@ -912,7 +916,7 @@ export function applyOpenAIResponsesStreamEvent(
       toolCall.name = name;
     }
     if (typeof payload.delta === 'string' && payload.delta.length > 0) {
-      toolCall.arguments += payload.delta;
+      toolCall.arguments.append(payload.delta);
       return { textDelta, toolArgumentDeltas: 1 };
     }
     return { textDelta };
@@ -924,6 +928,7 @@ export function applyOpenAIResponsesStreamEvent(
       toolCall,
       payload.name ?? payload.item?.name,
       payload.arguments ?? payload.item?.arguments,
+      'arguments.done',
     );
     return { textDelta };
   }
@@ -936,9 +941,9 @@ export function applyOpenAIResponsesStreamEvent(
         toolCall.name = name;
       }
       if (resolvedEventType === 'response.output_item.done') {
-        applyCompletedOpenAIResponsesToolCall(toolCall, payload.item.name, payload.item.arguments);
+        applyCompletedOpenAIResponsesToolCall(toolCall, payload.item.name, payload.item.arguments, 'output_item.done');
       } else if (typeof payload.item.arguments === 'string' && payload.item.arguments.length > 0) {
-        toolCall.arguments = payload.item.arguments;
+        toolCall.arguments.seed(payload.item.arguments);
       }
       return { textDelta };
     }
@@ -987,7 +992,7 @@ export function finalizeOpenAIResponsesStreamState(
       type: 'function',
       function: {
         name: toolCall.name || 'unknown_tool',
-        arguments: toolCall.arguments || '{}',
+        arguments: toolCall.arguments.finish(),
       },
     });
   }
@@ -1017,8 +1022,9 @@ export function finalizeOpenAIResponsesStreamState(
   };
 }
 
-export function createAnthropicStreamState(): AnthropicStreamState {
+export function createAnthropicStreamState(argumentMonitor = new ToolArgumentMonitor()): AnthropicStreamState {
   return {
+    argumentMonitor,
     content: '',
     reasoningContent: '',
     blocks: new Map(),
@@ -1055,12 +1061,14 @@ export function applyAnthropicStreamEvent(
           !Array.isArray(initialInput) &&
           Object.keys(initialInput as object).length === 0
         );
+      const inputJson = state.argumentMonitor.create();
+      if (hasInitialInput) { inputJson.seed(JSON.stringify(initialInput)); }
       state.blocks.set(payload.index, {
         type: 'tool_use',
         text: '',
         id: payload.content_block.id,
         name: payload.content_block.name,
-        inputJson: hasInitialInput ? JSON.stringify(initialInput) : '',
+        inputJson,
       });
       return { textDelta };
     }
@@ -1086,7 +1094,6 @@ export function applyAnthropicStreamEvent(
           ? 'redacted_thinking'
           : 'thinking'
         : undefined,
-      inputJson: '',
     });
 
     if (initialText.length > 0) {
@@ -1137,8 +1144,8 @@ export function applyAnthropicStreamEvent(
       block.signature = `${block.signature ?? ''}${payload.delta.signature}`;
     }
 
-    if (payload.delta?.type === 'input_json_delta' && typeof payload.delta.partial_json === 'string' && payload.delta.partial_json) {
-      block.inputJson += payload.delta.partial_json;
+    if (block.inputJson && payload.delta?.type === 'input_json_delta' && typeof payload.delta.partial_json === 'string' && payload.delta.partial_json) {
+      block.inputJson.append(payload.delta.partial_json);
       return { textDelta, toolArgumentDeltas: 1 };
     }
     return { textDelta };
@@ -1223,7 +1230,7 @@ export function finalizeAnthropicStreamState(
     if (block.type !== 'tool_use' || !block.name) {
       continue;
     }
-    const parsedArguments = parseToolArgumentsSafe(block.inputJson || '{}');
+    const parsedArguments = parseToolArgumentsSafe(block.inputJson?.finish() ?? '{}');
     toolCalls.push({
       id: block.id || generateToolCallId(),
       type: 'function',
@@ -1686,7 +1693,10 @@ export function parseOpenAIResponsesResponse(
     if (item.type === 'reasoning') {
       const reasoningItem = item as { type: 'reasoning'; summary?: Array<{ type?: string; text?: string }> };
       for (const summaryPart of reasoningItem.summary ?? []) {
-        if (summaryPart.type === 'summary_text' && typeof summaryPart.text === 'string') {
+        if (summaryPart.type === 'summary_text' && typeof summaryPart.text === 'string' && summaryPart.text) {
+          if (reasoningParts.length) {
+            reasoningParts.push(summarySeparator(reasoningParts[reasoningParts.length - 1], summaryPart.text));
+          }
           reasoningParts.push(summaryPart.text);
         }
       }

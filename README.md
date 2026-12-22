@@ -148,7 +148,6 @@ Click the **Install** button on the marketplace page, which will automatically o
 
 > **Prerequisites**: Requires VS Code ≥ 1.142.0 and the [GitHub Copilot](https://marketplace.visualstudio.com/items?itemName=GitHub.copilot) extension installed.
 
-<!-- Temporarily hidden with the experimental native endpoint setting.
 ### Choose a chat provider
 
 `coding-plans.useNativeCustomEndpoint` is an **experimental** application setting for all vendors. Leave it off to keep the Coding Plans provider. After changing it, **Reload Now** switches this window; **Later** keeps the current provider and requests running until reload. Switching does not migrate conversations, delete groups, or transfer keys. Reload each open window separately.
@@ -169,7 +168,6 @@ Click the **Install** button on the marketplace page, which will automatically o
 
 Check proxy paths (native routing can add `/v1`), auth overrides and Responses state support. Extension schema fixes, locale injection, window overrides and stream diagnostics do not run on native chat. If Custom Endpoint is unavailable due to the host or organization policy, turn the setting off and reload to restore the extension. Native groups remain available independently.
 
--->
 
 ### Configuration
 
@@ -317,6 +315,8 @@ For streaming diagnostics, set `coding-plans.logLevel` to `info` and open **Outp
 
 By default, Coding Plans logs slow requests without stopping them. Upstream stream failures, including `request_timeout`, are reported to Copilot Chat, which decides whether to retry. Compare `lastNetworkDataAt` (last non-empty response body chunk), `lastSseEventAt` (last parsed JSON event or `[DONE]`) and `lastEffectiveEventAt` (last text, thinking or tool argument output). Heartbeats and partial frames reset the optional network timeout, but do not count as model output for the separate first-output and idle limits.
 
+Tool arguments are checked separately for each streamed call. Excessive whitespace outside JSON strings or a sustained repetition loop can stop the current response, even when timeouts are off. Chat shows why; the extension does not submit partial calls or retry the request. Length alone is not a stop condition. The `toolArguments` diagnostics report accumulated, non-whitespace and final lengths, not argument contents. A difference between deltas and the final arguments triggers a warning, not a retry. A valid final correction takes precedence.
+
 `Coding Plans` uses VS Code's native log channel. `coding-plans.logLevel` synchronizes the channel's native level, and Set Log Level in the Output panel can temporarily override it. At `Trace`, the first 1,000 characters of each system/user/assistant message are logged and may contain sensitive context; tool content and image data are excluded from this preview.
 
 Commit-message generation and model selection report results, warnings, and errors in **Output → Coding Plans** (the extension log channel). Generation progress appears in the status bar and is recorded in the same log channel. Set `coding-plans.logLevel` to `info` to include results and progress; the default `warn` level includes warnings and errors. Status-bar progress has no notification Cancel button.
@@ -324,6 +324,7 @@ Commit-message generation and model selection report results, warnings, and erro
 | Config Key | Type | Default Value | Description |
 | --- | --- | --- | --- |
 | `coding-plans.locale` | `string` | Empty | Accepts empty, `zh-CN`, or `en-US`. Adds a system instruction for natural-language responses and emitted reasoning/thinking; empty follows the request. |
+| `coding-plans.useNativeCustomEndpoint` | `boolean` | `false` | Experimental. Use VS Code Custom Endpoint for all vendors. Reload the window after switching, then select a separately configured native model. |
 | `coding-plans.logLevel` | `string` | `warn` | Sets the native channel level: `trace` / `debug` / `info` / `warn` / `error` / `off`; only `trace` logs request message content previews. |
 | `coding-plans.streamFirstTokenTimeout` | `integer` | `0` | Seconds from starting a streaming request to the first non-empty text, thinking or tool argument delta, including the wait for headers. `0` disables this limit. |
 | `coding-plans.streamIdleTimeout` | `integer` | `0` | Seconds allowed between those outputs after the first one. Heartbeats do not reset the timer. `0` disables this limit. |

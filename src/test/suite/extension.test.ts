@@ -75,9 +75,8 @@ suite('VS Code Desktop Smoke Tests', () => {
     assert.equal(typeof vscode.lm?.selectChatModels, 'function', 'VS Code 1.120 应提供 vscode.lm.selectChatModels');
 
     const config = vscode.workspace.getConfiguration('coding-plans');
-    // Hidden settings have no registered default. Only an explicit true enables native mode.
-    assert.equal(config.inspect('useNativeCustomEndpoint')?.defaultValue, undefined);
-    assert.equal(config.get('useNativeCustomEndpoint', false), false);
+    assert.equal(config.inspect('useNativeCustomEndpoint')?.defaultValue, false);
+    assert.equal(config.get('useNativeCustomEndpoint'), false);
     const previousGlobalVendors = config.inspect<TestVendorConfig[]>('vendors')?.globalValue;
     const testVendor: TestVendorConfig = {
       name: 'DesktopInit',

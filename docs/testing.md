@@ -48,6 +48,10 @@ flowchart LR
 
 这些测试验证插件侧注册和请求链路。VS Code 1.146.0 的 harness BYOK 桥接仅提取推理档位与固定上下文上限；`contextSize` 原生菜单的 harness 展示仍依赖宿主支持，测试结果与 UI 验收分别记录。
 
+### 工具参数流保护
+
+`src/test/toolArgumentStream.test.ts` 在 `npm run test:unit` 中运行。覆盖跨帧空白、重复片段、长代码与转义、交错调用、别名合并、最终参数修正和格式差异。三种协议的模拟 SSE 在异常时不发送结束事件，验证请求和 reader 被主动取消、没有工具提交或重试、后续请求仍使用流式，且诊断不含参数正文。
+
 ### 思考内容显示集成验证
 
 `src/test/runTest.ts` 中的 provider 级正向集成场景覆盖：

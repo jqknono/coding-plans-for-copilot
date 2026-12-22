@@ -2,7 +2,7 @@
     "name": "coding-plans-for-copilot",
     "displayName": "%displayName%",
     "description": "%description%",
-    "version": "0.21.6",
+    "version": "0.21.8",
     "publisher": "techfetch-dev",
     "activationEvents": [
         "onStartupFinished"
@@ -174,7 +174,6 @@
                     "type": "boolean",
                     "scope": "application",
                     "default": false,
-                    "included": false,
                     "tags": [
                         "experimental"
                     ],

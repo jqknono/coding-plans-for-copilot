@@ -3,7 +3,7 @@ import { ContextUsageState, LastContextUsageSnapshot } from '../contextUsageStat
 import { TerminalIntentStore } from '../terminalIntent/store';
 import { BaseAIProvider, BaseLanguageModel, getCompactErrorMessage } from './baseProvider';
 import { ConfigStore } from '../config/configStore';
-import { isEmptyModelResponseError, RequestValidationError, StreamTimeoutError } from './genericProvider';
+import { isEmptyModelResponseError, RepeatingToolArgumentsError, RequestValidationError, StreamTimeoutError } from './genericProvider';
 import {
   ANTHROPIC_EFFORT_VALUES,
   CHAT_THINKING_EFFORT_VALUES,
@@ -588,6 +588,11 @@ export class LMChatProviderAdapter implements vscode.LanguageModelChatProvider, 
         modelId: model.id,
         error: this.summarizeError(error),
       });
+      if (error instanceof RepeatingToolArgumentsError && !token.isCancellationRequested) {
+        // Return text rather than a retryable host error. No partial tool calls are delivered.
+        progress.report(new vscode.LanguageModelTextPart(error.message));
+        return;
+      }
       if (error instanceof StreamTimeoutError && !token.isCancellationRequested) {
         return this.stopTurnWithError(progress, error.message);
       }

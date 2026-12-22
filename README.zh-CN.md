@@ -148,7 +148,6 @@ code --install-extension techfetch-dev.coding-plans-for-copilot
 
 > **前置条件**：需要 VS Code ≥ 1.142.0，且已安装 [GitHub Copilot](https://marketplace.visualstudio.com/items?itemName=GitHub.copilot) 扩展。
 
-<!-- 暂时隐藏实验性原生接入设置及其引导。
 ### 选择聊天模式
 
 `coding-plans.useNativeCustomEndpoint` 是所有供应商共用的应用级开关，属于**实验性功能**，默认关闭。修改后选择**立即重载**，或选择**稍后**保留当前模式和进行中的请求，直到下次重载。已打开的窗口需分别重载。切换不会迁移会话、删除分组或转移密钥。
@@ -169,7 +168,6 @@ code --install-extension techfetch-dev.coding-plans-for-copilot
 
 使用中转服务时请检查原生路径是否补充 `/v1`、认证覆盖及 Responses 状态支持。原生聊天不经过插件的 Schema 兼容、语言指令、窗口覆盖或流式诊断。若宿主或组织策略不支持 Custom Endpoint，关闭开关并重载即可恢复插件模式，已有原生分组仍独立保留。
 
--->
 
 ### 配置
 
@@ -310,7 +308,9 @@ code --install-extension techfetch-dev.coding-plans-for-copilot
 
 将 `coding-plans.logLevel` 设为 `info`，在 **输出 → Coding Plans** 查看流式诊断。每 30 秒及完成时记录请求耗时、首个有效输出耗时、接收字节数、思考/正文/工具参数增量次数，以及是否收到 `response.completed`。默认 `warn` 级别也可在慢请求和超时警告中查看这些指标，指标不包含响应正文。
 
-插件默认只记录慢请求警告，不主动中断。上游流式请求失败（如 `request_timeout`）时，由 Copilot Chat 决定是否重试。排查停顿时可对比 `lastNetworkDataAt`（最后一个非空响应体数据块）、`lastSseEventAt`（最后一个成功解析的 JSON 事件或 `[DONE]`）与 `lastEffectiveEventAt`（最后一次正文、思考或工具参数输出）。心跳和未拼成完整事件的数据片段会重置网络静默计时，但不算模型输出，不重置单独启用的首输出或有效输出间隔限制。
+插件默认只记录慢请求警告，不会因为耗时长而主动中断。上游流式请求失败（如 `request_timeout`）时，由 Copilot Chat 决定是否重试。排查停顿时可对比 `lastNetworkDataAt`（最后一个非空响应体数据块）、`lastSseEventAt`（最后一个成功解析的 JSON 事件或 `[DONE]`）与 `lastEffectiveEventAt`（最后一次正文、思考或工具参数输出）。心跳和未拼成完整事件的数据片段会重置网络静默计时，但不算模型输出，不重置单独启用的首输出或有效输出间隔限制。
+
+插件会逐个检查流式工具调用的参数。即使关闭超时，JSON 字符串外的超长连续空白或持续重复生成同一片段也可能触发保护。插件会停止当前请求，在聊天中说明原因，不提交该响应的工具调用，也不自动重试。参数长度本身不会触发中断。`toolArguments` 诊断仅记录累计长度、非空白长度、最终长度等指标，不记录参数原文。增量与最终参数有实质差异时会告警，优先采用上游有效的最终修正。
 
 `Coding Plans` 输出使用 VS Code 原生日志通道；`coding-plans.logLevel` 会同步设置该通道的原生日志等级，也可通过输出面板中的 Set Log Level 临时调整。设为 `Trace` 时，请求中的 system/user/assistant 文本会分别记录前 1000 个字符，可能包含敏感上下文；tool 内容和图片数据不会写入该预览。
 
@@ -319,6 +319,7 @@ code --install-extension techfetch-dev.coding-plans-for-copilot
 | 配置键 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `coding-plans.locale` | `string` | 空 | 允许空值、`zh-CN`、`en-US`；通过 system 指令指定自然语言响应和模型输出的 reasoning/thinking 语言，留空时跟随请求。 |
+| `coding-plans.useNativeCustomEndpoint` | `boolean` | `false` | 实验性功能。所有供应商改用 VS Code 原生 Custom Endpoint。切换后需重载窗口，并选择单独配置的原生模型。 |
 | `coding-plans.logLevel` | `string` | `warn` | 设置原生通道等级：`trace` / `debug` / `info` / `warn` / `error` / `off`；只有 `trace` 记录请求消息内容预览。 |
 | `coding-plans.streamFirstTokenTimeout` | `integer` | `0` | 从发起流式请求到首个非空正文、思考或工具参数增量的最长等待秒数，含等待响应头。`0` 关闭此限制。 |
 | `coding-plans.streamIdleTimeout` | `integer` | `0` | 首次有效输出后，两次有效输出之间允许的最长秒数。心跳不重置计时。`0` 关闭此限制。 |
