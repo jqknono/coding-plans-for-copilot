@@ -1,0 +1,114 @@
+{
+  "date": "2026-12-22",
+  "generatedAt": "2026-12-22T13:37:36.633Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 69,
+    "postsAfterKeywordFilter": 23,
+    "relevantPosts": 2,
+    "discussionsCreated": 2,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "XClaude": 1,
+      "codex": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1266752",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1266752",
+      "title": "[推广] Claude Code 独享账号 + 独立 VPS，免费协助申诉，可选 30 天或永久质保",
+      "content": "大家好，我是 XClaude 的开发者。最近根据用户反馈，我们推出了三种账号保障方案。 一、三种保障方案 免费申诉 ：订阅期间免费协助申诉，结果由官方决定，不含退款或换号。 30 天普通质保 ：交付后 30 天内封号，官方退款到账后，扣除已使用的账号及 VPS 成本，退还剩余款项。官方不退款则不赔付。 永久质保 ：持续订阅期间，官方明确拒绝申诉后，免费更换同等级账号，无需等待官方退款。每个已付账期最多更换一次。 二、套餐价格 套餐 基础版 30 天质保首期 永久质保 Pro 1X ¥278 ¥307 ¥383 Max 5X ¥959 ¥1,009 ¥1,663 Ultra 10X ¥1,825 ¥1,905 ¥3,263 以上为月付价格，包含独享 1 核 1GB VPS，可升级配置。 三、使用方式 一人一号，独享 VPS，拥有 Root 权限 SSH 直连，原生 Claude Code 支持 Magpie API Proxy 可选安装 Web 在线工作台和桌面客户端 喜欢原生终端的朋友，也可以完全不安装我们的客户端。 官网： https://xclaude.dev 欢迎各位 V 友体验",
+      "author": "zsf520zsf",
+      "createdAt": "2026-12-22T12:15:07.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.96,
+        "supplier": "XClaude",
+        "supplierCategory": "international-provider",
+        "sentiment": "positive",
+        "sentimentConfidence": 0.95,
+        "summary": "发布 Claude Code 账号保障方案，包括免费申诉、30 天和永久质保，并列出不同套餐的月付价格。",
+        "topics": [
+          "定价",
+          "套餐",
+          "质保",
+          "申诉",
+          "VPS"
+        ],
+        "planMentioned": "基础版",
+        "language": "zh",
+        "category": "Announcements"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/552",
+      "analyzedAt": "2026-12-22T13:51:47.540Z"
+    },
+    {
+      "id": "v2ex-1266746",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1266746",
+      "title": "codex 漏洞安全开发",
+      "content": "开了 pro 套餐，参与漏洞安全开发。 只要涉及到一点点漏洞的地方，codex 立马就拒绝回答了。 即使是 127.0.0.1 这种地址，强调了我自己的项目，也没用。一直拒绝操作。 大家有什么好的建议吗？",
+      "author": "Alfchao",
+      "createdAt": "2026-12-22T11:57:17.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.85,
+        "supplier": "codex",
+        "supplierCategory": "chinese-provider",
+        "sentiment": "negative",
+        "sentimentConfidence": 0.95,
+        "summary": "开了一个 pro 套餐参与漏洞安全开发，但一旦涉及到漏洞的地方，codex 立马就拒绝回答了。即使是 127.0.0.1 这种地址，强调了我自己的项目，也没用。一直拒绝操作，求建议。",
+        "topics": [
+          "漏洞安全",
+          "pro 套餐",
+          "拒绝回答",
+          "codex"
+        ],
+        "planMentioned": "pro 套餐",
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/553",
+      "analyzedAt": "2026-12-22T13:51:54.628Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/t/3409848.json → 403",
+    "linuxdo: https://linux.do/t/3409835.json → 403",
+    "linuxdo: https://linux.do/t/3409824.json → 403",
+    "linuxdo: https://linux.do/t/3409818.json → 403",
+    "linuxdo: https://linux.do/t/3409798.json → 403",
+    "linuxdo: https://linux.do/t/3409787.json → 403",
+    "linuxdo: https://linux.do/t/3409770.json → 403",
+    "linuxdo: https://linux.do/t/3409759.json → 403",
+    "linuxdo: https://linux.do/t/3409732.json → 403",
+    "analysis failed for v2ex-1266748: The operation was aborted due to timeout",
+    "analysis failed for v2ex-1266522: The operation was aborted due to timeout",
+    "analysis failed for linuxdo-3409759: The operation was aborted due to timeout"
+  ]
+}
