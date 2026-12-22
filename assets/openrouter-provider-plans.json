@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-21T17:41:48.209Z",
-  "generatedAtBeijing": "2026年12月22日 01:41:48",
-  "sourceGeneratedAt": "2026-12-21T17:40:44.661Z",
-  "sourceGeneratedAtBeijing": "2026年12月22日 01:40:44",
-  "sourceMetricsGeneratedAt": "2026-12-21T17:40:48.173Z",
-  "sourceMetricsGeneratedAtBeijing": "2026年12月22日 01:40:48",
+  "generatedAt": "2026-12-22T15:38:33.509Z",
+  "generatedAtBeijing": "2026年12月22日 23:38:33",
+  "sourceGeneratedAt": "2026-12-22T08:28:59.270Z",
+  "sourceGeneratedAtBeijing": "2026年12月22日 16:28:59",
+  "sourceMetricsGeneratedAt": "2026-12-22T15:37:38.262Z",
+  "sourceMetricsGeneratedAtBeijing": "2026年12月22日 23:37:38",
   "summary": {
-    "openrouterProviderCount": 136,
+    "openrouterProviderCount": 137,
     "metricsProviderCount": 65,
     "resolvedMetricsProviderCount": 65,
     "unresolvedMetricsProviderCount": 0,
@@ -257,9 +257,9 @@
             "Every GPU in NVIDIA Confidential Computing mode, with NVSwitch encrypted on B200 and B300.",
             "CPU and GPU attestation from inside the guest. Verify with our open-source tools or your own.",
             "8 GPUs: a whole node. Nothing shared. The host is yours for the term.",
-            "Regions: United States (Oregon), Canada (Quebec) and El Salvador (San Salvador). B300 GPUs run in El Salvador. EU capacity coming.",
             "Custom guest images or kernels. We provision a measured guest and give you root inside it. Bring-your-own-image is part of the licensed stack.",
-            "Encrypted persistent storage across VM restarts. Not ready yet. Treat each start as a cold load."
+            "Encrypted persistent storage across VM restarts. Not ready yet. Treat each start as a cold load.",
+            "We hold the GPUs and send an invoice. Pay within 10 days and the reservation is confirmed."
           ]
         },
         {
@@ -274,9 +274,9 @@
             "Every GPU in NVIDIA Confidential Computing mode, with NVSwitch encrypted on B200 and B300.",
             "CPU and GPU attestation from inside the guest. Verify with our open-source tools or your own.",
             "8 GPUs: a whole node. Nothing shared. The host is yours for the term.",
-            "Regions: United States (Oregon), Canada (Quebec) and El Salvador (San Salvador). B300 GPUs run in El Salvador. EU capacity coming.",
             "Custom guest images or kernels. We provision a measured guest and give you root inside it. Bring-your-own-image is part of the licensed stack.",
-            "Encrypted persistent storage across VM restarts. Not ready yet. Treat each start as a cold load."
+            "Encrypted persistent storage across VM restarts. Not ready yet. Treat each start as a cold load.",
+            "We hold the GPUs and send an invoice. Pay within 10 days and the reservation is confirmed."
           ]
         }
       ],
@@ -408,12 +408,12 @@
           "unit": "月",
           "notes": "来源: https://inference.net/subscription/",
           "serviceDetails": [
-            "Kimi K3.1 Pro ≈ 910 / mo",
-            "Kimi K3.1 Pro Cyber ≈ 310 / mo",
-            "Claude Opus 5.5 ≈ 250 / mo",
-            "GPT-6.3 Astra ≈ 120 / mo",
-            "GLM-5.3 ≈ 1,600 / wk",
-            "Kimi K3.1 Pro ≈ 1,000 / wk"
+            "Kimi K3.1 Pro ≈ 570 / mo",
+            "Kimi K3.1 Pro Cyber ≈ 190 / mo",
+            "Claude Opus 5.5 ≈ 89 / mo",
+            "GPT-6.3 Astra ≈ 44 / mo",
+            "GLM-5.3 ≈ 840 / wk",
+            "Kimi K3.1 Pro ≈ 640 / wk"
           ]
         },
         {
@@ -425,12 +425,12 @@
           "unit": "月",
           "notes": null,
           "serviceDetails": [
-            "Kimi K3.1 Pro ≈ 910 / mo",
-            "Kimi K3.1 Pro Cyber ≈ 310 / mo",
-            "Claude Opus 5.5 ≈ 250 / mo",
-            "GPT-6.3 Astra ≈ 120 / mo",
-            "GLM-5.3 ≈ 1,600 / wk",
-            "Kimi K3.1 Pro ≈ 1,000 / wk"
+            "Kimi K3.1 Pro ≈ 570 / mo",
+            "Kimi K3.1 Pro Cyber ≈ 190 / mo",
+            "Claude Opus 5.5 ≈ 89 / mo",
+            "GPT-6.3 Astra ≈ 44 / mo",
+            "GLM-5.3 ≈ 840 / wk",
+            "Kimi K3.1 Pro ≈ 640 / wk"
           ]
         },
         {
@@ -442,12 +442,12 @@
           "unit": "月",
           "notes": null,
           "serviceDetails": [
-            "Kimi K3.1 Pro ≈ 910 / mo",
-            "Kimi K3.1 Pro Cyber ≈ 310 / mo",
-            "Claude Opus 5.5 ≈ 250 / mo",
-            "GPT-6.3 Astra ≈ 120 / mo",
-            "GLM-5.3 ≈ 1,600 / wk",
-            "Kimi K3.1 Pro ≈ 1,000 / wk"
+            "Kimi K3.1 Pro ≈ 570 / mo",
+            "Kimi K3.1 Pro Cyber ≈ 190 / mo",
+            "Claude Opus 5.5 ≈ 89 / mo",
+            "GPT-6.3 Astra ≈ 44 / mo",
+            "GLM-5.3 ≈ 840 / wk",
+            "Kimi K3.1 Pro ≈ 640 / wk"
           ]
         }
       ],
@@ -674,6 +674,18 @@
         },
         {
           "name": "官网价格参考 2",
+          "currentPrice": 71.99,
+          "currentPriceText": "$71.99/mo",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": null,
+          "serviceDetails": [
+            "官网价格页参考，具体权益以官网说明为准"
+          ]
+        },
+        {
+          "name": "官网价格参考 3",
           "currentPrice": 50,
           "currentPriceText": "$50/mo",
           "originalPrice": null,
@@ -1232,9 +1244,9 @@
       "slug": "anyscale",
       "openrouterName": "Anyscale",
       "providerId": null,
-      "officialWebsiteUrl": null,
-      "pricingPageUrl": null,
-      "reason": "OpenRouter 元数据中缺少可用官网地址",
+      "officialWebsiteUrl": "https://www.anyscale.com",
+      "pricingPageUrl": "https://www.anyscale.com/pricing",
+      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $500 / $100 / $3）",
       "blocked": false
     },
     {
@@ -1468,7 +1480,7 @@
       "providerId": null,
       "officialWebsiteUrl": "https://parasail.io",
       "pricingPageUrl": "https://www.parasail.io/pricing",
-      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.30 / $1.20 / $0.006）",
+      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $1.40 / $4.40 / $0.26）",
       "blocked": false
     },
     {
