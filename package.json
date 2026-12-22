@@ -2,7 +2,7 @@
     "name": "coding-plans-for-copilot",
     "displayName": "%displayName%",
     "description": "%description%",
-    "version": "0.21.10",
+    "version": "0.21.12",
     "publisher": "techfetch-dev",
     "activationEvents": [
         "onStartupFinished"
@@ -167,613 +167,628 @@
                 }
             ]
         },
-        "configuration": {
-            "title": "%configuration.title%",
-            "properties": {
-                "coding-plans.useNativeCustomEndpoint": {
-                    "type": "boolean",
-                    "scope": "application",
-                    "default": false,
-                    "tags": [
-                        "experimental"
-                    ],
-                    "description": "%configuration.coding-plans.useNativeCustomEndpoint.description%",
-                    "order": 0
-                },
-                "coding-plans.commitMessage.showGenerateCommand": {
-                    "type": "boolean",
-                    "default": true,
-                    "description": "%configuration.coding-plans.commitMessage.showGenerateCommand.description%",
-                    "order": 0
-                },
-                "coding-plans.commitMessage.language": {
-                    "type": "string",
-                    "default": "en",
-                    "enum": [
-                        "en",
-                        "zh-cn"
-                    ],
-                    "enumDescriptions": [
-                        "English",
-                        "中文"
-                    ],
-                    "description": "%configuration.coding-plans.commitMessage.language.description%",
-                    "order": 1
-                },
-                "coding-plans.commitMessage.useRecentCommitStyle": {
-                    "type": "boolean",
-                    "default": false,
-                    "description": "%configuration.coding-plans.commitMessage.useRecentCommitStyle.description%",
-                    "order": 2
-                },
-                "coding-plans.commitMessage.modelVendor": {
-                    "type": "string",
-                    "default": "",
-                    "description": "%configuration.coding-plans.commitMessage.modelVendor.description%",
-                    "order": 3
-                },
-                "coding-plans.commitMessage.modelId": {
-                    "type": "string",
-                    "default": "",
-                    "description": "%configuration.coding-plans.commitMessage.modelId.description%",
-                    "order": 4
-                },
-                "coding-plans.commitMessage.options": {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "properties": {
-                        "prompt": {
-                            "type": "string"
-                        },
-                        "maxDiffLines": {
-                            "type": "integer",
-                            "minimum": 1
-                        },
-                        "pipelineMode": {
-                            "type": "string",
-                            "enum": [
-                                "single",
-                                "two-stage",
-                                "auto"
-                            ]
-                        },
-                        "summaryTriggerLines": {
-                            "type": "integer",
-                            "minimum": 1
-                        },
-                        "summaryChunkLines": {
-                            "type": "integer",
-                            "minimum": 1
-                        },
-                        "summaryMaxChunks": {
-                            "type": "integer",
-                            "minimum": 1
-                        },
-                        "maxBodyBulletCount": {
-                            "type": "integer",
-                            "minimum": 2
-                        },
-                        "subjectMaxLength": {
-                            "type": "integer",
-                            "minimum": 20
-                        },
-                        "requireConventionalType": {
-                            "type": "boolean"
-                        },
-                        "warnOnValidationFailure": {
-                            "type": "boolean"
-                        },
-                        "llmMaxPromptLength": {
-                            "type": "integer",
-                            "minimum": 500
-                        }
-                    },
-                    "default": {
-                        "prompt": "FORMAT REQUIREMENT:\nFollow the Conventional Commits format: <type>(<scope>): <description>.\nCommon types: feat, fix, docs, style, refactor, perf, test, build, ci, chore.\nOutput ONLY the commit message, no explanation, no markdown fences.",
-                        "maxDiffLines": 10000,
-                        "pipelineMode": "single",
-                        "summaryTriggerLines": 1200,
-                        "summaryChunkLines": 800,
-                        "summaryMaxChunks": 12,
-                        "maxBodyBulletCount": 5,
-                        "subjectMaxLength": 72,
-                        "requireConventionalType": true,
-                        "warnOnValidationFailure": true,
-                        "llmMaxPromptLength": 60000
-                    },
-                    "description": "%configuration.coding-plans.commitMessage.options.description%",
-                    "order": 5
-                },
-                "coding-plans.logLevel": {
-                    "type": "string",
-                    "scope": "window",
-                    "default": "warn",
-                    "enum": [
-                        "trace",
-                        "debug",
-                        "info",
-                        "warn",
-                        "error",
-                        "off"
-                    ],
-                    "enumDescriptions": [
-                        "Show all logs, including request message content previews.",
-                        "Show detailed diagnostics without request message content previews.",
-                        "Show informational logs, warnings, and errors.",
-                        "Show only warnings and errors.",
-                        "Show only errors.",
-                        "Disable Coding Plans logs."
-                    ],
-                    "description": "%configuration.coding-plans.logLevel.description%",
-                    "order": 7
-                },
-                "coding-plans.locale": {
-                    "type": "string",
-                    "default": "",
-                    "enum": [
-                        "",
-                        "zh-CN",
-                        "en-US"
-                    ],
-                    "enumDescriptions": [
-                        "%configuration.coding-plans.locale.default%",
-                        "%configuration.coding-plans.locale.zhCN%",
-                        "%configuration.coding-plans.locale.enUS%"
-                    ],
-                    "description": "%configuration.coding-plans.locale.description%",
-                    "order": 6
-                },
-                "coding-plans.streamFirstTokenTimeout": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "default": 0,
-                    "description": "%configuration.coding-plans.streamFirstTokenTimeout.description%",
-                    "order": 7
-                },
-                "coding-plans.streamIdleTimeout": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "default": 0,
-                    "description": "%configuration.coding-plans.streamIdleTimeout.description%",
-                    "order": 8
-                },
-                "coding-plans.streamTotalTimeout": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "default": 0,
-                    "description": "%configuration.coding-plans.streamTotalTimeout.description%",
-                    "order": 9
-                },
-                "coding-plans.streamWarningTimeout": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "default": 180,
-                    "description": "%configuration.coding-plans.streamWarningTimeout.description%",
-                    "order": 9.5
-                },
-                "coding-plans.streamToolWhitespaceLimit": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "default": 4096,
-                    "description": "%configuration.coding-plans.streamToolWhitespaceLimit.description%",
-                    "order": 9.6
-                },
-                "coding-plans.streamToolRepetitionLimit": {
-                    "type": "integer",
-                    "minimum": 4096,
-                    "default": 32768,
-                    "description": "%configuration.coding-plans.streamToolRepetitionLimit.description%",
-                    "order": 9.61
-                },
-                "coding-plans.streamToolRepetitionDeltas": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "default": 64,
-                    "description": "%configuration.coding-plans.streamToolRepetitionDeltas.description%",
-                    "order": 9.62
-                },
-                "coding-plans.streamToolLargeArgumentWarning": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "default": 65536,
-                    "description": "%configuration.coding-plans.streamToolLargeArgumentWarning.description%",
-                    "order": 9.63
-                },
-                "coding-plans.streamToolRecovery": {
-                    "type": "string",
-                    "enum": ["retryOnce", "stop"],
-                    "default": "retryOnce",
-                    "description": "%configuration.coding-plans.streamToolRecovery.description%",
-                    "order": 9.64
-                },
-                "coding-plans.autoRefreshModels": {
-                    "type": "boolean",
-                    "default": false,
-                    "description": "%configuration.coding-plans.autoRefreshModels.description%",
-                    "order": 10
-                },
-                "coding-plans.maxContextWindowOverride": {
-                    "type": "integer",
-                    "default": 0,
-                    "minimum": 0,
-                    "not": {
-                        "minimum": 1,
-                        "maximum": 1
-                    },
-                    "scope": "window",
-                    "title": "%configuration.coding-plans.maxContextWindowOverride.title%",
-                    "description": "%configuration.coding-plans.maxContextWindowOverride.description%",
-                    "order": 9
-                },
-                "coding-plans.terminalIntent.enabled": {
-                    "type": "boolean",
-                    "default": true,
-                    "description": "%configuration.coding-plans.terminalIntent.enabled.description%",
-                    "order": 11
-                },
-                "coding-plans.terminalIntent.maxEntries": {
-                    "type": "integer",
-                    "default": 10,
-                    "minimum": 1,
-                    "description": "%configuration.coding-plans.terminalIntent.maxEntries.description%",
-                    "order": 12
-                },
-                "coding-plans.vendors": {
-                    "type": "array",
-                    "items": {
-                        "type": "object",
-                        "required": [
-                            "name",
-                            "baseUrl",
-                            "useModelsEndpoint"
+        "configuration": [
+            {
+                "title": "%configuration.general%",
+                "order": 1,
+                "properties": {
+                    "coding-plans.useNativeCustomEndpoint": {
+                        "type": "boolean",
+                        "scope": "application",
+                        "default": false,
+                        "tags": [
+                            "experimental"
                         ],
-                        "properties": {
-                            "name": {
-                                "type": "string",
-                                "pattern": "\\S"
-                            },
-                            "baseUrl": {
-                                "type": "string",
-                                "pattern": "\\S"
-                            },
-                            "authType": {
-                                "type": "string",
-                                "enum": [
-                                    "bearer",
-                                    "x-api-key"
-                                ],
-                                "description": "Optional authentication header override for chat and /models discovery. When omitted, Anthropic uses x-api-key and OpenAI uses Authorization: Bearer. Explicit values send only the selected auth header; Anthropic always keeps anthropic-version. Does not change usageUrl authentication."
-                            },
-                            "usageUrl": {
-                                "type": "string",
-                                "description": "Optional vendor usage endpoint. When configured, the extension fetches coding-plan quota usage and shows percentage summaries in the status bar. Currently verified for Zhipu usage APIs.",
-                                "pattern": "\\S"
-                            },
-                            "useModelsEndpoint": {
-                                "type": "boolean",
-                                "default": true,
-                                "description": "When true, fetch model list from /models during refresh."
-                            },
-                            "strictMode": {
-                                "type": "boolean",
-                                "default": true,
-                                "description": "Set strict on every Responses function tool for this vendor. Disable for endpoints or tool schemas incompatible with strict mode. Does not affect Chat Completions or Messages."
-                            },
-                            "defaultVision": {
-                                "type": "boolean",
-                                "default": false,
-                                "description": "Whether newly discovered models for this vendor should have vision capabilities by default."
-                            },
-                            "models": {
-                                "type": "array",
-                                "items": {
-                                    "type": "object",
-                                    "required": [
-                                        "name"
+                        "description": "%configuration.coding-plans.useNativeCustomEndpoint.description%",
+                        "order": 0
+                    },
+                    "coding-plans.logLevel": {
+                        "type": "string",
+                        "scope": "window",
+                        "default": "warn",
+                        "enum": [
+                            "trace",
+                            "debug",
+                            "info",
+                            "warn",
+                            "error",
+                            "off"
+                        ],
+                        "enumDescriptions": [
+                            "Show all logs, including request message content previews.",
+                            "Show detailed diagnostics without request message content previews.",
+                            "Show informational logs, warnings, and errors.",
+                            "Show only warnings and errors.",
+                            "Show only errors.",
+                            "Disable Coding Plans logs."
+                        ],
+                        "description": "%configuration.coding-plans.logLevel.description%",
+                        "order": 7
+                    },
+                    "coding-plans.locale": {
+                        "type": "string",
+                        "default": "",
+                        "enum": [
+                            "",
+                            "zh-CN",
+                            "en-US"
+                        ],
+                        "enumDescriptions": [
+                            "%configuration.coding-plans.locale.default%",
+                            "%configuration.coding-plans.locale.zhCN%",
+                            "%configuration.coding-plans.locale.enUS%"
+                        ],
+                        "description": "%configuration.coding-plans.locale.description%",
+                        "order": 6
+                    },
+                    "coding-plans.autoRefreshModels": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "%configuration.coding-plans.autoRefreshModels.description%",
+                        "order": 10
+                    },
+                    "coding-plans.maxContextWindowOverride": {
+                        "type": "integer",
+                        "default": 0,
+                        "minimum": 0,
+                        "not": {
+                            "minimum": 1,
+                            "maximum": 1
+                        },
+                        "scope": "window",
+                        "title": "%configuration.coding-plans.maxContextWindowOverride.title%",
+                        "description": "%configuration.coding-plans.maxContextWindowOverride.description%",
+                        "order": 9
+                    },
+                    "coding-plans.terminalIntent.enabled": {
+                        "type": "boolean",
+                        "default": true,
+                        "description": "%configuration.coding-plans.terminalIntent.enabled.description%",
+                        "order": 11
+                    },
+                    "coding-plans.terminalIntent.maxEntries": {
+                        "type": "integer",
+                        "default": 10,
+                        "minimum": 1,
+                        "description": "%configuration.coding-plans.terminalIntent.maxEntries.description%",
+                        "order": 12
+                    },
+                    "coding-plans.vendors": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "name",
+                                "baseUrl",
+                                "useModelsEndpoint"
+                            ],
+                            "properties": {
+                                "name": {
+                                    "type": "string",
+                                    "pattern": "\\S"
+                                },
+                                "baseUrl": {
+                                    "type": "string",
+                                    "pattern": "\\S"
+                                },
+                                "authType": {
+                                    "type": "string",
+                                    "enum": [
+                                        "bearer",
+                                        "x-api-key"
                                     ],
-                                    "properties": {
-                                        "name": {
-                                            "type": "string",
-                                            "pattern": "\\S"
-                                        },
-                                        "enabled": {
-                                            "type": "boolean",
-                                            "default": true,
-                                            "description": "%configuration.coding-plans.vendors.models.enabled.description%"
-                                        },
-                                        "description": {
-                                            "type": "string"
-                                        },
-                                        "capabilities": {
-                                            "type": "object",
-                                            "properties": {
-                                                "tools": {
-                                                    "type": "boolean",
-                                                    "default": true,
-                                                    "description": "Whether to enable tool calling capability."
-                                                },
-                                                "vision": {
-                                                    "type": "boolean",
-                                                    "default": false,
-                                                    "description": "Whether to enable vision input capability."
-                                                },
-                                                "thinking": {
-                                                    "type": "boolean",
-                                                    "default": true,
-                                                    "description": "Whether to expose and send reasoning/thinking controls for this model."
-                                                }
-                                            },
-                                            "additionalProperties": false
-                                        },
-                                        "contextWindow": {
-                                            "type": "integer",
-                                            "minimum": 2,
-                                            "title": "%configuration.coding-plans.vendors.models.contextWindow.title%",
-                                            "description": "%configuration.coding-plans.vendors.models.contextWindow.description%"
-                                        },
-                                        "maxInputTokens": {
-                                            "type": "integer",
-                                            "minimum": 1,
-                                            "title": "%configuration.coding-plans.vendors.models.maxInputTokens.title%",
-                                            "description": "%configuration.coding-plans.vendors.models.maxInputTokens.description%"
-                                        },
-                                        "maxOutputTokens": {
-                                            "type": "integer",
-                                            "minimum": 1,
-                                            "title": "%configuration.coding-plans.vendors.models.maxOutputTokens.title%",
-                                            "description": "%configuration.coding-plans.vendors.models.maxOutputTokens.description%"
-                                        },
-                                        "contextBudget": {
-                                            "type": "object",
-                                            "title": "%configuration.coding-plans.vendors.models.contextBudget.title%",
-                                            "additionalProperties": false,
-                                            "description": "%configuration.coding-plans.vendors.models.contextBudget.description%",
-                                            "defaultSnippets": [
-                                                {
-                                                    "label": "%configuration.coding-plans.vendors.models.contextBudget.snippet.label%",
-                                                    "body": {
-                                                        "inputTokens": 64000,
-                                                        "outputTokens": 16000
-                                                    }
-                                                }
-                                            ],
-                                            "properties": {
-                                                "inputTokens": {
-                                                    "type": "integer",
-                                                    "minimum": 1,
-                                                    "description": "%configuration.coding-plans.vendors.models.contextBudget.inputTokens.description%"
-                                                },
-                                                "outputTokens": {
-                                                    "type": "integer",
-                                                    "minimum": 1,
-                                                    "description": "%configuration.coding-plans.vendors.models.contextBudget.outputTokens.description%"
-                                                },
-                                                "presets": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "integer",
-                                                        "minimum": 1
-                                                    },
-                                                    "description": "%configuration.coding-plans.vendors.models.contextBudget.presets.description%"
-                                                }
-                                            }
-                                        },
-                                        "limitSource": {
-                                            "type": "string",
-                                            "title": "%configuration.coding-plans.vendors.models.limitSource.title%",
-                                            "doNotSuggest": true,
-                                            "enum": [
-                                                "configured",
-                                                "endpoint",
-                                                "models.dev"
-                                            ],
-                                            "description": "%configuration.coding-plans.vendors.models.limitSource.description%"
-                                        },
-                                        "apiStyle": {
-                                            "type": "string",
-                                            "enum": [
-                                                "chat-completions",
-                                                "responses",
-                                                "messages"
-                                            ],
-                                            "description": "Optional per-model API protocol style. When set, it overrides the vendor defaultApiStyle. For responses models, request usage is read from the /responses result when available."
-                                        },
-                                        "streaming": {
-                                            "type": "boolean",
-                                            "default": true,
-                                            "description": "Whether this model should use streaming requests when supported."
-                                        },
-                                        "editTools": {
-                                            "type": "array",
-                                            "items": {
+                                    "description": "Optional authentication header override for chat and /models discovery. When omitted, Anthropic uses x-api-key and OpenAI uses Authorization: Bearer. Explicit values send only the selected auth header; Anthropic always keeps anthropic-version. Does not change usageUrl authentication."
+                                },
+                                "usageUrl": {
+                                    "type": "string",
+                                    "description": "Optional vendor usage endpoint. When configured, the extension fetches coding-plan quota usage and shows percentage summaries in the status bar. Currently verified for Zhipu usage APIs.",
+                                    "pattern": "\\S"
+                                },
+                                "useModelsEndpoint": {
+                                    "type": "boolean",
+                                    "default": true,
+                                    "description": "When true, fetch model list from /models during refresh."
+                                },
+                                "strictMode": {
+                                    "type": "boolean",
+                                    "default": true,
+                                    "description": "Set strict on every Responses function tool for this vendor. Disable for endpoints or tool schemas incompatible with strict mode. Does not affect Chat Completions or Messages."
+                                },
+                                "defaultVision": {
+                                    "type": "boolean",
+                                    "default": false,
+                                    "description": "Whether newly discovered models for this vendor should have vision capabilities by default."
+                                },
+                                "models": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "required": [
+                                            "name"
+                                        ],
+                                        "properties": {
+                                            "name": {
                                                 "type": "string",
                                                 "pattern": "\\S"
                                             },
-                                            "default": [
-                                                "apply-patch",
-                                                "multi-find-replace",
-                                                "find-replace",
-                                                "code-rewrite"
-                                            ],
-                                            "description": "Copilot-style edit tools supported by this model."
-                                        },
-                                        "supportsReasoningEffort": {
-                                            "type": "array",
-                                            "items": {
+                                            "enabled": {
+                                                "type": "boolean",
+                                                "default": true,
+                                                "description": "%configuration.coding-plans.vendors.models.enabled.description%"
+                                            },
+                                            "description": {
+                                                "type": "string"
+                                            },
+                                            "capabilities": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "tools": {
+                                                        "type": "boolean",
+                                                        "default": true,
+                                                        "description": "Whether to enable tool calling capability."
+                                                    },
+                                                    "vision": {
+                                                        "type": "boolean",
+                                                        "default": false,
+                                                        "description": "Whether to enable vision input capability."
+                                                    },
+                                                    "thinking": {
+                                                        "type": "boolean",
+                                                        "default": true,
+                                                        "description": "Whether to expose and send reasoning/thinking controls for this model."
+                                                    }
+                                                },
+                                                "additionalProperties": false
+                                            },
+                                            "contextWindow": {
+                                                "type": "integer",
+                                                "minimum": 2,
+                                                "title": "%configuration.coding-plans.vendors.models.contextWindow.title%",
+                                                "description": "%configuration.coding-plans.vendors.models.contextWindow.description%"
+                                            },
+                                            "maxInputTokens": {
+                                                "type": "integer",
+                                                "minimum": 1,
+                                                "title": "%configuration.coding-plans.vendors.models.maxInputTokens.title%",
+                                                "description": "%configuration.coding-plans.vendors.models.maxInputTokens.description%"
+                                            },
+                                            "maxOutputTokens": {
+                                                "type": "integer",
+                                                "minimum": 1,
+                                                "title": "%configuration.coding-plans.vendors.models.maxOutputTokens.title%",
+                                                "description": "%configuration.coding-plans.vendors.models.maxOutputTokens.description%"
+                                            },
+                                            "contextBudget": {
+                                                "type": "object",
+                                                "title": "%configuration.coding-plans.vendors.models.contextBudget.title%",
+                                                "additionalProperties": false,
+                                                "description": "%configuration.coding-plans.vendors.models.contextBudget.description%",
+                                                "defaultSnippets": [
+                                                    {
+                                                        "label": "%configuration.coding-plans.vendors.models.contextBudget.snippet.label%",
+                                                        "body": {
+                                                            "inputTokens": 64000,
+                                                            "outputTokens": 16000
+                                                        }
+                                                    }
+                                                ],
+                                                "properties": {
+                                                    "inputTokens": {
+                                                        "type": "integer",
+                                                        "minimum": 1,
+                                                        "description": "%configuration.coding-plans.vendors.models.contextBudget.inputTokens.description%"
+                                                    },
+                                                    "outputTokens": {
+                                                        "type": "integer",
+                                                        "minimum": 1,
+                                                        "description": "%configuration.coding-plans.vendors.models.contextBudget.outputTokens.description%"
+                                                    },
+                                                    "presets": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "integer",
+                                                            "minimum": 1
+                                                        },
+                                                        "description": "%configuration.coding-plans.vendors.models.contextBudget.presets.description%"
+                                                    }
+                                                }
+                                            },
+                                            "limitSource": {
+                                                "type": "string",
+                                                "title": "%configuration.coding-plans.vendors.models.limitSource.title%",
+                                                "doNotSuggest": true,
+                                                "enum": [
+                                                    "configured",
+                                                    "endpoint",
+                                                    "models.dev"
+                                                ],
+                                                "description": "%configuration.coding-plans.vendors.models.limitSource.description%"
+                                            },
+                                            "apiStyle": {
                                                 "type": "string",
                                                 "enum": [
-                                                    "none",
-                                                    "low",
-                                                    "medium",
-                                                    "high",
-                                                    "xhigh",
-                                                    "max"
-                                                ]
+                                                    "chat-completions",
+                                                    "responses",
+                                                    "messages"
+                                                ],
+                                                "description": "Optional per-model API protocol style. When set, it overrides the vendor defaultApiStyle. For responses models, request usage is read from the /responses result when available."
                                             },
-                                            "description": "Allowed reasoning effort values for this model. When set, More Actions and request payloads are limited to these values."
-                                        },
-                                        "reasoningEffortFormat": {
-                                            "type": "string",
-                                            "enum": [
-                                                "chat-completions",
-                                                "responses"
-                                            ],
-                                            "description": "Copilot-style reasoning effort wire format metadata: chat-completions or responses. Defaults to the selected API style when omitted; messages uses Anthropic thinking controls."
-                                        },
-                                        "zeroDataRetentionEnabled": {
-                                            "type": "boolean",
-                                            "description": "Declarative Copilot-style metadata. This does not change upstream provider retention behavior."
-                                        },
-                                        "price": {
-                                            "type": "object",
-                                            "additionalProperties": false,
-                                            "description": "Cost metadata shown in Manage Language Models. Values are credits per 1M tokens.",
-                                            "properties": {
-                                                "inputCost": {
-                                                    "type": "number",
-                                                    "minimum": 0,
-                                                    "description": "Input cost in credits per 1M tokens."
+                                            "streaming": {
+                                                "type": "boolean",
+                                                "default": true,
+                                                "description": "Whether this model should use streaming requests when supported."
+                                            },
+                                            "editTools": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string",
+                                                    "pattern": "\\S"
                                                 },
-                                                "cacheCost": {
-                                                    "type": "number",
-                                                    "minimum": 0,
-                                                    "description": "Cached input cost in credits per 1M tokens."
+                                                "default": [
+                                                    "apply-patch",
+                                                    "multi-find-replace",
+                                                    "find-replace",
+                                                    "code-rewrite"
+                                                ],
+                                                "description": "Copilot-style edit tools supported by this model."
+                                            },
+                                            "supportsReasoningEffort": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "none",
+                                                        "low",
+                                                        "medium",
+                                                        "high",
+                                                        "xhigh",
+                                                        "max"
+                                                    ]
                                                 },
-                                                "outputCost": {
-                                                    "type": "number",
-                                                    "minimum": 0,
-                                                    "description": "Output cost in credits per 1M tokens."
-                                                },
-                                                "longContextInputCost": {
-                                                    "type": "number",
-                                                    "minimum": 0,
-                                                    "description": "Long-context input cost in credits per 1M tokens shown in model hover details when supported by VS Code."
-                                                },
-                                                "longContextCacheCost": {
-                                                    "type": "number",
-                                                    "minimum": 0,
-                                                    "description": "Long-context cached input cost in credits per 1M tokens shown in model hover details when supported by VS Code."
-                                                },
-                                                "longContextOutputCost": {
-                                                    "type": "number",
-                                                    "minimum": 0,
-                                                    "description": "Long-context output cost in credits per 1M tokens shown in model hover details when supported by VS Code."
+                                                "description": "Allowed reasoning effort values for this model. When set, More Actions and request payloads are limited to these values."
+                                            },
+                                            "reasoningEffortFormat": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "chat-completions",
+                                                    "responses"
+                                                ],
+                                                "description": "Copilot-style reasoning effort wire format metadata: chat-completions or responses. Defaults to the selected API style when omitted; messages uses Anthropic thinking controls."
+                                            },
+                                            "zeroDataRetentionEnabled": {
+                                                "type": "boolean",
+                                                "description": "Declarative Copilot-style metadata. This does not change upstream provider retention behavior."
+                                            },
+                                            "price": {
+                                                "type": "object",
+                                                "additionalProperties": false,
+                                                "description": "Cost metadata shown in Manage Language Models. Values are credits per 1M tokens.",
+                                                "properties": {
+                                                    "inputCost": {
+                                                        "type": "number",
+                                                        "minimum": 0,
+                                                        "description": "Input cost in credits per 1M tokens."
+                                                    },
+                                                    "cacheCost": {
+                                                        "type": "number",
+                                                        "minimum": 0,
+                                                        "description": "Cached input cost in credits per 1M tokens."
+                                                    },
+                                                    "outputCost": {
+                                                        "type": "number",
+                                                        "minimum": 0,
+                                                        "description": "Output cost in credits per 1M tokens."
+                                                    },
+                                                    "longContextInputCost": {
+                                                        "type": "number",
+                                                        "minimum": 0,
+                                                        "description": "Long-context input cost in credits per 1M tokens shown in model hover details when supported by VS Code."
+                                                    },
+                                                    "longContextCacheCost": {
+                                                        "type": "number",
+                                                        "minimum": 0,
+                                                        "description": "Long-context cached input cost in credits per 1M tokens shown in model hover details when supported by VS Code."
+                                                    },
+                                                    "longContextOutputCost": {
+                                                        "type": "number",
+                                                        "minimum": 0,
+                                                        "description": "Long-context output cost in credits per 1M tokens shown in model hover details when supported by VS Code."
+                                                    }
                                                 }
                                             }
-                                        }
+                                        },
+                                        "additionalProperties": false
                                     },
-                                    "additionalProperties": false
+                                    "default": []
                                 },
-                                "default": []
+                                "defaultApiStyle": {
+                                    "type": "string",
+                                    "enum": [
+                                        "chat-completions",
+                                        "responses",
+                                        "messages"
+                                    ],
+                                    "description": "Optional vendor protocol inherited by new discoveries unless models[].apiStyle overrides it. Omit to infer new models by ID prefix (OpenAI/GPT/xAI/Grok: responses; Anthropic/Claude: messages), then models.dev, then chat-completions. Explicit chat-completions disables inference."
+                                }
                             },
-                            "defaultApiStyle": {
+                            "additionalProperties": false
+                        },
+                        "default": [
+                            {
+                                "name": "Zhipu",
+                                "baseUrl": "https://open.bigmodel.cn/api/coding/paas/v4",
+                                "usageUrl": "https://open.bigmodel.cn/api/monitor/usage/quota/limit",
+                                "defaultApiStyle": "chat-completions",
+                                "defaultVision": false,
+                                "useModelsEndpoint": true,
+                                "models": []
+                            },
+                            {
+                                "name": "火山引擎",
+                                "baseUrl": "https://ark.cn-beijing.volces.com/api/coding/v3",
+                                "models": [
+                                    {
+                                        "name": "doubao-seed-evolving"
+                                    },
+                                    {
+                                        "name": "doubao-seed-2.1-turbo"
+                                    },
+                                    {
+                                        "name": "doubao-seed-2.0-lite"
+                                    },
+                                    {
+                                        "name": "minimax-m3"
+                                    },
+                                    {
+                                        "name": "glm-5.3"
+                                    },
+                                    {
+                                        "name": "glm-5.3-flash"
+                                    },
+                                    {
+                                        "name": "deepseek-v4-flash"
+                                    },
+                                    {
+                                        "name": "deepseek-v4-pro"
+                                    },
+                                    {
+                                        "name": "kimi-k2.7-code"
+                                    },
+                                    {
+                                        "name": "kimi-k3"
+                                    }
+                                ],
+                                "useModelsEndpoint": false,
+                                "defaultApiStyle": "responses"
+                            },
+                            {
+                                "name": "Kimi",
+                                "baseUrl": "https://api.kimi.com/coding/v1",
+                                "models": [],
+                                "useModelsEndpoint": true,
+                                "defaultApiStyle": "messages"
+                            },
+                            {
+                                "name": "Aliyun",
+                                "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/apps/anthropic",
+                                "models": [],
+                                "useModelsEndpoint": true,
+                                "defaultApiStyle": "messages"
+                            },
+                            {
+                                "name": "OpenRouter",
+                                "baseUrl": "https://openrouter.ai/api",
+                                "models": [],
+                                "useModelsEndpoint": true,
+                                "defaultApiStyle": "messages"
+                            },
+                            {
+                                "name": "Tencent",
+                                "baseUrl": "https://api.lkeap.cloud.tencent.com/plan/anthropic",
+                                "models": [],
+                                "useModelsEndpoint": true,
+                                "defaultApiStyle": "messages"
+                            },
+                            {
+                                "name": "Xiaomi MiMo",
+                                "baseUrl": "https://token-plan-cn.xiaomimimo.com/anthropic",
+                                "models": [],
+                                "useModelsEndpoint": true,
+                                "defaultApiStyle": "messages"
+                            },
+                            {
+                                "name": "DeepSeek",
+                                "baseUrl": "https://api.deepseek.com/anthropic",
+                                "models": [],
+                                "useModelsEndpoint": true,
+                                "defaultApiStyle": "messages"
+                            }
+                        ],
+                        "description": "%configuration.coding-plans.vendors.description%",
+                        "order": 7
+                    }
+                }
+            },
+            {
+                "title": "%configuration.streaming%",
+                "order": 2,
+                "properties": {
+                    "coding-plans.streamFirstTokenTimeout": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "default": 0,
+                        "description": "%configuration.coding-plans.streamFirstTokenTimeout.description%",
+                        "order": 7
+                    },
+                    "coding-plans.streamIdleTimeout": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "default": 0,
+                        "description": "%configuration.coding-plans.streamIdleTimeout.description%",
+                        "order": 8
+                    },
+                    "coding-plans.streamTotalTimeout": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "default": 0,
+                        "description": "%configuration.coding-plans.streamTotalTimeout.description%",
+                        "order": 9
+                    },
+                    "coding-plans.streamWarningTimeout": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "default": 180,
+                        "description": "%configuration.coding-plans.streamWarningTimeout.description%",
+                        "order": 9.5
+                    },
+                    "coding-plans.streamToolWhitespaceLimit": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "default": 4096,
+                        "description": "%configuration.coding-plans.streamToolWhitespaceLimit.description%",
+                        "order": 9.6
+                    },
+                    "coding-plans.streamToolRepetitionLimit": {
+                        "type": "integer",
+                        "minimum": 4096,
+                        "default": 32768,
+                        "description": "%configuration.coding-plans.streamToolRepetitionLimit.description%",
+                        "order": 9.61
+                    },
+                    "coding-plans.streamToolRepetitionDeltas": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "default": 64,
+                        "description": "%configuration.coding-plans.streamToolRepetitionDeltas.description%",
+                        "order": 9.62
+                    },
+                    "coding-plans.streamToolLargeArgumentWarning": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "default": 65536,
+                        "description": "%configuration.coding-plans.streamToolLargeArgumentWarning.description%",
+                        "order": 9.63
+                    },
+                    "coding-plans.streamToolRecovery": {
+                        "type": "string",
+                        "enum": ["retryOnce", "stop"],
+                        "default": "retryOnce",
+                        "description": "%configuration.coding-plans.streamToolRecovery.description%",
+                        "order": 9.64
+                    }
+                }
+            },
+            {
+                "title": "%configuration.commitMessage%",
+                "order": 3,
+                "properties": {
+                    "coding-plans.commitMessage.showGenerateCommand": {
+                        "type": "boolean",
+                        "default": true,
+                        "description": "%configuration.coding-plans.commitMessage.showGenerateCommand.description%",
+                        "order": 0
+                    },
+                    "coding-plans.commitMessage.language": {
+                        "type": "string",
+                        "default": "en",
+                        "enum": [
+                            "en",
+                            "zh-cn"
+                        ],
+                        "enumDescriptions": [
+                            "English",
+                            "中文"
+                        ],
+                        "description": "%configuration.coding-plans.commitMessage.language.description%",
+                        "order": 1
+                    },
+                    "coding-plans.commitMessage.useRecentCommitStyle": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "%configuration.coding-plans.commitMessage.useRecentCommitStyle.description%",
+                        "order": 2
+                    },
+                    "coding-plans.commitMessage.modelVendor": {
+                        "type": "string",
+                        "default": "",
+                        "description": "%configuration.coding-plans.commitMessage.modelVendor.description%",
+                        "order": 3
+                    },
+                    "coding-plans.commitMessage.modelId": {
+                        "type": "string",
+                        "default": "",
+                        "description": "%configuration.coding-plans.commitMessage.modelId.description%",
+                        "order": 4
+                    },
+                    "coding-plans.commitMessage.options": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                            "prompt": {
+                                "type": "string"
+                            },
+                            "maxDiffLines": {
+                                "type": "integer",
+                                "minimum": 1
+                            },
+                            "pipelineMode": {
                                 "type": "string",
                                 "enum": [
-                                    "chat-completions",
-                                    "responses",
-                                    "messages"
-                                ],
-                                "description": "Optional vendor protocol inherited by new discoveries unless models[].apiStyle overrides it. Omit to infer new models by ID prefix (OpenAI/GPT/xAI/Grok: responses; Anthropic/Claude: messages), then models.dev, then chat-completions. Explicit chat-completions disables inference."
+                                    "single",
+                                    "two-stage",
+                                    "auto"
+                                ]
+                            },
+                            "summaryTriggerLines": {
+                                "type": "integer",
+                                "minimum": 1
+                            },
+                            "summaryChunkLines": {
+                                "type": "integer",
+                                "minimum": 1
+                            },
+                            "summaryMaxChunks": {
+                                "type": "integer",
+                                "minimum": 1
+                            },
+                            "maxBodyBulletCount": {
+                                "type": "integer",
+                                "minimum": 2
+                            },
+                            "subjectMaxLength": {
+                                "type": "integer",
+                                "minimum": 20
+                            },
+                            "requireConventionalType": {
+                                "type": "boolean"
+                            },
+                            "warnOnValidationFailure": {
+                                "type": "boolean"
+                            },
+                            "llmMaxPromptLength": {
+                                "type": "integer",
+                                "minimum": 500
                             }
                         },
-                        "additionalProperties": false
-                    },
-                    "default": [
-                        {
-                            "name": "Zhipu",
-                            "baseUrl": "https://open.bigmodel.cn/api/coding/paas/v4",
-                            "usageUrl": "https://open.bigmodel.cn/api/monitor/usage/quota/limit",
-                            "defaultApiStyle": "chat-completions",
-                            "defaultVision": false,
-                            "useModelsEndpoint": true,
-                            "models": []
+                        "default": {
+                            "prompt": "FORMAT REQUIREMENT:\nFollow the Conventional Commits format: <type>(<scope>): <description>.\nCommon types: feat, fix, docs, style, refactor, perf, test, build, ci, chore.\nOutput ONLY the commit message, no explanation, no markdown fences.",
+                            "maxDiffLines": 10000,
+                            "pipelineMode": "single",
+                            "summaryTriggerLines": 1200,
+                            "summaryChunkLines": 800,
+                            "summaryMaxChunks": 12,
+                            "maxBodyBulletCount": 5,
+                            "subjectMaxLength": 72,
+                            "requireConventionalType": true,
+                            "warnOnValidationFailure": true,
+                            "llmMaxPromptLength": 60000
                         },
-                        {
-                            "name": "火山引擎",
-                            "baseUrl": "https://ark.cn-beijing.volces.com/api/coding/v3",
-                            "models": [
-                                {
-                                    "name": "doubao-seed-evolving"
-                                },
-                                {
-                                    "name": "doubao-seed-2.1-turbo"
-                                },
-                                {
-                                    "name": "doubao-seed-2.0-lite"
-                                },
-                                {
-                                    "name": "minimax-m3"
-                                },
-                                {
-                                    "name": "glm-5.3"
-                                },
-                                {
-                                    "name": "glm-5.3-flash"
-                                },
-                                {
-                                    "name": "deepseek-v4-flash"
-                                },
-                                {
-                                    "name": "deepseek-v4-pro"
-                                },
-                                {
-                                    "name": "kimi-k2.7-code"
-                                },
-                                {
-                                    "name": "kimi-k3"
-                                }
-                            ],
-                            "useModelsEndpoint": false,
-                            "defaultApiStyle": "responses"
-                        },
-                        {
-                            "name": "Kimi",
-                            "baseUrl": "https://api.kimi.com/coding/v1",
-                            "models": [],
-                            "useModelsEndpoint": true,
-                            "defaultApiStyle": "messages"
-                        },
-                        {
-                            "name": "Aliyun",
-                            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/apps/anthropic",
-                            "models": [],
-                            "useModelsEndpoint": true,
-                            "defaultApiStyle": "messages"
-                        },
-                        {
-                            "name": "OpenRouter",
-                            "baseUrl": "https://openrouter.ai/api",
-                            "models": [],
-                            "useModelsEndpoint": true,
-                            "defaultApiStyle": "messages"
-                        },
-                        {
-                            "name": "Tencent",
-                            "baseUrl": "https://api.lkeap.cloud.tencent.com/plan/anthropic",
-                            "models": [],
-                            "useModelsEndpoint": true,
-                            "defaultApiStyle": "messages"
-                        },
-                        {
-                            "name": "Xiaomi MiMo",
-                            "baseUrl": "https://token-plan-cn.xiaomimimo.com/anthropic",
-                            "models": [],
-                            "useModelsEndpoint": true,
-                            "defaultApiStyle": "messages"
-                        },
-                        {
-                            "name": "DeepSeek",
-                            "baseUrl": "https://api.deepseek.com/anthropic",
-                            "models": [],
-                            "useModelsEndpoint": true,
-                            "defaultApiStyle": "messages"
-                        }
-                    ],
-                    "description": "%configuration.coding-plans.vendors.description%",
-                    "order": 7
+                        "description": "%configuration.coding-plans.commitMessage.options.description%",
+                        "order": 5
+                    }
                 }
             }
-        }
+        ]
     },
     "scripts": {
         "vscode:prepublish": "npm run package",

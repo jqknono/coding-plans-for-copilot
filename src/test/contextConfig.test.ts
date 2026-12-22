@@ -309,8 +309,25 @@ export function runManifestValidationTests(): void {
   type Schema = { type?: string; enum?: unknown[]; default?: unknown; minimum?: number;
     properties?: Record<string, Schema>; items?: Schema };
   const manifest = require('../../package.json');
-  const properties = manifest.contributes.configuration.properties as Record<string, Schema>;
-  const mode = manifest.contributes.configuration.properties['coding-plans.useNativeCustomEndpoint'];
+  const groups = manifest.contributes.configuration;
+  assert.equal(groups.length, 3);
+  const [general, streaming, commitMessage] = groups;
+  assert.equal(general.title, '%configuration.general%');
+  assert.equal(streaming.title, '%configuration.streaming%');
+  assert.equal(commitMessage.title, '%configuration.commitMessage%');
+  assert.ok(general.order < streaming.order && streaming.order < commitMessage.order);
+  assert.ok(Object.keys(general.properties).every((key) =>
+    !key.startsWith('coding-plans.stream') && !key.startsWith('coding-plans.commitMessage.')));
+  assert.deepEqual(Object.keys(streaming.properties).sort(), [
+    'streamFirstTokenTimeout', 'streamIdleTimeout', 'streamTotalTimeout', 'streamWarningTimeout',
+    'streamToolWhitespaceLimit', 'streamToolRepetitionLimit', 'streamToolRepetitionDeltas',
+    'streamToolLargeArgumentWarning', 'streamToolRecovery',
+  ].map((name) => `coding-plans.${name}`).sort());
+  assert.deepEqual(Object.keys(commitMessage.properties).sort(), [
+    'showGenerateCommand', 'language', 'useRecentCommitStyle', 'modelVendor', 'modelId', 'options',
+  ].map((name) => `coding-plans.commitMessage.${name}`).sort());
+  const properties: Record<string, Schema> = { ...general.properties, ...streaming.properties, ...commitMessage.properties };
+  const mode = general.properties['coding-plans.useNativeCustomEndpoint'];
   assert.equal(mode.default, false);
   assert.notEqual(mode.included, false, 'Expose the native mode switch in VS Code Settings');
   assert.ok(mode.tags.includes('experimental'));
@@ -329,6 +346,9 @@ export function runManifestValidationTests(): void {
   }
   for (const locale of ['../../package.nls.json', '../../package.nls.zh-cn.json']) {
     const messages = require(locale);
+    assert.ok(messages[general.title.slice(1, -1)]);
+    assert.ok(messages[streaming.title.slice(1, -1)]);
+    assert.ok(messages[commitMessage.title.slice(1, -1)]);
     assert.ok(messages[mode.description.slice(1, -1)]);
     assert.ok(messages['commands.coding-plans.setupNativeCustomEndpoint.title']);
   }

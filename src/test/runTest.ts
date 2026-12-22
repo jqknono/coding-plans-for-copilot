@@ -2504,7 +2504,8 @@ async function runVendorAuthAndVolcengineTests(
   console.log('PASS 三协议发现认证头、authType 签名变化解除失败缓存、发现失败回退配置');
 
   const manifest = require('../../package.json');
-  const vendorSchema = manifest.contributes.configuration.properties['coding-plans.vendors'];
+  const [general] = manifest.contributes.configuration;
+  const vendorSchema = general.properties['coding-plans.vendors'];
   assert.deepEqual(vendorSchema.items.properties.authType.enum, ['bearer', 'x-api-key']);
   assert.equal('default' in vendorSchema.items.properties.authType, false, 'Schema 不能覆盖协议默认认证');
   assert.equal(vendorSchema.items.required.includes('authType'), false);
