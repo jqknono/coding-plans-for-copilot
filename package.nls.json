@@ -2,7 +2,7 @@
   "displayName": "Coding Plans for Copilot",
   "configuration.coding-plans.streamFirstTokenTimeout.description": "Seconds to wait for the first text, thinking or tool argument output, including response headers. Set to 0 to disable.",
   "configuration.coding-plans.streamIdleTimeout.description": "Maximum seconds between meaningful outputs after the first output. Heartbeats do not reset this timer. Set to 0 to disable.",
-  "configuration.coding-plans.streamTotalTimeout.description": "Maximum seconds per streaming model request, even with continuous output. Set to 0 to disable.",
+  "configuration.coding-plans.streamTotalTimeout.description": "Maximum seconds without receiving stream data. Timing starts with the request and resets on each nonempty response chunk, including heartbeats. This is not a total duration limit. Set to 0 to disable.",
   "configuration.coding-plans.streamWarningTimeout.description": "Log a warning after this many seconds and once more 120 seconds later without stopping the stream. Set to 0 to disable both warnings.",
   "description": "Connect AI model plans via a configurable vendor profile.",
   "commands.coding-plans.manage.title": "Manage Coding Plans Configuration",

@@ -310,7 +310,7 @@ code --install-extension techfetch-dev.coding-plans-for-copilot
 
 将 `coding-plans.logLevel` 设为 `info`，在 **输出 → Coding Plans** 查看流式诊断。每 30 秒及完成时记录请求耗时、首个有效输出耗时、接收字节数、思考/正文/工具参数增量次数，以及是否收到 `response.completed`。默认 `warn` 级别也可在慢请求和超时警告中查看这些指标，指标不包含响应正文。
 
-插件默认只记录慢请求警告，不限制首输出等待时间、空闲时间或请求总时长。上游流式请求失败（如 `request_timeout`）时，由 Copilot Chat 决定是否重试。排查停顿时可对比 `lastNetworkDataAt`（最后一个非空响应体数据块，含注释心跳）、`lastSseEventAt`（最后一个成功解析的 JSON 事件或 `[DONE]`）与 `lastEffectiveEventAt`（最后一次正文、思考或工具参数输出）。即使手动开启输出超时，心跳和生命周期事件也不会重置计时。
+插件默认只记录慢请求警告，不主动中断。上游流式请求失败（如 `request_timeout`）时，由 Copilot Chat 决定是否重试。排查停顿时可对比 `lastNetworkDataAt`（最后一个非空响应体数据块）、`lastSseEventAt`（最后一个成功解析的 JSON 事件或 `[DONE]`）与 `lastEffectiveEventAt`（最后一次正文、思考或工具参数输出）。心跳和未拼成完整事件的数据片段会重置网络静默计时，但不算模型输出，不重置单独启用的首输出或有效输出间隔限制。
 
 `Coding Plans` 输出使用 VS Code 原生日志通道；`coding-plans.logLevel` 会同步设置该通道的原生日志等级，也可通过输出面板中的 Set Log Level 临时调整。设为 `Trace` 时，请求中的 system/user/assistant 文本会分别记录前 1000 个字符，可能包含敏感上下文；tool 内容和图片数据不会写入该预览。
 
@@ -322,7 +322,7 @@ code --install-extension techfetch-dev.coding-plans-for-copilot
 | `coding-plans.logLevel` | `string` | `warn` | 设置原生通道等级：`trace` / `debug` / `info` / `warn` / `error` / `off`；只有 `trace` 记录请求消息内容预览。 |
 | `coding-plans.streamFirstTokenTimeout` | `integer` | `0` | 从发起流式请求到首个非空正文、思考或工具参数增量的最长等待秒数，含等待响应头。`0` 关闭此限制。 |
 | `coding-plans.streamIdleTimeout` | `integer` | `0` | 首次有效输出后，两次有效输出之间允许的最长秒数。心跳不重置计时。`0` 关闭此限制。 |
-| `coding-plans.streamTotalTimeout` | `integer` | `0` | 每次流式模型请求的总时限（秒），持续输出也不延长。`0` 关闭此限制。插件主动超时会报告原因并结束本轮，不向宿主抛出可重试错误。 |
+| `coding-plans.streamTotalTimeout` | `integer` | `0` | 流式请求允许连续收不到数据的最长秒数。首次收到数据前从请求发起时算，之后从最近一次收到非空数据时算。设为 `600` 时，只要每次间隔都小于 600 秒，请求就不会因总时长被中断。`0` 关闭此限制。 |
 | `coding-plans.streamWarningTimeout` | `integer` | `180` | 达到指定秒数时记录警告，120 秒后再提醒一次（默认第 180、300 秒），不打断生成。`0` 关闭两次提醒。 |
 | `coding-plans.autoRefreshModels` | `boolean` | `false` | 控制自动模型选择器同步及空查询刷新。关闭后，本地配置仍即时重建生效；远端发现使用手动更新命令。 |
 | `coding-plans.maxContextWindowOverride` | `0` 或 `integer ≥ 2` | `0` | 窗口级总上下文能力覆盖，作用于所有 Coding Plans 模型。`0` 使用模型声明值；正数覆盖会约束插件预算，但无法提高上游真实容量。 |

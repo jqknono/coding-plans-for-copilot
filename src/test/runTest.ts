@@ -9303,13 +9303,18 @@ async function runStreamTimeoutTests(
   let source: ReadableStreamDefaultController<Uint8Array>;
   let cancelled = false;
   let bytes = 0;
-  const push = async (event: string | Record<string, unknown>) => {
-    const chunk = encoder.encode(`${typeof event === 'string' ? event : `data: ${JSON.stringify(event)}`}\n\n`);
+  const pushChunk = async (text: string, close = false) => {
+    const chunk = encoder.encode(text);
     bytes += chunk.byteLength;
     source.enqueue(chunk);
+    if (close) { source.close(); }
     await flush();
   };
-  const start = async (settings: Record<string, number>, token?: import('vscode').CancellationToken) => {
+  const push = (event: string | Record<string, unknown>) =>
+    pushChunk(`${typeof event === 'string' ? event : `data: ${JSON.stringify(event)}`}\n\n`);
+  const start = async (
+    settings: Record<string, number>, token?: import('vscode').CancellationToken, contentType = 'text/event-stream',
+  ) => {
     activeState.settings = settings;
     logs.length = 0;
     bytes = 0;
@@ -9319,7 +9324,7 @@ async function runStreamTimeoutTests(
       return new Response(new ReadableStream<Uint8Array>({
         start(controller) { source = controller; },
         cancel() { cancelled = true; },
-      }), { headers: { 'content-type': 'text/event-stream' } });
+      }), { headers: { 'content-type': contentType } });
     };
     const result = send({}, token);
     await flush();
@@ -9439,23 +9444,65 @@ async function runStreamTimeoutTests(
     assert.equal(timeout()?.responseCompleted, false);
     assert.doesNotMatch(JSON.stringify(logs), /private thinking|private argument|正文/);
 
-    const total = await start({ streamTotalTimeout: 600 });
-    for (let seconds = 60; seconds < 600; seconds += 60) {
+    const active = await start({ streamTotalTimeout: 600 });
+    for (let seconds = 60; seconds <= 1200; seconds += 60) {
       mock.timers.tick(60000);
+      assert.equal(active.signal.aborted, false, `收到持续输出的请求不应在第 ${seconds} 秒中断`);
       assert.deepEqual(warnings(), [180, 300].filter((threshold) => threshold <= seconds));
       await push({ type: 'response.output_text.delta', delta: 'next' });
     }
     assert.ok(logs.some((entry) => entry.message === 'Language model streaming progress'));
-    mock.timers.tick(59999);
-    assert.equal(total.signal.aborted, false);
+    await push('data: [DONE]');
+    assert.deepEqual(await active.result, Array(20).fill('next'));
+    mock.timers.tick(600000);
+    assert.equal(timeout(), undefined, '正常结束后应清除静默计时器');
+
+    const silent = await start({ streamTotalTimeout: 600 });
+    mock.timers.tick(590000);
+    await push(': heartbeat');
+    mock.timers.tick(590000);
+    assert.equal(silent.signal.aborted, false, '首次有效输出前，心跳也重置网络计时');
+    await push({ type: 'response.output_text.delta', delta: 'partial' });
+    const outputAt = new Date().toISOString();
+    mock.timers.tick(590000);
+    assert.equal(silent.signal.aborted, false);
+    await pushChunk('data: {"type":"response.output_text.delta","delta":"');
+    const lastChunkAt = new Date().toISOString();
+    mock.timers.tick(599999);
+    assert.equal(silent.signal.aborted, false, '不完整的 SSE 帧也应重置静默计时');
+    await pushChunk('');
     mock.timers.tick(1);
-    const totalParts = await total.result;
-    assert.equal(totalParts.length, 10, '九次输出后追加超时提示，正常结束本轮而不抛错');
-    assert.match(totalParts[9], /streamTotalTimeout|total time limit|总时限/);
-    assert.ok(total.signal.aborted && cancelled);
+    assert.ok(silent.signal.aborted, '空块不能延长静默计时，最后一个非空块后满 600 秒应中断');
+    const silentParts = await silent.result;
+    assert.equal(silentParts.length, 2);
+    assert.equal(silentParts[0], 'partial');
+    assert.match(silentParts[1], /streamTotalTimeout|600s without receiving data|600 秒未收到数据/);
+    assert.ok(cancelled);
     assert.equal(timeout()?.timeout, 'streamTotalTimeout');
-    assert.equal(timeout()?.durationMs, 600000);
-    assert.equal(timeout()?.textDeltaCount, 9);
+    assert.equal(timeout()?.durationMs, 2370000);
+    assert.equal(timeout()?.lastNetworkDataAt, lastChunkAt);
+    assert.equal(timeout()?.lastEffectiveEventAt, outputAt);
+    assert.equal(timeout()?.lastSseEventAt, outputAt);
+    assert.equal(timeout()?.receivedBytes, bytes);
+    assert.equal(timeout()?.textDeltaCount, 1);
+
+    const noData = await start({ streamTotalTimeout: 2 });
+    mock.timers.tick(1999);
+    assert.equal(noData.signal.aborted, false);
+    mock.timers.tick(1);
+    assert.ok(noData.signal.aborted, '未收到任何数据时从请求发起时计时');
+    await noData.result;
+    assert.equal(timeout()?.lastNetworkDataAt, null);
+    assert.equal(timeout()?.durationMs, 2000);
+
+    const json = await start({ streamTotalTimeout: 2 }, undefined, 'application/json');
+    mock.timers.tick(1500);
+    await pushChunk('{"output_text":"');
+    mock.timers.tick(1500);
+    assert.equal(json.signal.aborted, false, '流式请求收到分块 JSON 时也按最后数据计时');
+    await pushChunk('json-ok"}', true);
+    assert.deepEqual(await json.result, ['json-ok']);
+    assert.equal(timeout(), undefined);
 
     const slow = await start({ streamWarningTimeout: 2, streamFirstTokenTimeout: 0 });
     mock.timers.tick(2000);
@@ -9495,7 +9542,7 @@ async function runStreamTimeoutTests(
       return new Response(JSON.stringify({ output_text: 'non-stream' }));
     };
     assert.deepEqual(await sendNonStreaming(), ['non-stream']);
-    console.log('PASS 流式首输出、空闲、总时限、进度诊断、取消及非流式隔离');
+    console.log('PASS 流式首输出、输出间隔、持续输出 1200 秒、网络静默 600 秒、分块 JSON、取消及非流式隔离');
   } finally {
     mock.timers.reset();
     activeState.settings = original.settings;

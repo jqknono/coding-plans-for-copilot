@@ -79,7 +79,7 @@
   "requestCancelled": "Request cancelled",
   "streamFirstTokenTimeout": "Streaming request timed out waiting for the first output ({0}s).",
   "streamIdleTimeout": "Streaming request timed out after {0}s without new output.",
-  "streamTotalTimeout": "Streaming request reached its total time limit ({0}s).",
+  "streamTotalTimeout": "Streaming request timed out after {0}s without receiving data.",
   "apiKeyInvalid": "API Key is invalid or expired",
   "rateLimitExceeded": "Rate limit exceeded",
   "invalidRequest": "Invalid request: {0}",

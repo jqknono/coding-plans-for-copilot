@@ -33,7 +33,8 @@ export class StreamMonitor {
     this.schedule();
   }
 
-  // Network and protocol activity are diagnostic only, not model output.
+  // Any nonempty read extends the network deadline, even before a complete SSE event.
+  // The existing timer rechecks this timestamp on wakeup; no per-chunk timer churn.
   recordNetworkData(byteLength: number): void {
     if (byteLength > 0) {
       this.receivedBytes += byteLength;
@@ -81,10 +82,13 @@ export class StreamMonitor {
     const now = Date.now();
     const stage = this.firstAt === undefined ? 'streamFirstTokenTimeout' : 'streamIdleTimeout';
     const stageAt = this.limits[stage] ? (this.lastAt ?? this.startedAt) + this.limits[stage] * 1000 : Infinity;
-    const totalAt = this.limits.streamTotalTimeout ? this.startedAt + this.limits.streamTotalTimeout * 1000 : Infinity;
-    const deadline = Math.min(stageAt, totalAt);
+    // Keep the existing setting key, but never impose a fixed lifetime on an active stream.
+    const networkAt = this.limits.streamTotalTimeout
+      ? (this.lastNetworkDataAt ?? this.startedAt) + this.limits.streamTotalTimeout * 1000
+      : Infinity;
+    const deadline = Math.min(stageAt, networkAt);
     if (now >= deadline) {
-      const key = totalAt <= stageAt ? 'streamTotalTimeout' : stage;
+      const key = networkAt <= stageAt ? 'streamTotalTimeout' : stage;
       this.onTimeout(key, this.limits[key]);
       return;
     }

@@ -1349,7 +1349,7 @@ export class GenericAIProvider extends BaseAIProvider {
       }
 
       logger.warn('chat-completions stream request returned non-SSE response; parsing response body directly', trace);
-      const parsedResponse = await this.readParsedResponse<OpenAIChatResponse>(response);
+      const parsedResponse = await this.readParsedResponse<OpenAIChatResponse>(response, request.lifetime);
       return this.buildOpenAIChatResponseFromPayload(
         request,
         vendor,
@@ -1504,7 +1504,7 @@ export class GenericAIProvider extends BaseAIProvider {
         'responses stream request returned non-SSE response; parsing response body directly',
         trace,
       );
-      const parsedResponse = await this.readParsedResponse<OpenAIResponsesResponse>(response);
+      const parsedResponse = await this.readParsedResponse<OpenAIResponsesResponse>(response, request.lifetime);
       return this.buildOpenAIResponsesResponseFromPayload(
         request,
         vendor,
@@ -1725,7 +1725,7 @@ export class GenericAIProvider extends BaseAIProvider {
       }
 
       logger.warn('messages stream request returned non-SSE response; parsing response body directly', trace);
-      const parsedResponse = await this.readParsedResponse<AnthropicChatResponse>(response);
+      const parsedResponse = await this.readParsedResponse<AnthropicChatResponse>(response, request.lifetime);
       return this.buildAnthropicResponseFromPayload(
         request,
         vendor,
@@ -2689,7 +2689,19 @@ export class GenericAIProvider extends BaseAIProvider {
     throw Object.assign(new Error('Provider returned an error payload'), { response: { status, data: { error } } });
   }
 
-  private async readParsedResponse<T>(response: Response): Promise<T> {
+  private async readParsedResponse<T>(response: Response, lifetime?: RequestLifetime): Promise<T> {
+    // Some proxies honor stream:true with a chunked JSON body instead of SSE.
+    // Observe the chunks before text() buffers the entire response.
+    const monitor = lifetime?.monitor;
+    if (monitor && response.body) {
+      const activity = new TransformStream<Uint8Array, Uint8Array>({
+        transform(chunk, controller) {
+          monitor.recordNetworkData(chunk.byteLength);
+          controller.enqueue(chunk);
+        },
+      });
+      response = new Response(response.body.pipeThrough(activity, { signal: lifetime?.signal }));
+    }
     const data = await this.readResponseData(response);
     this.checkResponseError(data);
     return data as T;
