@@ -24,6 +24,19 @@ flowchart LR
 
 ## 说明
 
+### 双模式激活与原生接入
+
+`npm run test:desktop` 分别运行 `desktop` 和 `desktop-native`。两个 VS Code 进程使用不同的临时用户目录，启动前写好空厂商列表和测试开关，不改开发者的设置。前者验证默认 Provider 的分组与命令；后者验证原生引导、管理与刷新可用，插件的提交和终端命令未注册。无需 Copilot 账号或真实密钥。
+
+`src/test/operatingMode.test.ts` 用真实 `activate`、模拟时钟和模拟 GET 端点检查注册次数、密钥访问、手动发现、过期写回、剪贴板、套餐目标切换、提示撤销及切回默认模式。仅检查 `selectChatModels` 为空不能证明未注册，因为默认模式本身也隐藏未分组的模型。
+
+真实 Chat 另行手工验收：
+
+1. 在隔离 Profile 中确认组织允许 Custom Endpoint。记录开关原值（应用级设置会影响其他窗口）；选择“稍后”确认旧模式仍可用，再重载测试窗口。
+2. 分别复用一个已有原生组、在原生界面用测试密钥建立一个新组。检查批量复制不覆盖密钥引用，确认实际 URL、模型 ID、认证和预算。不能把插件的 Add Models → Coding Plans 当作 Custom Endpoint。
+3. 使用受控端点在新 Chat 中验证流式、停止、工具调用与下一轮结果回传。通过脱敏请求记录区分宿主的聊天 POST 与插件手动发现、套餐查询的 GET；插件日志无法诊断原生 SSE。独立核实本地、Remote SSH 的网络可达性，不将 Agent Host 直连等同于普通 Chat。
+4. 切换或停止套餐查询，确认旧厂商响应不覆盖新值且无 `Ctx`。清除测试用插件密钥不应影响原生 Chat。还原开关并重载，验证提交命令、终端视图恢复，原生组未被删除。
+
 ### 原生模型配置集成验证
 
 `src/test/runTest.ts` 的正向集成场景从真实 provider 注册的 schema 读取 `reasoningEffort` 和 `contextSize`，模拟宿主传入 `modelConfiguration`，通过真实 adapter/provider 检查：

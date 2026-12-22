@@ -36,6 +36,8 @@
 
 ## 插件工作流程
 
+以下流程图描述默认的 Coding Plans 模式。
+
 下图展示模型从供应商配置到 Copilot Chat 请求的主要路径。只有启用并触发模型发现时才会请求远端模型；其他情况下使用已配置模型。提交消息生成和套餐用量流程见表格。
 
 ```mermaid
@@ -146,13 +148,36 @@ code --install-extension techfetch-dev.coding-plans-for-copilot
 
 > **前置条件**：需要 VS Code ≥ 1.142.0，且已安装 [GitHub Copilot](https://marketplace.visualstudio.com/items?itemName=GitHub.copilot) 扩展。
 
+<!-- 暂时隐藏实验性原生接入设置及其引导。
+### 选择聊天模式
+
+`coding-plans.useNativeCustomEndpoint` 是所有供应商共用的应用级开关，属于**实验性功能**，默认关闭。修改后选择**立即重载**，或选择**稍后**保留当前模式和进行中的请求，直到下次重载。已打开的窗口需分别重载。切换不会迁移会话、删除分组或转移密钥。
+
+| 功能 | Coding Plans（默认） | 原生 Custom Endpoint |
+| --- | --- | --- |
+| 聊天、流式、工具调用、错误处理 | 插件适配器 | VS Code / Copilot，插件不转发聊天请求 |
+| 模型发现、套餐查询 | 使用插件密钥 | 使用独立的插件密钥，明确选择套餐账户 |
+| 插件提交消息、`Ctx`、终端意图 | 可用 | 停用 |
+
+**原生接入**
+
+1. 打开开关并重载。如果当前 Profile 已有 Custom Endpoint 分组，直接在新聊天中选择该组模型，无需导入。
+2. 否则运行 **编码套餐：配置原生 Custom Endpoint 或批量导出模型**，选择一个供应商并勾选已启用的模型。核对目标端点和协议后复制 `models` 数组。导出不读取密钥、不访问供应商。
+3. 打开 **Chat: Manage Language Models → Add Models → Custom Endpoint**，在 VS Code 中录入原生聊天密钥。将数组合并到 `chatLanguageModels.json` 目标组的 `models` 中，保留已有模型和宿主生成的密钥引用。手动清单使用模型级 URL；组级 `url` 可能优先触发自动发现。完成后在新聊天中选择该模型。
+
+**可选的管理功能：**通过“管理编码套餐配置”单独设置插件密钥。手动刷新只对启用发现且有插件密钥的厂商请求 `/models`，更新 `coding-plans.vendors`，不会改写原生分组。需要同步时重新导出并手动合并。对配置了 `usageUrl` 的厂商，选择“查询此供应商的套餐用量”并确认地址，插件会每五分钟发送一次 Bearer 认证的 GET 请求。状态栏显示当前工作区选定的套餐厂商，不跟随聊天模型；点击后可更换或停止查询。
+
+使用中转服务时请检查原生路径是否补充 `/v1`、认证覆盖及 Responses 状态支持。原生聊天不经过插件的 Schema 兼容、语言指令、窗口覆盖或流式诊断。若宿主或组织策略不支持 Custom Endpoint，关闭开关并重载即可恢复插件模式，已有原生分组仍独立保留。
+
+-->
+
 ### 配置
 
 添加自定义端点时，打开 **Language Models → Add Models → Coding Plans**，依次填写供应商名称、**Base URL** 和可选的 API Key。供应商信息保存到用户全局设置 `coding-plans.vendors`；API Key 仅存入 VS Code Secret Storage。新增供应商启用 `/models` 发现并省略 `defaultApiStyle`，以便逐个推断新模型的协议；已有密钥时会自动获取该供应商的模型列表、写回设置并展示，即使关闭 `autoRefreshModels` 也会执行。每个连接配置在扩展会话中自动发现一次，重复或并发查询不会反复请求；失败重试或后续刷新可执行 **Coding Plans: Update Coding Plans Models List**，也可手动配置模型及协议。已有供应商的其他选项和模型覆盖属性保持不变。工作区级 `vendors` 数组仍会覆盖用户设置；如需使用全局列表，请移除该覆盖。
 
 对于内置或已配置的供应商：
 
-1. 按 `Ctrl+Shift+P`，输入 `Coding Plans: Manage Vendor Configuration`
+1. 按 `Ctrl+Shift+P`，输入 `编码套餐：管理编码套餐配置`
 2. 在供应商选项框中选择你已注册的平台（如智谱、Kimi、火山引擎等）
 3. 选择「Set API Key」，粘贴你的 API Key；扩展会保存密钥并刷新模型
 4. 打开 Copilot Chat（`Ctrl+L`），在模型选择器中选择 `Coding Plans` 提供的模型

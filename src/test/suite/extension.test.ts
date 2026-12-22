@@ -52,10 +52,32 @@ async function activateExtension(): Promise<vscode.Extension<unknown>> {
 }
 
 suite('VS Code Desktop Smoke Tests', () => {
+  if (process.env.CODING_PLANS_TEST_MODE === 'native') {
+    test('native cold start keeps management but not Coding Plans chat commands', async () => {
+      const config = vscode.workspace.getConfiguration('coding-plans');
+      assert.equal(config.get('useNativeCustomEndpoint'), true);
+      await activateExtension();
+      const registered = await vscode.commands.getCommands(true);
+      for (const id of ['manage', 'refreshModels', 'updateModels', 'copyModelAsChatLanguageModel', 'setupNativeCustomEndpoint']) {
+        assert.ok(registered.includes(`coding-plans.${id}`), id);
+      }
+      for (const id of ['generateCommitMessage', 'selectCommitMessageModel', 'terminalIntent.focus', 'terminalIntent.clear']) {
+        assert.ok(!registered.includes(`coding-plans.${id}`), id);
+      }
+      await vscode.commands.executeCommand('coding-plans.refreshModels');
+      assert.deepEqual(config.get('vendors'), []);
+      assert.deepEqual(await vscode.lm.selectChatModels({ vendor: 'coding-plans' }), []);
+    });
+    return;
+  }
+
   test('extension initialization keeps the unscoped coding-plans root hidden', async () => {
     assert.equal(typeof vscode.lm?.selectChatModels, 'function', 'VS Code 1.120 应提供 vscode.lm.selectChatModels');
 
     const config = vscode.workspace.getConfiguration('coding-plans');
+    // Hidden settings have no registered default. Only an explicit true enables native mode.
+    assert.equal(config.inspect('useNativeCustomEndpoint')?.defaultValue, undefined);
+    assert.equal(config.get('useNativeCustomEndpoint', false), false);
     const previousGlobalVendors = config.inspect<TestVendorConfig[]>('vendors')?.globalValue;
     const testVendor: TestVendorConfig = {
       name: 'DesktopInit',

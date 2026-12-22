@@ -98,6 +98,7 @@ function createStaticVendorState(vendors: VendorRecord[]): MockState {
 }
 
 let activeState = createState([]);
+export type VscodeTestHost = ReturnType<typeof createVscodeMock>;
 
 function createVscodeMock() {
   const configurationTarget = {
@@ -117,6 +118,11 @@ function createVscodeMock() {
   const shownInputBoxes: unknown[] = [];
   const executedCommands: Array<{ command: string; args: unknown[] }> = [];
   const registeredCommands = new Map<string, (...args: unknown[]) => unknown>();
+  const registrations: { vendor: string; disposed: boolean }[] = [];
+  const clipboardWrites: string[] = [];
+  const modelChanges = new FakeEventEmitter<void>();
+  const modelQueries: unknown[] = [];
+  const informationSelections: unknown[] = [];
   const outputTraceMessages: string[] = [];
   const nextQuickPickSelections: unknown[] = [];
   const nextInputBoxValues: Array<string | undefined> = [];
@@ -301,7 +307,7 @@ function createVscodeMock() {
       },
       async showInformationMessage(message: string, ...items: unknown[]): Promise<unknown> {
         shownInformationMessages.push({ message, items });
-        return undefined;
+        return informationSelections.shift();
       },
       async showErrorMessage(message: string, ...items: unknown[]): Promise<unknown> {
         shownErrorMessages.push({ message, items });
@@ -333,6 +339,11 @@ function createVscodeMock() {
       shownInputBoxes,
       executedCommands,
       registeredCommands,
+      registrations,
+      clipboardWrites,
+      informationSelections,
+      modelChanges,
+      modelQueries,
       outputTraceMessages,
       setOutputChannelLogLevel(logLevel: number): void {
         outputChannelLogLevel = logLevel;
@@ -349,6 +360,7 @@ function createVscodeMock() {
       clearQueuedInputs(): void {
         nextQuickPickSelections.length = 0;
         nextInputBoxValues.length = 0;
+        informationSelections.length = 0;
         nextWarningMessageSelection = undefined;
       },
     },
@@ -369,15 +381,20 @@ function createVscodeMock() {
       },
     },
     lm: {
-      registerLanguageModelChatProvider(): FakeDisposable {
-        return new FakeDisposable();
+      registerLanguageModelChatProvider(vendor: string): FakeDisposable {
+        const item = { vendor, disposed: false };
+        registrations.push(item);
+        return new FakeDisposable(() => { item.disposed = true; });
       },
+      onDidChangeChatModels: modelChanges.event,
+      async selectChatModels(selector: unknown) { modelQueries.push(selector); return []; },
       async invokeTool(_name: string, _options: unknown): Promise<{ content: unknown[] }> {
         return { content: [new FakeLanguageModelTextPart('tool-result')] };
       },
     },
     env: {
       language: 'zh-cn',
+      clipboard: { async writeText(text: string) { clipboardWrites.push(text); } },
     },
     workspace: {
       onDidChangeConfiguration(listener: ConfigChangeListener): FakeDisposable {
@@ -8700,9 +8717,10 @@ async function runTerminalIntentTests(
   const terminalIntentView = manifest.contributes.views['coding-plans-terminalIntent']?.find(
     (view) => view.id === 'coding-plans-terminalIntent-view',
   );
+  const terminalWhen = 'coding-plans.activeMode == extension && config.coding-plans.terminalIntent.enabled';
   assert.equal(
     terminalIntentView?.when,
-    'config.coding-plans.terminalIntent.enabled',
+    terminalWhen,
     '关闭 coding-plans.terminalIntent.enabled 时应隐藏 Terminal Intent 面板视图',
   );
   const clearViewTitleMenu = manifest.contributes.menus['view/title']?.find(
@@ -8710,13 +8728,13 @@ async function runTerminalIntentTests(
   );
   assert.equal(
     clearViewTitleMenu?.when,
-    'view == coding-plans-terminalIntent-view && config.coding-plans.terminalIntent.enabled',
+    `view == coding-plans-terminalIntent-view && ${terminalWhen}`,
   );
   for (const command of ['coding-plans.terminalIntent.focus', 'coding-plans.terminalIntent.clear']) {
     const paletteEntry = manifest.contributes.menus.commandPalette?.find((entry) => entry.command === command);
     assert.equal(
       paletteEntry?.when,
-      'config.coding-plans.terminalIntent.enabled',
+      terminalWhen,
       `${command} 应在禁用 terminalIntent 时从命令面板隐藏`,
     );
   }
@@ -9791,21 +9809,9 @@ async function runManageVendorConfigurationTests(
   const secretContext = createExtensionContextWithSecrets();
   const configStore = new configStoreCtor(secretContext.context as never);
   let refreshCount = 0;
-  let notifyCount = 0;
-  const fakeProvider = {
-    async refreshModels(options?: { forceDiscoveryRetry?: boolean; discoverFromEndpoint?: boolean }): Promise<void> {
-      assert.equal(options?.forceDiscoveryRetry, true);
-      assert.equal(options?.discoverFromEndpoint, true);
-      refreshCount += 1;
-    },
-    getAvailableModels(): unknown[] {
-      return [];
-    },
-  };
-  const fakeAdapter = {
-    notifyLanguageModelInformationChanged(): void {
-      notifyCount += 1;
-    },
+  const refresh = async (vendorName?: string): Promise<void> => {
+    assert.equal(vendorName, 'Vendor');
+    refreshCount++;
   };
 
   vscodeMock.testState.shownInformationMessages.length = 0;
@@ -9817,10 +9823,9 @@ async function runManageVendorConfigurationTests(
   vscodeMock.testState.enqueueInputBoxValue('secret-key');
 
   try {
-    await extensionModule.manageVendorConfiguration(configStore, fakeProvider as never, fakeAdapter as never);
+    await extensionModule.manageVendorConfiguration(configStore, refresh);
     assert.equal(secretContext.secrets.get('coding-plans.vendor.apiKey.Vendor'), 'secret-key');
     assert.equal(refreshCount, 1);
-    assert.equal(notifyCount, 1);
     assert.equal(vscodeMock.testState.shownQuickPicks.length, 2);
     assert.equal(vscodeMock.testState.shownInformationMessages[0]?.message, 'apiKeySaved');
     console.log('PASS 管理向导会从 vendors 动态选择供应商并保存对应 API Key 后刷新模型');
@@ -11226,10 +11231,10 @@ async function runCompatibleConfigurationIntegrationTests(
   const originalFetch = globalThis.fetch;
   const token = { isCancellationRequested: false, onCancellationRequested: () => new vscode.Disposable(() => {}) };
   try {
-    for (const [previous, current, endpoint, language] of [
-      ['openai-chat', 'chat-completions', '/chat/completions', 'en'],
-      ['openai-responses', 'responses', '/responses', 'zh-cn'],
-      ['anthropic', 'messages', '/messages', 'en'],
+    for (const [previous, current, endpoint, language, enableExtraRequestWrapping] of [
+      ['openai-chat', 'chat-completions', '/chat/completions', 'en', true],
+      ['openai-responses', 'responses', '/responses', 'zh-cn', false],
+      ['anthropic', 'messages', '/messages', 'en', true],
     ] as const) {
       Reflect.set(vscode.env, 'language', language);
       await i18n.initI18n();
@@ -11238,7 +11243,7 @@ async function runCompatibleConfigurationIntegrationTests(
       const warningCount = warnings.length;
       activeState = createState([{
         name: 'compat', baseUrl: 'https://compat.example.test/v1', apiType: previous,
-        apiKey: 'legacy-test-key', useModelsEndpoint: false, defaultTemperature: 0.2,
+        apiKey: 'legacy-test-key', useModelsEndpoint: false, defaultTemperature: 0.2, enableExtraRequestWrapping,
         models: [{ name: 'model', apiType: previous, contextSize: 160000, streaming: false,
           toolCalling: 1, vision: true, thinking: true, capabilities: { thinking: false }, limitSource: 'legacy' }],
       }], { autoRefreshModels: false });
@@ -11253,6 +11258,7 @@ async function runCompatibleConfigurationIntegrationTests(
         const vendor = store.getVendors()[0];
         assert.equal(vendor.defaultApiStyle, current);
         assert.equal(Reflect.has(vendor, 'apiKey'), false);
+        assert.equal(Reflect.has(vendor, 'enableExtraRequestWrapping'), false);
         assert.equal(vendor.models[0].capabilities?.thinking, false);
         assert.equal(vendor.models[0].capabilities?.tools, true);
         await provider.refreshModels();
@@ -11534,6 +11540,9 @@ async function main(): Promise<void> {
       lmChatProviderAdapterModule,
       contextUsageStateModule,
     );
+    activeState = createState([]);
+    const modes = require('./operatingMode.test') as typeof import('./operatingMode.test');
+    await modes.runOperatingModeTests();
   } finally {
     restore();
   }

@@ -26,6 +26,7 @@
             {
                 "vendor": "coding-plans",
                 "displayName": "%providers.codingPlans.displayName%",
+                "when": "coding-plans.activeMode == extension",
                 "configuration": {
                     "type": "object",
                     "required": [
@@ -70,7 +71,7 @@
                     "id": "coding-plans-terminalIntent-view",
                     "name": "%views.coding-plans.terminalIntent.view.name%",
                     "icon": "assets/icon.svg",
-                    "when": "config.coding-plans.terminalIntent.enabled"
+                    "when": "coding-plans.activeMode == extension && config.coding-plans.terminalIntent.enabled"
                 }
             ]
         },
@@ -96,24 +97,34 @@
                 "category": "%commands.category%"
             },
             {
+                "command": "coding-plans.setupNativeCustomEndpoint",
+                "title": "%commands.coding-plans.setupNativeCustomEndpoint.title%",
+                "enablement": "coding-plans.activeMode == native",
+                "category": "%commands.category%"
+            },
+            {
                 "command": "coding-plans.generateCommitMessage",
                 "title": "%commands.coding-plans.generateCommitMessage.title%",
+                "enablement": "coding-plans.activeMode == extension",
                 "icon": "$(sparkle)",
                 "category": "%commands.category%"
             },
             {
                 "command": "coding-plans.selectCommitMessageModel",
                 "title": "%commands.coding-plans.selectCommitMessageModel.title%",
+                "enablement": "coding-plans.activeMode == extension",
                 "category": "%commands.category%"
             },
             {
                 "command": "coding-plans.terminalIntent.focus",
                 "title": "%commands.coding-plans.terminalIntent.focus.title%",
+                "enablement": "coding-plans.activeMode == extension",
                 "category": "%commands.category%"
             },
             {
                 "command": "coding-plans.terminalIntent.clear",
                 "title": "%commands.coding-plans.terminalIntent.clear.title%",
+                "enablement": "coding-plans.activeMode == extension",
                 "icon": "$(clear-all)",
                 "category": "%commands.category%"
             }
@@ -123,34 +134,53 @@
                 {
                     "command": "coding-plans.generateCommitMessage",
                     "group": "navigation",
-                    "when": "scmProvider == git && config.coding-plans.commitMessage.showGenerateCommand"
+                    "when": "scmProvider == git && coding-plans.activeMode == extension && config.coding-plans.commitMessage.showGenerateCommand"
                 }
             ],
             "view/title": [
                 {
                     "command": "coding-plans.terminalIntent.clear",
-                    "when": "view == coding-plans-terminalIntent-view && config.coding-plans.terminalIntent.enabled",
+                    "when": "view == coding-plans-terminalIntent-view && coding-plans.activeMode == extension && config.coding-plans.terminalIntent.enabled",
                     "group": "navigation"
                 }
             ],
             "commandPalette": [
                 {
+                    "command": "coding-plans.setupNativeCustomEndpoint",
+                    "when": "coding-plans.activeMode == native"
+                },
+                {
                     "command": "coding-plans.generateCommitMessage",
-                    "when": "config.coding-plans.commitMessage.showGenerateCommand"
+                    "when": "coding-plans.activeMode == extension && config.coding-plans.commitMessage.showGenerateCommand"
+                },
+                {
+                    "command": "coding-plans.selectCommitMessageModel",
+                    "when": "coding-plans.activeMode == extension"
                 },
                 {
                     "command": "coding-plans.terminalIntent.focus",
-                    "when": "config.coding-plans.terminalIntent.enabled"
+                    "when": "coding-plans.activeMode == extension && config.coding-plans.terminalIntent.enabled"
                 },
                 {
                     "command": "coding-plans.terminalIntent.clear",
-                    "when": "config.coding-plans.terminalIntent.enabled"
+                    "when": "coding-plans.activeMode == extension && config.coding-plans.terminalIntent.enabled"
                 }
             ]
         },
         "configuration": {
             "title": "%configuration.title%",
             "properties": {
+                "coding-plans.useNativeCustomEndpoint": {
+                    "type": "boolean",
+                    "scope": "application",
+                    "default": false,
+                    "included": false,
+                    "tags": [
+                        "experimental"
+                    ],
+                    "description": "%configuration.coding-plans.useNativeCustomEndpoint.description%",
+                    "order": 0
+                },
                 "coding-plans.commitMessage.showGenerateCommand": {
                     "type": "boolean",
                     "default": true,
@@ -723,7 +753,7 @@
         "format:check": "prettier --check \"**/*.{js,ts}\"",
         "test": "npm run test:unit && npm run test:desktop",
         "test:unit": "node ./out/test/runTest.js",
-        "test:desktop": "vscode-test --label desktop",
+        "test:desktop": "vscode-test --label desktop && vscode-test --label desktop-native",
         "test:vsix": "node --test tests/scripts/vsix-package-files.test.js",
         "package": "npm run bundle:prod",
         "package:vsix": "npm run package && npm run test:vsix && vsce package",

@@ -6,7 +6,7 @@ import { resolveRequestBudget } from '../providers/contextBudget';
 import type { ResolvedModelBudget } from '../providers/contextBudget';
 import { readAttachedTokenUsage } from '../providers/tokenUsage';
 import { normalizeModelsDevCatalog } from '../providers/modelsDevCatalog';
-import type { AIModelConfig } from '../providers/baseProvider';
+import { ModelDiscoveryService } from '../providers/modelDiscoveryService';
 
 function createCancellation(): { token: vscode.CancellationToken; cancel(): void; listenerCount(): number } {
   let cancelled = false;
@@ -96,28 +96,19 @@ export async function runContextRuntimeDiscoveryTests(): Promise<void> {
         'catalog-only': { limit: { context: 400000, input: 300000, output: 100000 } },
       },
     });
-    Reflect.set(provider, 'modelsDevCatalogPromise', Promise.resolve(catalog));
-    globalThis.fetch = (async () =>
-      new Response(
-        JSON.stringify({
-          data: [
-            { id: 'endpoint-all', context_length: 200000, max_input_tokens: 180000, max_output_tokens: 80000 },
-            { id: 'endpoint-output', max_output_tokens: 70000 },
-            { id: 'catalog-only' },
-            { id: 'input-output-only', max_input_tokens: 120000, max_output_tokens: 60000 },
-          ],
-        }),
-        { headers: { 'content-type': 'application/json' } },
-      )) as typeof fetch;
-    const discover = Reflect.get(provider, 'discoverModelsFromApi') as (
-      vendor: VendorConfig,
-      key: string,
-    ) => Promise<{ models: AIModelConfig[]; failed: boolean }>;
-    const result = await discover.call(provider, vendor, 'runtime-test-key');
-    assert.equal(result.failed, false);
-    assert.equal(result.models.length, 4);
+    const discovery = new ModelDiscoveryService({} as ConfigStore, async () => catalog);
+    const models = await discovery.parseModels(vendor, {
+      data: [
+        { id: 'endpoint-all', context_length: 200000, max_input_tokens: 180000, max_output_tokens: 80000 },
+        { id: 'endpoint-output', max_output_tokens: 70000 },
+        { id: 'catalog-only' },
+        { id: 'input-output-only', max_input_tokens: 120000, max_output_tokens: 60000 },
+      ],
+    });
+    discovery.dispose();
+    assert.equal(models.length, 4);
     assert.deepEqual(
-      result.models.map((model) => model.tokenLimits),
+      models.map((model) => model.tokenLimits),
       [
         { contextWindow: 200000, maxInputTokens: 180000, maxOutputTokens: 80000, limitSource: 'endpoint' },
         { contextWindow: 400000, maxInputTokens: 300000, maxOutputTokens: 70000, limitSource: 'endpoint' },
@@ -125,7 +116,7 @@ export async function runContextRuntimeDiscoveryTests(): Promise<void> {
         { contextWindow: undefined, maxInputTokens: 120000, maxOutputTokens: 60000, limitSource: 'endpoint' },
       ],
     );
-    assert.equal(result.models[3].contextWindow, undefined, '仅提供输入输出上限时，总窗口能力保持原状');
+    assert.equal(models[3].contextWindow, undefined, '仅提供输入输出上限时，总窗口能力保持原状');
   } finally {
     globalThis.fetch = originalFetch;
     provider.dispose();

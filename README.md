@@ -36,6 +36,8 @@ Coding Plans runs in VS Code for the Web, including `vscode.dev` and `github.dev
 
 ## How the Extension Works
 
+The following diagrams describe the default Coding Plans provider.
+
 The diagram follows a model from vendor setup through a Copilot Chat request. Model discovery runs only when enabled and triggered; configured models remain the fallback. Commit generation and plan-usage reporting are summarized below.
 
 ```mermaid
@@ -146,13 +148,36 @@ Click the **Install** button on the marketplace page, which will automatically o
 
 > **Prerequisites**: Requires VS Code ≥ 1.142.0 and the [GitHub Copilot](https://marketplace.visualstudio.com/items?itemName=GitHub.copilot) extension installed.
 
+<!-- Temporarily hidden with the experimental native endpoint setting.
+### Choose a chat provider
+
+`coding-plans.useNativeCustomEndpoint` is an **experimental** application setting for all vendors. Leave it off to keep the Coding Plans provider. After changing it, **Reload Now** switches this window; **Later** keeps the current provider and requests running until reload. Switching does not migrate conversations, delete groups, or transfer keys. Reload each open window separately.
+
+| Feature | Coding Plans (default) | Native Custom Endpoint |
+| --- | --- | --- |
+| Chat, streaming, tools and error handling | Extension adapter | VS Code / Copilot; no extension chat requests |
+| Model discovery and plan usage | Extension credentials | Separate extension credentials; select the quota account explicitly |
+| Extension commit generation, `Ctx`, Terminal Intent | Available | Disabled |
+
+**Native setup**
+
+1. Turn the setting on and reload. If you have a Custom Endpoint group in the current profile, select its model in a new chat. No import is necessary.
+2. Otherwise run **Coding Plans: Set Up Custom Endpoint or Export Models**. Pick one vendor and the enabled models to copy. Review the destination and protocols before copying the `models` array. Export does not read your key or contact the vendor.
+3. Open **Chat: Manage Language Models → Add Models → Custom Endpoint**. Enter the chat key in VS Code. Merge the array into that group's `models` in `chatLanguageModels.json`, preserving other entries and the generated key reference. Use per-model URLs: a group-level `url` may trigger discovery instead of using the list. Select the resulting model in a new chat.
+
+**Optional management:** use **Coding Plans: Manage Coding Plans Configuration** to set the plugin key separately. Refresh requests `/models` only for enabled vendors with a plugin key and updates `coding-plans.vendors`, not native groups. Re-export to apply changes manually. For a vendor with `usageUrl`, choose **Track This Vendor's Plan Usage** and verify the destination. The extension sends a Bearer-authenticated GET every five minutes. The status bar names the account selected for this workspace, not the active chat model. Click it to change or stop tracking.
+
+Check proxy paths (native routing can add `/v1`), auth overrides and Responses state support. Extension schema fixes, locale injection, window overrides and stream diagnostics do not run on native chat. If Custom Endpoint is unavailable due to the host or organization policy, turn the setting off and reload to restore the extension. Native groups remain available independently.
+
+-->
+
 ### Configuration
 
 To add a custom endpoint, open **Language Models → Add Models → Coding Plans**, then enter the vendor name, **Base URL**, and optional API Key. Vendor metadata is saved in user/global `coding-plans.vendors`; API keys are stored only in VS Code Secret Storage. New vendors enable `/models` discovery and omit `defaultApiStyle` so each new model's protocol can be inferred. With a stored API key, Add Models automatically fetches that vendor's model list, saves it, and displays the models, even when `autoRefreshModels` is disabled. Each connection configuration is discovered once per extension session; repeated/concurrent picker queries do not repeat discovery. Use **Coding Plans: Update Coding Plans Models List** to retry a failed discovery or refresh later, or configure models/protocols manually. Existing vendor options and model overrides are preserved. Workspace-level `vendors` arrays still override user settings; remove that override to use the global list.
 
 For a built-in or already configured vendor:
 
-1. Press `Ctrl+Shift+P`, type `Coding Plans: Manage Vendor Configuration`
+1. Press `Ctrl+Shift+P`, type `Coding Plans: Manage Coding Plans Configuration`
 2. Pick the platform you've registered with from the vendor picker (e.g., Zhipu, Kimi, Volcengine, etc.)
 3. Select "Set API Key" and paste your API Key; the extension stores it and refreshes models
 4. Open Copilot Chat (`Ctrl+L`) and choose a model provided by `Coding Plans` in the model picker

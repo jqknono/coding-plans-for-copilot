@@ -36,7 +36,7 @@ npm run package:vsix:pre
 | Command | Description |
 | --- | --- |
 | `npm run test:unit` | Runs the pure code regression tests in `src/test/runTest.ts`. |
-| `npm run test:desktop` | Uses `@vscode/test-cli` to invoke `@vscode/test-electron`; on the first run it downloads the Stable VS Code Desktop into `.vscode-test/`, then launches an isolated test instance to run `src/test/suite/**/*.test.ts`. |
+| `npm run test:desktop` | Runs `desktop` then `desktop-native` via `@vscode/test-cli` / `@vscode/test-electron`. Stable VS Code is cached in `.vscode-test/`; each cold start uses a fresh temporary user-data directory. |
 | `Run Web Extension` | VS Code debug entry that launches the browser extension host using `out/extension.web.js`. |
 | `npm test` | Runs `test:unit` first, then `test:desktop`. |
 | `Run Extension Tests` | VS Code debug entry; reads `.vscode-test.js` in the repository root. |
@@ -211,9 +211,18 @@ grep -o '_refreshByokModels(.\{900\}' "$APP/vs/platform/agentHost/node/agentHost
 
 Minified identifiers (`Lw`, `nY`) change between releases; when they miss, search for the stable strings `"contextTier"`, `maxContextWindowTokens:` or `supportedReasoningEfforts`. Update this section and the version above when behavior changes.
 
+## Chat provider modes
+
+- `included: false` temporarily hides the native mode switch from the Settings editor and JSON suggestions. The extension still reads an explicit `true` in user `settings.json`; an absent value leaves the default provider active. The public setup guide is hidden in both READMEs until the switch is exposed again.
+- `coding-plans.useNativeCustomEndpoint` is an experimental application-scoped setting and defaults to `false`. Only boolean `true` opts in. `activate` snapshots the setting and publishes `coding-plans.activeMode` (`extension` or `native`). The setting listener only offers a window reload; it does not dispose providers or change menus. A provider contribution's `when` controls visibility, not registration. The native branch returns before provider creation, registration recovery, inventory listeners and UI synchronization.
+- In the default mode, keep the protocol, grouping, stream monitoring, Commit Message, context and Terminal Intent contracts below. In native mode, do not register a provider (including a dummy `customendpoint`), read Git history/diffs, proxy chat, or infer native usage from `selectChatModels`. VS Code owns native chat behavior, including retries and any Agent Host routing.
+- `coding-plans.setupNativeCustomEndpoint` helps the user reuse an existing group or manually import a `models` array. It never writes Profile resources or invokes internal group mutations. Batch export uses `resolveModelBudget` and per-model fields, not the legacy single-copy template's fixed reasoning, edit-tool or ZDR values. Validate host `/v1` resolution, auth overrides and stateful Responses before using a proxy. Group-level `url` can override explicit models. Native groups and plugin secrets remain separate on rollback.
+- `ModelDiscoveryService` is shared GET-only discovery. Only the extension provider publishes models. Native manual refresh updates the plugin list through `ConfigStore.updateVendorModels`, not native groups; disabled, missing-key, failed, empty and stale results do not replace the list. The plugin key is never sent to models.dev. The native setup/export path does not trigger discovery.
+- `NativePlanUsage` pins a user-confirmed vendor and endpoints in `workspaceState`. Its Bearer `usageUrl` poller starts after one second, repeats every five minutes and does not fall back to other vendors. Selection changes cancel old requests. Deleted, ambiguous or changed endpoints and missing credentials stop tracking. Native mode shows the selected vendor, not `Ctx`. Re-enable the default mode and reload to restore provider-based quota selection.
+
 ## Configuration Contract
 
-- Root settings retain `logLevel`, `locale`, `autoRefreshModels`, `terminalIntent.enabled`, `terminalIntent.maxEntries`, and `vendors`.
+- Root settings include `useNativeCustomEndpoint`, `logLevel`, `locale`, `autoRefreshModels`, the stream deadlines and warning, `maxContextWindowOverride`, `terminalIntent.enabled`, `terminalIntent.maxEntries`, `commitMessage`, and `vendors`.
 - 提交消息生成及模型选择通过 `logger` 写入 Output → Coding Plans 日志通道。生成进度使用 `ProgressLocation.Window` 并逐阶段记录日志；模型选择继续使用 Quick Pick。
 - Commit-message settings retain `showGenerateCommand`, `language`, `useRecentCommitStyle`, `modelVendor`, `modelId`, and `options` under `coding-plans.commitMessage`.
 - `options` accepts `prompt`, `maxDiffLines`, `pipelineMode`, `summaryTriggerLines`, `summaryChunkLines`, `summaryMaxChunks`, `maxBodyBulletCount`, `subjectMaxLength`, `requireConventionalType`, `warnOnValidationFailure`, and `llmMaxPromptLength`. Numeric options and `terminalIntent.maxEntries` use integer schemas with the validator's minimums.

@@ -7,6 +7,8 @@
   "description": "Connect AI model plans via a configurable vendor profile.",
   "commands.coding-plans.manage.title": "Manage Coding Plans Configuration",
   "commands.coding-plans.refreshModels.title": "Refresh Coding Plans Models",
+  "configuration.coding-plans.useNativeCustomEndpoint.description": "Experimental: Use VS Code Custom Endpoint for chat instead of the Coding Plans provider for all vendors. Reload the window and select a separately configured native model. Model discovery and plan usage keep using Coding Plans credentials. Extension commit messages, context usage and Terminal Intent are disabled.",
+  "commands.coding-plans.setupNativeCustomEndpoint.title": "Set Up Custom Endpoint or Export Models",
   "commands.coding-plans.updateModels.title": "Update Coding Plans Models List",
   "commands.coding-plans.copyModelAsChatLanguageModel.title": "Copy Model as chatLanguageModels.json",
   "commands.category": "Coding Plans",

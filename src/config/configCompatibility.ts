@@ -74,7 +74,9 @@ export function normalizeCompatibleVendor(raw: unknown): unknown {
   }
   if (vendor.useModelsEndpoint === undefined) { vendor.useModelsEndpoint = true; }
   if (Array.isArray(vendor.models)) { vendor.models = vendor.models.map(normalizeCompatibleModel); }
-  for (const key of ['apiType', 'apiKey', 'defaultTemperature', 'defaultTopP']) { delete vendor[key]; }
+  for (const key of ['apiType', 'apiKey', 'defaultTemperature', 'defaultTopP', 'enableExtraRequestWrapping']) {
+    delete vendor[key];
+  }
   return vendor;
 }
 

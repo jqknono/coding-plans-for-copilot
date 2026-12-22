@@ -20,6 +20,7 @@ Known historical fields are converted at the read boundary before validation, pr
 
 ## 行为变化与整理 / Behavior changes and cleanup
 
+- 供应商旧开关 `vendors[].enableExtraRequestWrapping` 已停用。读取时忽略该字段，原始设置保持不变，无需替换。
 - 旧采样字段 `defaultTemperature` / `defaultTopP` / `temperature` / `topP` 可保留在原始设置中，当前请求由上游使用默认采样策略。
 - 旧根键 `overrideContextWindow` / `overrideMaxOutputTokens` 可保留但已停用。复制到 `chatLanguageModels.json` 使用当前模型预算；请通过 `contextBudget` 调整。它们与新窗口能力覆盖 `maxContextWindowOverride` 含义不同，分别配置。
 - 首次识别历史配置时显示兼容提示。编辑器 schema 与补全继续推荐当前字段，旧字段可能仍显示 schema 提示；按上表逐步整理即可。
@@ -27,7 +28,7 @@ Known historical fields are converted at the read boundary before validation, pr
 - 模型发现写回及修改模型协议属于显式更新操作，更新的模型使用当前结构，兼容读取出的手工预算与能力继续保留。读取和本地刷新保持原始设置。
 - 未设置 `maxContextWindowOverride` 或设置为 `0` 时沿用模型声明；收缩能力后，宿主已保存的数字 Context Size 在本次请求中收缩至新输入上限，保存值保持原样，恢复容量后可继续使用原选择。
 
-Retired sampling fields and old export override fields are accepted but inactive. Use model budgets for export sizing and the separate window override for advertised capacity. Secret Storage takes precedence over same-vendor legacy credentials; clearing a key explicitly remains effective. Settings schema completion targets the current format. Explicit model updates may save canonical model fields; reads never rewrite settings.
+The retired `vendors[].enableExtraRequestWrapping` flag, sampling fields and old export overrides are accepted but inactive. Use model budgets for export sizing and the separate window override for advertised capacity. Secret Storage takes precedence over same-vendor legacy credentials; clearing a key explicitly remains effective. Settings schema completion targets the current format. Explicit model updates may save canonical model fields; reads never rewrite settings.
 
 建议先备份各作用域设置，再按表整理字段并核对模型选择器。需要远端模型同步时运行 **Update Coding Plans Models List**。密钥备份请妥善保护。
 

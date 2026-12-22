@@ -1,5 +1,7 @@
 import * as vscode from 'vscode';
 import { ConfigStore, VendorConfig } from './config/configStore';
+import { isSafeEndpointUrl } from './config/chatLanguageModelsConfig';
+import { getMessage } from './i18n/i18n';
 import {
   buildContextUsageDetails,
   ContextUsageState,
@@ -100,6 +102,7 @@ export class CodingPlanStatusBarController implements vscode.Disposable {
 
 export class PlanUsagePollingController implements vscode.Disposable {
   private readonly disposables: vscode.Disposable[] = [];
+  private readonly lifetime = new AbortController();
   private refreshTimer: ReturnType<typeof setTimeout> | undefined;
   private refreshInFlight: Promise<void> | undefined;
   private preferredVendorName: string | undefined;
@@ -109,12 +112,12 @@ export class PlanUsagePollingController implements vscode.Disposable {
     private readonly configStore: ConfigStore,
     private readonly usageState: PlanUsageState,
     contextUsageState?: ContextUsageState,
+    private readonly selected?: { vendor: VendorConfig; missingKey(): void },
   ) {
-    this.disposables.push(
-      this.configStore.onDidChange(() => {
-        this.scheduleRefresh(0);
-      }),
-    );
+    // NativePlanUsage replaces its poller on configuration changes, invalidating in-flight reads.
+    if (!selected) {
+      this.disposables.push(this.configStore.onDidChange(() => this.scheduleRefresh(0)));
+    }
 
     if (contextUsageState) {
       this.disposables.push(
@@ -129,6 +132,7 @@ export class PlanUsagePollingController implements vscode.Disposable {
 
   dispose(): void {
     this.disposed = true;
+    this.lifetime.abort();
     if (this.refreshTimer) {
       clearTimeout(this.refreshTimer);
       this.refreshTimer = undefined;
@@ -171,18 +175,22 @@ export class PlanUsagePollingController implements vscode.Disposable {
     }
 
     const running = (async () => {
-      const target = await this.resolveTargetVendor();
-      if (!target) {
-        this.usageState.clear();
-        return;
-      }
-
+      let pollAgain = true;
       try {
+        const target = await this.resolveTargetVendor();
+        if (this.disposed) { return; }
+        if (!target) {
+          pollAgain = false;
+          this.usageState.clear();
+          this.selected?.missingKey();
+          return;
+        }
         const snapshot = await this.fetchVendorUsage(target.vendor, target.apiKey);
+        if (this.disposed) { return; }
         if (!snapshot) {
+          if (this.selected) { this.usageState.clear(); }
           logger.warn('Plan usage response was ignored because no recognizable limits were found', {
             vendor: target.vendor.name,
-            usageUrl: target.vendor.usageUrl,
           });
           return;
         }
@@ -190,7 +198,6 @@ export class PlanUsagePollingController implements vscode.Disposable {
         this.usageState.update(snapshot);
         logger.info('Plan usage refreshed', {
           vendor: snapshot.vendor,
-          usageUrl: snapshot.usageUrl,
           limits: snapshot.limits.map((limit) => ({
             label: limit.label,
             percentage: limit.percentage,
@@ -199,13 +206,14 @@ export class PlanUsagePollingController implements vscode.Disposable {
           })),
         });
       } catch (error) {
+        if (this.disposed) { return; }
+        if (this.selected) { this.usageState.clear(); }
         logger.warn('Failed to refresh plan usage', {
-          vendor: target.vendor.name,
-          usageUrl: target.vendor.usageUrl,
+          vendor: this.selected?.vendor.name ?? this.preferredVendorName,
           error: getCompactErrorMessage(error),
         });
       } finally {
-        if (!this.disposed) {
+        if (pollAgain && !this.disposed) {
           this.scheduleRefresh(DEFAULT_USAGE_REFRESH_INTERVAL_MS);
         }
       }
@@ -222,6 +230,11 @@ export class PlanUsagePollingController implements vscode.Disposable {
   }
 
   private async resolveTargetVendor(): Promise<{ vendor: VendorConfig; apiKey: string } | undefined> {
+    if (this.selected) {
+      const vendor = this.selected.vendor;
+      const apiKey = (await this.configStore.getApiKey(vendor.name)).trim();
+      return apiKey ? { vendor, apiKey } : undefined;
+    }
     const vendors = this.configStore.getVendors();
     const candidates = vendors.filter((vendor) => normalizeHttpBaseUrl(vendor.usageUrl) !== undefined);
     if (candidates.length === 0) {
@@ -256,6 +269,8 @@ export class PlanUsagePollingController implements vscode.Disposable {
 
     const response = await fetch(usageUrl, {
       method: 'GET',
+      signal: this.lifetime.signal,
+      ...(this.selected ? { redirect: 'error' as const } : {}),
       headers: {
         'Accept': 'application/json',
         'Authorization': `Bearer ${apiKey}`,
@@ -274,6 +289,75 @@ export class PlanUsagePollingController implements vscode.Disposable {
     }
 
     return parseVendorPlanUsageSnapshot(vendor.name, usageUrl, payload, Date.now());
+  }
+}
+
+const NATIVE_USAGE_TARGET = 'nativeUsageTarget';
+type UsageTarget = Pick<VendorConfig, 'name' | 'baseUrl' | 'usageUrl'>;
+
+/** A user-selected quota account, never inferred from another provider's chat. */
+export class NativePlanUsage implements vscode.Disposable {
+  private readonly state = new PlanUsageState();
+  private readonly item = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 99);
+  private readonly subscriptions: vscode.Disposable[];
+  private poller?: PlanUsagePollingController;
+  private target?: UsageTarget;
+
+  constructor(private readonly store: ConfigStore, private readonly storage: vscode.Memento) {
+    this.item.name = getMessage('nativeUsageTitle');
+    this.item.command = 'coding-plans.manage';
+    this.subscriptions = [
+      this.state.onDidChange((snapshot) => {
+        if (!this.target) { this.item.hide(); return; }
+        const label = getMessage('nativeUsageVendor', this.target.name);
+        const limits = snapshot?.limits.slice(0, STATUS_LIMIT_COUNT).map((limit) => `${limit.label} ${limit.percentage}%`);
+        this.item.text = `${label} ${limits?.join(' | ') || '--'}`;
+        this.item.tooltip = snapshot ? buildPlanUsageStatusTooltip(snapshot) : getMessage('nativeUsageUnavailable');
+        this.item.show();
+      }),
+      store.onDidChange(() => this.restore(this.target)),
+    ];
+    this.restore(storage.get<UsageTarget>(NATIVE_USAGE_TARGET));
+  }
+
+  get vendorName(): string | undefined { return this.target?.name; }
+
+  async select(vendor?: VendorConfig): Promise<void> {
+    const target = vendor && { name: vendor.name, baseUrl: vendor.baseUrl, usageUrl: vendor.usageUrl };
+    this.restore(target);
+    if (!target || this.target) { await this.storage.update(NATIVE_USAGE_TARGET, this.target); }
+  }
+
+  private restore(target?: UsageTarget): void {
+    this.poller?.dispose();
+    this.poller = undefined;
+    this.target = undefined;
+    if (!target) { this.state.clear(); return; }
+    const matches = this.store.getVendors().filter((v) => v.name === target.name);
+    const vendor = matches[0];
+    if (matches.length !== 1 || vendor.baseUrl !== target.baseUrl || vendor.usageUrl !== target.usageUrl
+      || !vendor.usageUrl || !isSafeEndpointUrl(vendor.usageUrl) || !isSafeEndpointUrl(vendor.baseUrl)) {
+      this.state.clear();
+      void this.storage.update(NATIVE_USAGE_TARGET, undefined);
+      void vscode.window.showWarningMessage(getMessage('nativeUsageInvalid'));
+      return;
+    }
+    this.target = target;
+    this.state.clear();
+    this.poller = new PlanUsagePollingController(this.store, this.state, undefined, {
+      vendor,
+      missingKey: () => {
+        void this.select();
+        void vscode.window.showWarningMessage(getMessage('nativeMissingKey', vendor.name));
+      },
+    });
+  }
+
+  dispose(): void {
+    this.poller?.dispose();
+    this.subscriptions.forEach((d) => d.dispose());
+    this.state.dispose();
+    this.item.dispose();
   }
 }
 

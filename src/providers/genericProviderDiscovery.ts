@@ -9,12 +9,6 @@ export interface ModelVendorMapping {
   apiStyle: VendorApiStyle;
 }
 
-export interface ModelDiscoveryResult {
-  models: AIModelConfig[];
-  failed: boolean;
-  status?: number;
-}
-
 export interface VendorDiscoveryState {
   signature: string;
   suppressRetry: boolean;
@@ -184,4 +178,188 @@ function hashText(value: string): string {
     hash = Math.imul(hash, 16777619);
   }
   return (hash >>> 0).toString(16);
+}
+
+interface GenericModelListEntry {
+  id?: unknown;
+  model?: unknown;
+  name?: unknown;
+  max_tokens?: unknown;
+  context_length?: unknown;
+  max_input_tokens?: unknown;
+  max_output_tokens?: unknown;
+  input_token_limit?: unknown;
+  output_token_limit?: unknown;
+  tool_calling?: unknown;
+  function_calling?: unknown;
+  image_input?: unknown;
+  vision?: unknown;
+  capabilities?:
+    | {
+        tool_calling?: unknown;
+        function_calling?: unknown;
+        image_input?: unknown;
+        vision?: unknown;
+      }
+    | unknown;
+}
+
+interface ResolvedModelRuntimeSettings {
+  maxTokens: number;
+  maxInputTokens: number;
+  maxOutputTokens: number;
+  toolCalling: boolean | number;
+  imageInput: boolean;
+}
+
+export function isLikelyChatModel(modelId: string): boolean {
+  const lower = modelId.toLowerCase();
+  return (
+    !lower.includes('embedding') &&
+    !lower.includes('rerank') &&
+    !lower.includes('speech') &&
+    !lower.includes('tts') &&
+    !lower.includes('asr') &&
+    !lower.includes('audio')
+  );
+}
+
+export function readModelId(entry: GenericModelListEntry): string | undefined {
+  const candidates = [entry.id, entry.model, entry.name];
+  for (const candidate of candidates) {
+    if (typeof candidate === 'string') {
+      const normalized = candidate.trim();
+      if (normalized.length > 0) {
+        return normalized;
+      }
+    }
+  }
+  return undefined;
+}
+
+export function readRuntimeFromGenericModelEntry(entry: GenericModelListEntry): Partial<ResolvedModelRuntimeSettings> {
+  const maxTokens = pickPositiveInteger([entry.context_length, entry.max_tokens]);
+  const maxInputTokens = pickPositiveInteger([entry.max_input_tokens, entry.input_token_limit]);
+  const maxOutputTokens = pickPositiveInteger([entry.max_output_tokens, entry.output_token_limit]);
+  const toolCalling = readToolCallingValue(
+    readFromCapabilities(entry, 'tool_calling') ??
+      readFromCapabilities(entry, 'function_calling') ??
+      entry.tool_calling ??
+      entry.function_calling,
+  );
+  const imageInput = readBooleanValue(
+    readFromCapabilities(entry, 'image_input') ??
+      readFromCapabilities(entry, 'vision') ??
+      entry.image_input ??
+      entry.vision,
+  );
+
+  const runtime: Partial<ResolvedModelRuntimeSettings> = {};
+  if (maxTokens !== undefined) {
+    runtime.maxTokens = maxTokens;
+  }
+  if (maxInputTokens !== undefined) {
+    runtime.maxInputTokens = maxInputTokens;
+  }
+  if (maxOutputTokens !== undefined) {
+    runtime.maxOutputTokens = maxOutputTokens;
+  }
+  if (toolCalling !== undefined) {
+    runtime.toolCalling = toolCalling;
+  }
+  if (imageInput !== undefined) {
+    runtime.imageInput = imageInput;
+  }
+
+  return runtime;
+}
+
+function readFromCapabilities(
+  entry: GenericModelListEntry,
+  key: 'tool_calling' | 'function_calling' | 'image_input' | 'vision',
+): unknown {
+  if (!entry.capabilities || typeof entry.capabilities !== 'object') {
+    return undefined;
+  }
+  return (entry.capabilities as Record<string, unknown>)[key];
+}
+
+function readToolCallingValue(value: unknown): boolean | number | undefined {
+  if (typeof value === 'boolean') {
+    return value;
+  }
+
+  if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
+    return value;
+  }
+
+  if (typeof value === 'string') {
+    const normalized = value.trim().toLowerCase();
+    if (normalized === 'true') {
+      return true;
+    }
+    if (normalized === 'false') {
+      return false;
+    }
+    const parsed = Number(normalized);
+    if (Number.isFinite(parsed) && parsed >= 0) {
+      return parsed;
+    }
+  }
+
+  return undefined;
+}
+
+function readBooleanValue(value: unknown): boolean | undefined {
+  if (typeof value === 'boolean') {
+    return value;
+  }
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return value > 0;
+  }
+  if (typeof value === 'string') {
+    const normalized = value.trim().toLowerCase();
+    if (normalized === 'true') {
+      return true;
+    }
+    if (normalized === 'false') {
+      return false;
+    }
+    const parsed = Number(normalized);
+    if (Number.isFinite(parsed)) {
+      return parsed > 0;
+    }
+  }
+  return undefined;
+}
+
+function pickPositiveInteger(values: unknown[]): number | undefined {
+  for (const value of values) {
+    const parsed = readPositiveInteger(value);
+    if (parsed !== undefined) {
+      return parsed;
+    }
+  }
+  return undefined;
+}
+
+function readPositiveInteger(value: unknown): number | undefined {
+  const parsed = readPositiveNumber(value);
+  if (parsed === undefined) {
+    return undefined;
+  }
+  return Math.floor(parsed);
+}
+
+function readPositiveNumber(value: unknown): number | undefined {
+  if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+    return value;
+  }
+  if (typeof value === 'string') {
+    const parsed = Number(value.trim());
+    if (Number.isFinite(parsed) && parsed > 0) {
+      return parsed;
+    }
+  }
+  return undefined;
 }

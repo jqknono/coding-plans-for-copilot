@@ -4,6 +4,7 @@ import { GenericAIProvider } from './providers/genericProvider';
 import { LMChatProviderAdapter } from './providers/lmChatProviderAdapter';
 import { ConfigStore, VendorValidationError } from './config/configStore';
 import {
+  isSafeEndpointUrl,
   serializeChatLanguageModelsModelConfig,
   toChatLanguageModelsModelConfig,
 } from './config/chatLanguageModelsConfig';
@@ -14,12 +15,16 @@ import {
   generateCommitMessage,
   invalidateCommitMessageModelSelectionCache,
   registerCommitMessageModelSource,
+  registerRecentCommitMessagesProvider,
+  type RecentCommitMessagesProvider,
   selectCommitMessageModel,
 } from './commitMessageGenerator';
+import { NativeCustomEndpoint } from './nativeCustomEndpoint';
 import {
   CODING_PLANS_VENDOR,
   COPY_MODEL_AS_CHAT_LANGUAGE_MODELS_COMMAND,
   LANGUAGE_MODELS_REFRESH_LOG_PREFIX,
+  NATIVE_ENDPOINT_SETTING_KEY,
   PREFERRED_LANGUAGE_MODELS_REFRESH_COMMANDS,
   REFRESH_MODELS_COMMAND,
   TERMINAL_INTENT_MAX_ENTRIES_SETTING_KEY,
@@ -30,8 +35,9 @@ import { readTerminalIntentMaxEntries } from './terminalIntent/settings';
 import { TerminalIntentStore } from './terminalIntent/store';
 import { registerTerminalIntentView } from './terminalIntent/viewProvider';
 
-let providers: Map<string, GenericAIProvider> = new Map();
+const providers = new Map<string, GenericAIProvider>();
 let refreshModelsCommandInProgress = false;
+let activeAdapter: LMChatProviderAdapter | undefined;
 let languageModelProviderRegistration: vscode.Disposable | undefined;
 let reRegisterLanguageModelProviderInProgress = false;
 let languageModelsUiSyncInFlight: Promise<void> | undefined;
@@ -39,7 +45,8 @@ let languageModelsUiSyncPending = false;
 const pendingLanguageModelsUiSyncReasons = new Set<string>();
 let suppressProviderModelChangeUiSyncDepth = 0;
 
-type ManageVendorAction = 'apiKey' | 'refreshModels' | 'openSettings';
+type RefreshVendorModels = (vendorName?: string, afterKeyChange?: boolean) => Promise<void>;
+type ManageVendorAction = 'apiKey' | 'refreshModels' | 'openSettings' | 'setup' | 'usage' | 'stopUsage';
 
 function isLikelyLanguageModelsRefreshCommand(command: string): boolean {
   const lower = command.toLowerCase();
@@ -224,6 +231,7 @@ async function refreshLanguageModelsWorkbenchView(): Promise<string | undefined>
 }
 
 function registerLanguageModelProvider(adapter: LMChatProviderAdapter): boolean {
+  if (activeAdapter !== adapter) { return false; }
   if (typeof vscode.lm.registerLanguageModelChatProvider !== 'function') {
     logger.warn('LanguageModelChatProvider API is unavailable; chat provider registration is skipped.');
     return false;
@@ -385,11 +393,12 @@ async function runModelsUpdateCommand(
 
 export async function manageVendorConfiguration(
   configStore: ConfigStore,
-  genericProvider: GenericAIProvider,
-  adapter: LMChatProviderAdapter,
+  refresh: RefreshVendorModels,
+  native?: NativeCustomEndpoint,
 ): Promise<void> {
   const vendors = configStore.getVendors();
   if (vendors.length === 0) {
+    if (native) { return native.setup(); }
     const action = getMessage('manageActionOpenSettings');
     const picked = await vscode.window.showWarningMessage(getMessage('vendorNotConfigured'), action);
     if (picked === action) {
@@ -402,7 +411,7 @@ export async function manageVendorConfiguration(
     vendors.map((vendor) => ({
       label: vendor.name,
       description: vendor.defaultApiStyle,
-      detail: vendor.baseUrl,
+      detail: isSafeEndpointUrl(vendor.baseUrl) ? vendor.baseUrl : getMessage('nativeUnsafeEndpoint'),
       vendor,
     })),
     {
@@ -414,26 +423,25 @@ export async function manageVendorConfiguration(
     return;
   }
 
-  const pickedAction = await vscode.window.showQuickPick(
-    [
-      {
-        label: getMessage('manageActionApiKey'),
-        action: 'apiKey' as ManageVendorAction,
-      },
-      {
-        label: getMessage('manageActionRefreshModels'),
-        action: 'refreshModels' as ManageVendorAction,
-      },
-      {
-        label: getMessage('manageActionOpenSettings'),
-        action: 'openSettings' as ManageVendorAction,
-      },
-    ],
-    {
-      placeHolder: getMessage('manageActionPlaceholder', pickedVendor.vendor.name),
-      ignoreFocusOut: true,
-    },
-  );
+  const vendor = pickedVendor.vendor;
+  const actions: { label: string; action: ManageVendorAction }[] = [
+    { label: getMessage(native ? 'nativeSetKey' : 'manageActionApiKey'), action: 'apiKey' },
+    { label: getMessage('manageActionRefreshModels'), action: 'refreshModels' },
+  ];
+  if (native) {
+    actions.push({ label: getMessage('nativeSetup'), action: 'setup' });
+    if (vendor.usageUrl && native.usage.vendorName !== vendor.name) {
+      actions.push({ label: getMessage('nativeStartUsage'), action: 'usage' });
+    }
+    if (native.usage.vendorName) {
+      actions.push({ label: getMessage('nativeStopUsage', native.usage.vendorName), action: 'stopUsage' });
+    }
+  }
+  actions.push({ label: getMessage('manageActionOpenSettings'), action: 'openSettings' });
+  const pickedAction = await vscode.window.showQuickPick(actions, {
+    placeHolder: getMessage('manageActionPlaceholder', vendor.name),
+    ignoreFocusOut: true,
+  });
   if (!pickedAction) {
     return;
   }
@@ -443,14 +451,13 @@ export async function manageVendorConfiguration(
     return;
   }
 
-  if (pickedAction.action === 'refreshModels') {
-    await refreshCodingPlansModels(configStore, genericProvider, adapter);
-    vscode.window.showInformationMessage(getMessage('modelsRefreshed', 'Coding Plan'));
-    return;
-  }
+  if (pickedAction.action === 'refreshModels') { return refresh(vendor.name); }
+  if (pickedAction.action === 'setup') { return native?.setup(vendor); }
+  if (pickedAction.action === 'usage') { return native?.selectUsage(vendor); }
+  if (pickedAction.action === 'stopUsage') { return native?.usage.select(); }
 
   const apiKey = await vscode.window.showInputBox({
-    prompt: getMessage('inputApiKey', pickedVendor.vendor.name),
+    prompt: getMessage(native ? 'nativeKeyPrompt' : 'inputApiKey', vendor.name),
     placeHolder: getMessage('inputPlaceholder'),
     password: true,
     ignoreFocusOut: true,
@@ -459,9 +466,9 @@ export async function manageVendorConfiguration(
     return;
   }
 
-  await configStore.setApiKey(pickedVendor.vendor.name, apiKey);
-  vscode.window.showInformationMessage(getMessage('apiKeySaved', pickedVendor.vendor.name));
-  await refreshCodingPlansModels(configStore, genericProvider, adapter);
+  await configStore.setApiKey(vendor.name, apiKey);
+  void vscode.window.showInformationMessage(getMessage('apiKeySaved', vendor.name));
+  if (!native) { await refresh(vendor.name, true); }
 }
 
 /**
@@ -520,7 +527,32 @@ export async function copyModelAsChatLanguageModel(configStore: ConfigStore): Pr
   }
 }
 
-export async function activate(context: vscode.ExtensionContext): Promise<void> {
+function watchModeChanges(context: vscode.ExtensionContext, store: ConfigStore, native: boolean): void {
+  let pending = false;
+  let revision = 0;
+  context.subscriptions.push(new vscode.Disposable(() => { revision++; }),
+    vscode.workspace.onDidChangeConfiguration(async (event) => {
+      if (!event.affectsConfiguration(`coding-plans.${NATIVE_ENDPOINT_SETTING_KEY}`)) { return; }
+      if (store.useNativeCustomEndpoint() === native) {
+        pending = false;
+        revision++;
+        return;
+      }
+      if (pending) { return; }
+      pending = true;
+      const current = ++revision;
+      const reload = getMessage('modeReloadNow');
+      const choice = await vscode.window.showInformationMessage(
+        getMessage('modeReloadPrompt', native ? 'Coding Plans' : 'Custom Endpoint'), reload, getMessage('modeReloadLater'),
+      );
+      if (current === revision && choice === reload && store.useNativeCustomEndpoint() !== native) {
+        await vscode.commands.executeCommand('workbench.action.reloadWindow');
+      }
+    }),
+  );
+}
+
+export async function activate(context: vscode.ExtensionContext, recentCommits?: RecentCommitMessagesProvider): Promise<void> {
   await initI18n();
   context.subscriptions.push(logger);
   await logger.configureNativeLogLevel(context.extension.id);
@@ -533,6 +565,26 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     hasOnDidChangeChatModels: typeof vscode.lm?.onDidChangeChatModels === 'function',
   });
 
+  const configStore = new ConfigStore(context);
+  context.subscriptions.push(configStore);
+  await configStore.ready();
+  const native = configStore.useNativeCustomEndpoint();
+  watchModeChanges(context, configStore, native);
+  await vscode.commands.executeCommand('setContext', 'coding-plans.activeMode', native ? 'native' : 'extension');
+  context.subscriptions.push(vscode.commands.registerCommand(COPY_MODEL_AS_CHAT_LANGUAGE_MODELS_COMMAND,
+    () => copyModelAsChatLanguageModel(configStore)));
+  if (native) {
+    const endpoint = new NativeCustomEndpoint(context, configStore);
+    registerVendorCommands(context, configStore, (name) => endpoint.refresh(name), endpoint);
+    return;
+  }
+  activateChatProvider(context, configStore, recentCommits);
+}
+
+function activateChatProvider(
+  context: vscode.ExtensionContext, configStore: ConfigStore, recentCommits?: RecentCommitMessagesProvider,
+): void {
+  registerRecentCommitMessagesProvider(recentCommits);
   context.subscriptions.push(
     vscode.commands.registerCommand('coding-plans.generateCommitMessage', generateCommitMessage),
   );
@@ -555,9 +607,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     );
   }
 
-  const configStore = new ConfigStore(context);
-  context.subscriptions.push(configStore);
-  await configStore.ready();
   const contextUsageState = new ContextUsageState();
   context.subscriptions.push(contextUsageState);
   const terminalIntentStore = new TerminalIntentStore(readTerminalIntentMaxEntries());
@@ -585,6 +634,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   const adapter = new LMChatProviderAdapter(genericProvider, configStore, contextUsageState, terminalIntentStore);
   context.subscriptions.push(adapter);
+  activeAdapter = adapter;
   registerLanguageModelProvider(adapter);
   context.subscriptions.push(
     genericProvider.onDidChangeModels(() => {
@@ -614,12 +664,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   );
   context.subscriptions.push(
     new vscode.Disposable(() => {
+      if (activeAdapter !== adapter) { return; }
+      activeAdapter = undefined;
       languageModelProviderRegistration?.dispose();
       languageModelProviderRegistration = undefined;
     }),
   );
   void withSuppressedProviderModelChangeUiSync(() => genericProvider.initialize())
     .then(async () => {
+      if (activeAdapter !== adapter) { return; }
       logger.info(`${LANGUAGE_MODELS_REFRESH_LOG_PREFIX} generic provider initialization completed`, {
         internalModelCount: genericProvider.getAvailableModels().length,
         internalModelIds: genericProvider.getAvailableModels().map((model) => model.id),
@@ -656,33 +709,27 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       }
     });
 
-  context.subscriptions.push(
-    vscode.commands.registerCommand('coding-plans.manage', async () => {
-      await manageVendorConfiguration(configStore, genericProvider, adapter);
-    }),
-  );
+  registerVendorCommands(context, configStore, (_name, afterKeyChange) => afterKeyChange
+    ? refreshCodingPlansModels(configStore, genericProvider, adapter)
+    : runModelsUpdateCommand(configStore, genericProvider, adapter));
+}
 
+function registerVendorCommands(
+  context: vscode.ExtensionContext, store: ConfigStore, refresh: RefreshVendorModels, native?: NativeCustomEndpoint,
+): void {
   context.subscriptions.push(
-    vscode.commands.registerCommand(COPY_MODEL_AS_CHAT_LANGUAGE_MODELS_COMMAND, async () => {
-      await copyModelAsChatLanguageModel(configStore);
-    }),
-  );
-
-  context.subscriptions.push(
-    vscode.commands.registerCommand(REFRESH_MODELS_COMMAND, async () => {
-      await runModelsUpdateCommand(configStore, genericProvider, adapter);
-    }),
-  );
-
-  context.subscriptions.push(
-    vscode.commands.registerCommand(UPDATE_MODELS_COMMAND, async () => {
-      await runModelsUpdateCommand(configStore, genericProvider, adapter);
-    }),
+    vscode.commands.registerCommand('coding-plans.manage', () => manageVendorConfiguration(store, refresh, native)),
+    vscode.commands.registerCommand(REFRESH_MODELS_COMMAND, () => refresh()),
+    vscode.commands.registerCommand(UPDATE_MODELS_COMMAND, () => refresh()),
   );
 }
 
 export function deactivate(): void {
   logger.info(getMessage('extensionDeactivated'));
+  activeAdapter = undefined;
+  languageModelProviderRegistration?.dispose();
+  languageModelProviderRegistration = undefined;
+  registerRecentCommitMessagesProvider(undefined);
   registerCommitMessageModelSource(undefined);
   providers.forEach((provider) => provider.dispose());
   providers.clear();

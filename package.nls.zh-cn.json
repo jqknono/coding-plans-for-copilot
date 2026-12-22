@@ -7,6 +7,8 @@
   "description": "通过配置的供应商资料接入 AI 模型套餐。",
   "commands.coding-plans.manage.title": "管理编码套餐配置",
   "commands.coding-plans.refreshModels.title": "刷新编码套餐模型列表",
+  "configuration.coding-plans.useNativeCustomEndpoint.description": "实验性功能：所有供应商改用 VS Code 原生 Custom Endpoint 聊天。重载窗口后生效，需单独配置并选择原生模型。模型发现和套餐查询继续使用插件密钥，停用插件的提交消息、上下文用量和终端意图功能。",
+  "commands.coding-plans.setupNativeCustomEndpoint.title": "配置原生 Custom Endpoint 或批量导出模型",
   "commands.coding-plans.updateModels.title": "更新编码套餐 models 列表",
   "commands.coding-plans.copyModelAsChatLanguageModel.title": "拷贝模型为 chatLanguageModels.json",
   "commands.category": "编码套餐",

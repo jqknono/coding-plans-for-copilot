@@ -6,7 +6,7 @@ import {
 } from '../constants';
 import { logger } from '../logging/outputChannelLogger';
 import { resolveModelBudget } from './contextBudget';
-import type { VendorApiStyle } from '../config/configStore';
+import type { VendorApiStyle, VendorAuthType } from '../config/configStore';
 import type { ContextBudgetPolicy, ModelLimits, ModelLimitSource, ResolvedModelBudget } from './contextBudget';
 
 export { MODEL_VERSION_LABEL };
@@ -90,6 +90,29 @@ export interface ChatImageContentPart {
 
 export type ChatContentPart = ChatTextContentPart | ChatImageContentPart;
 export type ChatMessageContent = string | ChatContentPart[];
+
+export function buildRequestInit(
+  apiKey: string,
+  apiStyle: VendorApiStyle,
+  authType?: VendorAuthType,
+  signal?: AbortSignal,
+): RequestInit {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+
+  const effectiveAuthType = authType ?? (apiStyle === 'messages' ? 'x-api-key' : 'bearer');
+  if (effectiveAuthType === 'x-api-key') {
+    headers['x-api-key'] = apiKey;
+  } else {
+    headers.Authorization = `Bearer ${apiKey}`;
+  }
+  if (apiStyle === 'messages') {
+    headers['anthropic-version'] = '2023-06-01';
+  }
+
+  return { headers, ...(signal ? { signal } : {}) };
+}
 
 export function normalizeHttpBaseUrl(value: string | undefined): string | undefined {
   const trimmed = (value || '').trim();
@@ -438,38 +461,6 @@ export const INTERNAL_REASONING_CONTENT_MIME_TYPE = 'application/vnd.coding-plan
 export const INTERNAL_THINKING_METADATA_MIME_TYPE = 'application/vnd.coding-plans.thinking-metadata+json';
 export const NATIVE_USAGE_MIME_TYPE = 'usage';
 
-interface GenericModelListEntry {
-  id?: unknown;
-  model?: unknown;
-  name?: unknown;
-  max_tokens?: unknown;
-  context_length?: unknown;
-  max_input_tokens?: unknown;
-  max_output_tokens?: unknown;
-  input_token_limit?: unknown;
-  output_token_limit?: unknown;
-  tool_calling?: unknown;
-  function_calling?: unknown;
-  image_input?: unknown;
-  vision?: unknown;
-  capabilities?:
-    | {
-        tool_calling?: unknown;
-        function_calling?: unknown;
-        image_input?: unknown;
-        vision?: unknown;
-      }
-    | unknown;
-}
-
-interface ResolvedModelRuntimeSettings {
-  maxTokens: number;
-  maxInputTokens: number;
-  maxOutputTokens: number;
-  toolCalling: boolean | number;
-  imageInput: boolean;
-}
-
 export interface RefreshModelsOptions {
   forceDiscoveryRetry?: boolean;
   discoverFromEndpoint?: boolean;
@@ -548,158 +539,6 @@ export abstract class BaseAIProvider implements vscode.Disposable {
 
   protected async resolveModelConfigs(): Promise<AIModelConfig[]> {
     return this.getPredefinedModels();
-  }
-
-  protected isLikelyChatModel(modelId: string): boolean {
-    const lower = modelId.toLowerCase();
-    return (
-      !lower.includes('embedding') &&
-      !lower.includes('rerank') &&
-      !lower.includes('speech') &&
-      !lower.includes('tts') &&
-      !lower.includes('asr') &&
-      !lower.includes('audio')
-    );
-  }
-
-  protected readModelId(entry: GenericModelListEntry): string | undefined {
-    const candidates = [entry.id, entry.model, entry.name];
-    for (const candidate of candidates) {
-      if (typeof candidate === 'string') {
-        const normalized = candidate.trim();
-        if (normalized.length > 0) {
-          return normalized;
-        }
-      }
-    }
-    return undefined;
-  }
-
-  protected readRuntimeFromGenericModelEntry(entry: GenericModelListEntry): Partial<ResolvedModelRuntimeSettings> {
-    const maxTokens = this.pickPositiveInteger([entry.context_length, entry.max_tokens]);
-    const maxInputTokens = this.pickPositiveInteger([entry.max_input_tokens, entry.input_token_limit]);
-    const maxOutputTokens = this.pickPositiveInteger([entry.max_output_tokens, entry.output_token_limit]);
-    const toolCalling = this.readToolCallingValue(
-      this.readFromCapabilities(entry, 'tool_calling') ??
-        this.readFromCapabilities(entry, 'function_calling') ??
-        entry.tool_calling ??
-        entry.function_calling,
-    );
-    const imageInput = this.readBooleanValue(
-      this.readFromCapabilities(entry, 'image_input') ??
-        this.readFromCapabilities(entry, 'vision') ??
-        entry.image_input ??
-        entry.vision,
-    );
-
-    const runtime: Partial<ResolvedModelRuntimeSettings> = {};
-    if (maxTokens !== undefined) {
-      runtime.maxTokens = maxTokens;
-    }
-    if (maxInputTokens !== undefined) {
-      runtime.maxInputTokens = maxInputTokens;
-    }
-    if (maxOutputTokens !== undefined) {
-      runtime.maxOutputTokens = maxOutputTokens;
-    }
-    if (toolCalling !== undefined) {
-      runtime.toolCalling = toolCalling;
-    }
-    if (imageInput !== undefined) {
-      runtime.imageInput = imageInput;
-    }
-
-    return runtime;
-  }
-
-  protected readFromCapabilities(
-    entry: GenericModelListEntry,
-    key: 'tool_calling' | 'function_calling' | 'image_input' | 'vision',
-  ): unknown {
-    if (!entry.capabilities || typeof entry.capabilities !== 'object') {
-      return undefined;
-    }
-    return (entry.capabilities as Record<string, unknown>)[key];
-  }
-
-  protected readToolCallingValue(value: unknown): boolean | number | undefined {
-    if (typeof value === 'boolean') {
-      return value;
-    }
-
-    if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
-      return value;
-    }
-
-    if (typeof value === 'string') {
-      const normalized = value.trim().toLowerCase();
-      if (normalized === 'true') {
-        return true;
-      }
-      if (normalized === 'false') {
-        return false;
-      }
-      const parsed = Number(normalized);
-      if (Number.isFinite(parsed) && parsed >= 0) {
-        return parsed;
-      }
-    }
-
-    return undefined;
-  }
-
-  protected readBooleanValue(value: unknown): boolean | undefined {
-    if (typeof value === 'boolean') {
-      return value;
-    }
-    if (typeof value === 'number' && Number.isFinite(value)) {
-      return value > 0;
-    }
-    if (typeof value === 'string') {
-      const normalized = value.trim().toLowerCase();
-      if (normalized === 'true') {
-        return true;
-      }
-      if (normalized === 'false') {
-        return false;
-      }
-      const parsed = Number(normalized);
-      if (Number.isFinite(parsed)) {
-        return parsed > 0;
-      }
-    }
-    return undefined;
-  }
-
-  private pickPositiveInteger(values: unknown[]): number | undefined {
-    for (const value of values) {
-      const parsed = this.readPositiveInteger(value);
-      if (parsed !== undefined) {
-        return parsed;
-      }
-    }
-    return undefined;
-  }
-
-  private readPositiveInteger(value: unknown): number | undefined {
-    const parsed = this.readPositiveNumber(value);
-    if (parsed === undefined) {
-      return undefined;
-    }
-    return Math.floor(parsed);
-  }
-
-  private readPositiveNumber(value: unknown): number | undefined {
-    if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
-      return value;
-    }
-    if (typeof value === 'string') {
-      const parsed = Number(value.trim());
-      if (Number.isFinite(parsed) && parsed > 0) {
-        return parsed;
-      }
-    }
-    return undefined;
   }
 
   protected abstract createModel(modelInfo: AIModelConfig): BaseLanguageModel;

@@ -5,10 +5,11 @@ import { resolveModelBudget } from '../providers/contextBudget';
 import { mergeConfiguredModelOverrides, toVendorModelConfigs } from '../providers/genericProviderDiscovery';
 import { normalizeModelsDevCatalog, resolveModelsDevModelConfig } from '../providers/modelsDevCatalog';
 import type { AIModelConfig } from '../providers/baseProvider';
-import { toChatLanguageModelsModelConfig } from '../config/chatLanguageModelsConfig';
+import { isSafeEndpointUrl, toChatLanguageModelsModelConfig, toNativeEndpointModels } from '../config/chatLanguageModelsConfig';
 
 /** 由现有单元测试 runner 在安装 vscode mock 后调用，无需桌面宿主或网络。 */
 export function runContextConfigTests(): void {
+  testNativeEndpointExport();
   runManifestValidationTests();
   const budget = { inputTokens: 180000, outputTokens: 12000, presets: [64000, 128000] };
   const catalog = normalizeModelsDevCatalog({
@@ -261,6 +262,46 @@ export async function runContextConfigStoreTests(): Promise<void> {
   assert.deepEqual(warnings, []);
 }
 
+function testNativeEndpointExport(): void {
+  const vendor = { ...contextConfigTestVendor, defaultApiStyle: 'responses' as const,
+    usageUrl: 'https://example.test/usage', apiKey: 'never-export', strictMode: true };
+  const models: VendorConfig['models'] = [
+    { name: 'org/Chat', apiStyle: 'chat-completions', streaming: false, capabilities: { tools: false, vision: true } },
+    { name: 'Hidden', enabled: false },
+    { name: 'Responses', editTools: ['apply-patch'], supportsReasoningEffort: ['low'], reasoningEffortFormat: 'responses',
+      contextWindow: 60000, contextBudget: { inputTokens: 40000, outputTokens: 8000 }, zeroDataRetentionEnabled: false },
+    { name: 'Messages', apiStyle: 'messages', capabilities: { thinking: false }, price: { inputCost: 1 } },
+  ];
+  const before = structuredClone(models);
+  const json = JSON.stringify(toNativeEndpointModels(vendor, models));
+  const output = JSON.parse(json);
+  assert.deepEqual(output.map((model: { id: string }) => model.id), ['org/Chat', 'Responses', 'Messages']);
+  assert.deepEqual(output.map((model: { apiType: string }) => model.apiType), ['chat-completions', 'responses', 'messages']);
+  assert.equal(output[0].url, vendor.baseUrl);
+  assert.equal(output[0].toolCalling, false);
+  assert.equal(output[0].vision, true);
+  assert.equal(output[0].streaming, false);
+  assert.equal(output[0].zeroDataRetentionEnabled, undefined);
+  assert.equal(output[0].editTools, undefined);
+  assert.equal(output[0].supportsReasoningEffort, undefined);
+  assert.equal(output[1].contextWindow, 48000);
+  assert.equal(output[1].maxOutputTokens, 8000);
+  assert.equal(output[1].zeroDataRetentionEnabled, false);
+  assert.deepEqual(output[1].editTools, ['apply-patch']);
+  assert.deepEqual(output[1].supportsReasoningEffort, ['low']);
+  assert.equal(output[2].thinking, false);
+  assert.doesNotMatch(json, /never-export|apiKey|usageUrl|requestHeaders|price|strictMode|contextBudget/);
+  assert.deepEqual(models, before);
+  assert.deepEqual(toNativeEndpointModels(vendor, [models[1]]), []);
+  assert.throws(() => toNativeEndpointModels(vendor, [models[0], { name: ' org/chat ' }]));
+  for (const baseUrl of ['file:///tmp/models', 'https://user:secret@host/v1', 'https://host?key=secret',
+    'https://host/v1#secret', 'https://host/secret/token', 'https://host/${apiKey}', 'https://host/%3ftoken', 'invalid']) {
+    assert.equal(isSafeEndpointUrl(baseUrl), false);
+    assert.throws(() => toNativeEndpointModels({ ...vendor, baseUrl }, models));
+    assert.throws(() => toChatLanguageModelsModelConfig({ ...vendor, baseUrl }, models[0]));
+  }
+}
+
 /** manifest 的全部合法字段与 validator 使用同一当前契约。 */
 export function runManifestValidationTests(): void {
   const { validateRootConfiguration, validateVendorConfiguration, isValidModelConfig, isVendorApiStyle,
@@ -269,6 +310,28 @@ export function runManifestValidationTests(): void {
     properties?: Record<string, Schema>; items?: Schema };
   const manifest = require('../../package.json');
   const properties = manifest.contributes.configuration.properties as Record<string, Schema>;
+  const mode = manifest.contributes.configuration.properties['coding-plans.useNativeCustomEndpoint'];
+  assert.equal(mode.default, false);
+  assert.equal(mode.included, false);
+  assert.ok(mode.tags.includes('experimental'));
+  assert.equal(mode.scope, 'application');
+  assert.equal(mode.type, 'boolean');
+  assert.equal(validateRootConfiguration({ useNativeCustomEndpoint: 'true' }).length, 1);
+  assert.deepEqual(validateRootConfiguration({ useNativeCustomEndpoint: true }), []);
+  const extensionOnly = 'coding-plans.activeMode == extension';
+  assert.equal(manifest.contributes.languageModelChatProviders[0].when, extensionOnly);
+  assert.ok(manifest.contributes.menus['scm/title'][0].when.includes(extensionOnly));
+  for (const id of ['generateCommitMessage', 'selectCommitMessageModel', 'terminalIntent.focus', 'terminalIntent.clear', 'setupNativeCustomEndpoint']) {
+    const matches = (entry: { command: string }) => entry.command === `coding-plans.${id}`;
+    const when = id === 'setupNativeCustomEndpoint' ? 'coding-plans.activeMode == native' : extensionOnly;
+    assert.equal(manifest.contributes.commands.find(matches).enablement, when);
+    assert.ok(manifest.contributes.menus.commandPalette.find(matches).when.includes(when));
+  }
+  for (const locale of ['../../package.nls.json', '../../package.nls.zh-cn.json']) {
+    const messages = require(locale);
+    assert.ok(messages[mode.description.slice(1, -1)]);
+    assert.ok(messages['commands.coding-plans.setupNativeCustomEndpoint.title']);
+  }
   const sample = (schema: Schema): unknown => {
     if (schema.enum) { return schema.enum[0]; }
     if (schema.type === 'object') { return Object.fromEntries(Object.entries(schema.properties ?? {}).map(([key, child]) => [key, sample(child)])); }

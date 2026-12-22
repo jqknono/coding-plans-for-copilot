@@ -8,6 +8,7 @@ import {
   DEFAULT_MODEL_CAPABILITIES_TOOLS,
   DEFAULT_MODEL_CAPABILITIES_VISION,
   MAX_CONTEXT_WINDOW_OVERRIDE_SETTING_KEY,
+  NATIVE_ENDPOINT_SETTING_KEY,
   VENDOR_API_KEY_PREFIX,
 } from '../constants';
 import {
@@ -83,6 +84,10 @@ export class ConfigStore implements vscode.Disposable {
   /** 初始化仅校验和报告；设置写入由显式更新方法负责。 */
   async ready(): Promise<void> {
     await this.readyPromise;
+  }
+
+  useNativeCustomEndpoint(): boolean {
+    return vscode.workspace.getConfiguration('coding-plans').get<unknown>(NATIVE_ENDPOINT_SETTING_KEY) === true;
   }
 
   isAutoRefreshModelsEnabled(): boolean {

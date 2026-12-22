@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import {
   BaseAIProvider,
+  buildRequestInit,
   RefreshModelsOptions,
   BaseLanguageModel,
   AIModelConfig,
@@ -13,7 +14,7 @@ import {
   getCompactErrorMessage,
   normalizeHttpBaseUrl,
 } from './baseProvider';
-import { ConfigStore, readStreamTimeouts, VendorApiStyle, VendorAuthType, VendorConfig, VendorModelConfig } from '../config/configStore';
+import { ConfigStore, readStreamTimeouts, VendorApiStyle, VendorConfig, VendorModelConfig } from '../config/configStore';
 import { StreamMonitor } from './streamMonitor';
 import {
   ANTHROPIC_EFFORT_VALUES,
@@ -35,24 +36,16 @@ import {
   THINKING_EFFORT_MODEL_OPTION_KEY,
   THINKING_TYPE_MODEL_OPTION_KEY,
 } from '../constants';
-import { getMessage, isChinese } from '../i18n/i18n';
+import { getMessage } from '../i18n/i18n';
 import { logger } from '../logging/outputChannelLogger';
 import {
-  ModelDiscoveryResult,
   ModelVendorMapping,
   VendorDiscoveryState,
   buildVendorDiscoverySignature,
-  mergeConfiguredModelOverrides,
   shouldSuppressDiscoveryRetry,
-  toVendorModelConfigs,
   toVendorStateKey,
 } from './genericProviderDiscovery';
-import {
-  ModelsDevCatalog,
-  fetchModelsDevCatalog,
-  inferDefaultApiStyleForModel,
-  resolveModelsDevModelConfig,
-} from './modelsDevCatalog';
+import { ModelDiscoveryService } from './modelDiscoveryService';
 import {
   AnthropicStreamEvent,
   AnthropicChatRequest,
@@ -122,11 +115,6 @@ interface GenericChatRequest {
 /** 直接调用 provider 时也在入口补齐快照；模型入口始终传入已解析的预算。 */
 type GenericChatRequestInput = Omit<GenericChatRequest, 'budget' | 'modelSnapshot'> &
   Partial<Pick<GenericChatRequest, 'budget' | 'modelSnapshot'>>;
-
-interface RetryWithV1PromptResult {
-  baseUrl: string;
-  vendor: VendorConfig;
-}
 
 interface RequestTraceContext {
   traceId: string;
@@ -342,14 +330,16 @@ export class GenericAIProvider extends BaseAIProvider {
   private endpointDiscoveryRequested = false;
   private readonly endpointDiscoveryVendors = new Set<string>();
   private modelsSnapshot = '';
-  private modelsDevCatalogPromise: Promise<ModelsDevCatalog | undefined> | undefined;
+  private readonly discovery: ModelDiscoveryService;
 
   constructor(
     context: vscode.ExtensionContext,
     private readonly configStore: ConfigStore,
   ) {
     super(context);
+    this.discovery = new ModelDiscoveryService(configStore);
     this.disposables.push(
+      this.discovery,
       this.configStore.onDidChange(() => {
         void this.refreshModels();
       }),
@@ -558,8 +548,9 @@ export class GenericAIProvider extends BaseAIProvider {
         logger.info('Force refresh bypassed suppressed discovery retry', { vendor: vendor.name });
       }
 
-      const discovered = await this.discoverModelsFromApi(vendor, apiKey);
-      if (discovered.failed) {
+      const discovered = await this.discovery.discoverAndMerge(vendor, apiKey);
+      if (this.discovery.disposed) { return; }
+      if (discovered.kind === 'failed') {
         const fallbackModels =
           previousState && previousState.signature === signature && previousState.cachedModels.length > 0
             ? previousState.cachedModels
@@ -580,8 +571,7 @@ export class GenericAIProvider extends BaseAIProvider {
         continue;
       }
 
-      const currentVendor = await this.getCurrentVendorIfDiscoverySnapshotIsCurrent(vendor, signature);
-      if (!currentVendor) {
+      if (discovered.kind === 'stale') {
         logger.info('Skip stale /models discovery write because vendor config changed during refresh', {
           vendor: vendor.name,
           signature,
@@ -597,15 +587,7 @@ export class GenericAIProvider extends BaseAIProvider {
         continue;
       }
 
-      // When useModelsEndpoint is enabled, discovered model names are the source of truth.
-      // User-authored overrides are preserved while models.dev metadata refreshes automatic fields.
-      const discoveredVendorModels = toVendorModelConfigs(discovered.models);
-      const mergedVendorModels = mergeConfiguredModelOverrides(
-        currentVendor.models,
-        discoveredVendorModels,
-        currentVendor.defaultVision,
-        currentVendor.name,
-      );
+      const { vendor: currentVendor, models: mergedVendorModels } = discovered;
       const resolvedModels = this.buildConfiguredModelsFromVendorModels(
         currentVendor,
         mergedVendorModels,
@@ -614,14 +596,10 @@ export class GenericAIProvider extends BaseAIProvider {
       const discoveredSignature = buildVendorDiscoverySignature({ ...currentVendor, models: mergedVendorModels }, apiKey);
       logger.info('Using /models discovery results for vendor', {
         vendor: vendor.name,
-        discoveredCount: discovered.models.length,
-        normalizedCount: discoveredVendorModels.length,
         mergedCount: mergedVendorModels.length,
       });
       logger.debug(`${LANGUAGE_MODELS_DISCOVERY_LOG_PREFIX} vendor discovery merge details`, {
         vendor: vendor.name,
-        discoveredModels: this.summarizeResolvedModelsForLog(discovered.models),
-        discoveredVendorModels: this.summarizeVendorModelConfigsForLog(discoveredVendorModels),
         mergedVendorModels: this.summarizeVendorModelConfigsForLog(mergedVendorModels),
         resolvedModels: this.summarizeResolvedModelsForLog(resolvedModels),
         discoveredSignature,
@@ -674,20 +652,6 @@ export class GenericAIProvider extends BaseAIProvider {
     } else {
       logger.debug('Coding Plans model change event skipped because model information is unchanged');
     }
-  }
-
-  private async getCurrentVendorIfDiscoverySnapshotIsCurrent(
-    vendor: VendorConfig,
-    signature: string,
-  ): Promise<VendorConfig | undefined> {
-    const currentVendor = this.configStore.getVendor(vendor.name);
-    if (!currentVendor) {
-      return undefined;
-    }
-
-    const currentApiKey = await this.configStore.getApiKey(currentVendor.name);
-    const currentSignature = buildVendorDiscoverySignature(currentVendor, currentApiKey);
-    return currentSignature === signature ? currentVendor : undefined;
   }
 
   public prepareRequestOptions(
@@ -1299,204 +1263,6 @@ export class GenericAIProvider extends BaseAIProvider {
     );
   }
 
-  private async getModelsDevCatalog(): Promise<ModelsDevCatalog | undefined> {
-    if (!this.modelsDevCatalogPromise) {
-      this.modelsDevCatalogPromise = fetchModelsDevCatalog().then((catalog) => {
-        if (!catalog) {
-          this.modelsDevCatalogPromise = undefined;
-        }
-        return catalog;
-      }).catch((error) => {
-        logger.debug(`${LANGUAGE_MODELS_DISCOVERY_LOG_PREFIX} models.dev catalog unavailable`, {
-          error: this.summarizeError(error),
-        });
-        this.modelsDevCatalogPromise = undefined;
-        return undefined;
-      });
-    }
-    return this.modelsDevCatalogPromise;
-  }
-
-  private async discoverModelsFromApi(vendor: VendorConfig, apiKey: string): Promise<ModelDiscoveryResult> {
-    try {
-      const baseUrl = normalizeHttpBaseUrl(vendor.baseUrl);
-      if (!baseUrl) {
-        logger.warn(
-          `${LANGUAGE_MODELS_DISCOVERY_LOG_PREFIX} skip /models discovery because normalized baseUrl is empty`,
-          {
-            vendor: this.summarizeVendorForLog(vendor),
-          },
-        );
-        return { models: [], failed: false };
-      }
-      logger.info(`${LANGUAGE_MODELS_DISCOVERY_LOG_PREFIX} starting /models discovery`, {
-        vendor: vendor.name,
-        baseUrl,
-        defaultApiStyle: vendor.defaultApiStyle,
-        configuredModelCount: vendor.models.length,
-        apiKeyPresent: apiKey.trim().length > 0,
-        apiKeyLength: apiKey.length,
-      });
-
-      const resolved = await this.withOptionalV1Retry(vendor, baseUrl, async (retryBaseUrl) => {
-        const response = await this.fetchJson<any>(`${retryBaseUrl}/models`, {
-          method: 'GET',
-          ...this.buildRequestInit(apiKey, vendor.defaultApiStyle ?? 'chat-completions', vendor.authType),
-        });
-        return { response, baseUrl: retryBaseUrl };
-      });
-      const response = resolved.response;
-      const data = response.data;
-      const entries: any[] = Array.isArray(data?.data)
-        ? data.data
-        : Array.isArray(data?.models)
-          ? data.models
-          : Array.isArray(data)
-            ? data
-            : [];
-      const modelsDevCatalog = entries.length > 0 ? await this.getModelsDevCatalog() : undefined;
-      logger.debug(`${LANGUAGE_MODELS_DISCOVERY_LOG_PREFIX} raw /models response`, {
-        vendor: vendor.name,
-        requestedBaseUrl: baseUrl,
-        resolvedBaseUrl: resolved.baseUrl,
-        status: response.status,
-        modelsDevCatalogAvailable: modelsDevCatalog !== undefined,
-        topLevelType: Array.isArray(data) ? 'array' : typeof data,
-        topLevelKeys:
-          data && typeof data === 'object' && !Array.isArray(data)
-            ? Object.keys(data as Record<string, unknown>).slice(0, 20)
-            : [],
-        entryCount: entries.length,
-        entryPreview: entries.slice(0, 10).map((entry) => this.summarizeRawDiscoveryEntryForLog(entry)),
-      });
-
-      const models: AIModelConfig[] = [];
-      const seen = new Set<string>();
-      let skippedMissingIdCount = 0;
-      let skippedDuplicateCount = 0;
-      let skippedNonChatCount = 0;
-      const skippedPreview: Array<Record<string, unknown>> = [];
-
-      for (const entry of entries) {
-        const modelId = this.readModelId(entry);
-        if (!modelId) {
-          skippedMissingIdCount += 1;
-          if (skippedPreview.length < 10) {
-            skippedPreview.push({
-              reason: 'missing-id',
-              entry: this.summarizeRawDiscoveryEntryForLog(entry),
-            });
-          }
-          continue;
-        }
-        if (seen.has(modelId.toLowerCase())) {
-          skippedDuplicateCount += 1;
-          if (skippedPreview.length < 10) {
-            skippedPreview.push({
-              reason: 'duplicate',
-              modelId,
-            });
-          }
-          continue;
-        }
-        if (!this.isLikelyChatModel(modelId)) {
-          skippedNonChatCount += 1;
-          if (skippedPreview.length < 10) {
-            skippedPreview.push({
-              reason: 'non-chat-model',
-              modelId,
-            });
-          }
-          continue;
-        }
-        seen.add(modelId.toLowerCase());
-
-        try {
-          const modelsDevConfig = resolveModelsDevModelConfig(modelsDevCatalog, modelId);
-          // Leave inherited styles unset so later vendor changes also apply to these models.
-          const inferredApiStyle = vendor.defaultApiStyle === undefined
-            ? modelsDevConfig?.apiStyle ?? inferDefaultApiStyleForModel(modelId)
-            : undefined;
-          const runtime = this.readRuntimeFromGenericModelEntry(entry);
-          const hasRuntimeLimits = runtime.maxTokens !== undefined ||
-            runtime.maxInputTokens !== undefined || runtime.maxOutputTokens !== undefined;
-          const tokenLimits: ModelLimits = {
-            contextWindow: runtime.maxTokens ?? modelsDevConfig?.contextWindow,
-            maxInputTokens: runtime.maxInputTokens ?? modelsDevConfig?.maxInputTokens,
-            maxOutputTokens: runtime.maxOutputTokens ?? modelsDevConfig?.maxOutputTokens,
-            limitSource: hasRuntimeLimits ? 'endpoint' : modelsDevConfig?.limitSource,
-          };
-          const resolvedTokens = resolveModelBudget(tokenLimits);
-          const compositeId = `${vendor.name}/${modelId}`;
-          const modelsDevToolCalling = modelsDevConfig?.capabilities?.tools;
-          const modelsDevVision = modelsDevConfig?.capabilities?.vision;
-          const modelsDevThinking = modelsDevConfig?.capabilities?.thinking;
-          models.push({
-            id: compositeId,
-            vendor: 'coding-plans',
-            family: vendor.name,
-            name: modelId,
-            version: vendor.name,
-            maxTokens: tokenLimits.contextWindow ?? resolvedTokens.effectiveContextWindow,
-            ...tokenLimits,
-            tokenLimits,
-            capabilities: {
-              toolCalling: modelsDevToolCalling ?? runtime.toolCalling ?? DEFAULT_MODEL_TOOLS,
-              imageInput: modelsDevVision ?? runtime.imageInput ?? vendor.defaultVision,
-              ...(typeof modelsDevThinking === 'boolean' ? { thinking: modelsDevThinking } : {}),
-            },
-            apiStyle: inferredApiStyle,
-            inputCost: modelsDevConfig?.price?.inputCost,
-            cacheCost: modelsDevConfig?.price?.cacheCost,
-            outputCost: modelsDevConfig?.price?.outputCost,
-            longContextInputCost: modelsDevConfig?.price?.longContextInputCost,
-            longContextCacheCost: modelsDevConfig?.price?.longContextCacheCost,
-            longContextOutputCost: modelsDevConfig?.price?.longContextOutputCost,
-            modelsDevEnriched: modelsDevConfig !== undefined,
-            description: modelsDevConfig?.description ?? getMessage('genericDynamicModelDescription', vendor.name, modelId),
-          });
-        } catch (error) {
-          logger.warn('Skip discovered model with invalid limits', {
-            vendor: vendor.name,
-            modelId,
-            error: this.summarizeError(error),
-          });
-        }
-      }
-
-      logger.info(`${LANGUAGE_MODELS_DISCOVERY_LOG_PREFIX} completed /models discovery`, {
-        vendor: vendor.name,
-        resolvedBaseUrl: resolved.baseUrl,
-        status: response.status,
-        entryCount: entries.length,
-        acceptedCount: models.length,
-        skippedMissingIdCount,
-        skippedDuplicateCount,
-        skippedNonChatCount,
-      });
-      logger.debug(`${LANGUAGE_MODELS_DISCOVERY_LOG_PREFIX} /models discovery details`, {
-        vendor: vendor.name,
-        models: this.summarizeResolvedModelsForLog(models),
-        skippedPreview,
-      });
-
-      return { models, failed: false };
-    } catch (error) {
-      logger.warn(`Failed to discover models from ${vendor.name}`, {
-        vendor: this.summarizeVendorForLog(vendor),
-        error: this.summarizeError(error),
-      });
-      return {
-        models: [],
-        failed: true,
-        status:
-          typeof (error as { response?: { status?: unknown } })?.response?.status === 'number'
-            ? (error as { response: { status: number } }).response.status
-            : undefined,
-      };
-    }
-  }
-
   private async sendOpenAIChatRequest(
     request: GenericChatRequest,
     vendor: VendorConfig,
@@ -1541,7 +1307,7 @@ export class GenericAIProvider extends BaseAIProvider {
           messages: this.summarizeProviderMessages(providerMessages),
         },
       });
-      const requestInit = this.buildRequestInit(apiKey, 'chat-completions', vendor.authType, request.lifetime?.signal);
+      const requestInit = buildRequestInit(apiKey, 'chat-completions', vendor.authType, request.lifetime?.signal);
       const response = await this.postWithRetry(`${baseUrl}/chat/completions`, payload, requestInit, trace);
       if (this.isSseResponse(response)) {
         return this.buildStreamingChatResponse(
@@ -1685,7 +1451,7 @@ export class GenericAIProvider extends BaseAIProvider {
           input: this.summarizeOpenAIResponsesInput(nextPayload.input),
         },
       });
-      const requestInit = this.buildRequestInit(apiKey, 'responses', vendor.authType, request.lifetime?.signal);
+      const requestInit = buildRequestInit(apiKey, 'responses', vendor.authType, request.lifetime?.signal);
       const response = await this.postWithRetry(`${baseUrl}/responses`, nextPayload, requestInit, trace);
       if (this.isSseResponse(response)) {
         return this.buildStreamingChatResponse(
@@ -1869,7 +1635,7 @@ export class GenericAIProvider extends BaseAIProvider {
           messageCount: payload.messages.length,
         },
       });
-      const requestInit = this.buildRequestInit(apiKey, 'messages', vendor.authType, request.lifetime?.signal);
+      const requestInit = buildRequestInit(apiKey, 'messages', vendor.authType, request.lifetime?.signal);
       const response = await this.postWithRetry(`${baseUrl}/messages`, payload, requestInit, trace);
       if (this.isSseResponse(response)) {
         return this.buildStreamingChatResponse(
@@ -2185,170 +1951,6 @@ export class GenericAIProvider extends BaseAIProvider {
 
   private resolveOutputBuffer(request: GenericChatRequest): number {
     return request.budget.outputTokens;
-  }
-
-  private async withOptionalV1Retry<T>(
-    vendor: VendorConfig,
-    baseUrl: string,
-    execute: (resolvedBaseUrl: string) => Promise<T>,
-    trace?: RequestTraceContext,
-  ): Promise<T> {
-    let currentBaseUrl = baseUrl;
-    let retriedWithV1 = false;
-
-    while (true) {
-      try {
-        logger.debug('Executing upstream request', {
-          ...trace,
-          baseUrl: currentBaseUrl,
-          retriedWithV1,
-        });
-        return await execute(currentBaseUrl);
-      } catch (error: any) {
-        logger.warn('Upstream request failed before optional /v1 retry handling', {
-          ...trace,
-          baseUrl: currentBaseUrl,
-          retriedWithV1,
-          status: error?.response?.status,
-          error: this.summarizeError(error),
-        });
-        if (retriedWithV1 || !this.shouldOfferV1Retry(currentBaseUrl, error)) {
-          throw error;
-        }
-
-        logger.info('Attempting optional /v1 retry flow', {
-          ...trace,
-          baseUrl: currentBaseUrl,
-        });
-        const retryTarget = await this.promptToAppendV1(vendor, currentBaseUrl);
-        if (!retryTarget) {
-          logger.warn('Optional /v1 retry declined or unavailable', {
-            ...trace,
-            baseUrl: currentBaseUrl,
-          });
-          throw error;
-        }
-
-        currentBaseUrl = retryTarget.baseUrl;
-        vendor = retryTarget.vendor;
-        retriedWithV1 = true;
-        logger.info('Optional /v1 retry accepted', {
-          ...trace,
-          nextBaseUrl: currentBaseUrl,
-        });
-      }
-    }
-  }
-
-  private shouldOfferV1Retry(baseUrl: string, error: any): boolean {
-    if (error?.response?.status !== 404) {
-      return false;
-    }
-
-    try {
-      const url = new URL(baseUrl);
-      return this.canAppendV1ToBaseUrl(url);
-    } catch {
-      return false;
-    }
-  }
-
-  private canAppendV1ToBaseUrl(url: URL): boolean {
-    const segments = url.pathname
-      .split('/')
-      .map((segment) => segment.trim().toLowerCase())
-      .filter((segment) => segment.length > 0);
-
-    if (segments.includes('v1')) {
-      return false;
-    }
-
-    return segments.length === 0 || (segments.length === 1 && segments[0] === 'api');
-  }
-
-  private buildBaseUrlWithV1(baseUrl: string): string {
-    const url = new URL(baseUrl);
-    const pathname = url.pathname.replace(/\/$/, '');
-    url.pathname = pathname + '/v1';
-    return url.toString().replace(/\/$/, '');
-  }
-
-  private async promptToAppendV1(vendor: VendorConfig, baseUrl: string): Promise<RetryWithV1PromptResult | undefined> {
-    let url: URL;
-    try {
-      url = new URL(baseUrl);
-    } catch {
-      return undefined;
-    }
-
-    if (!this.canAppendV1ToBaseUrl(url)) {
-      return undefined;
-    }
-
-    const nextBaseUrl = this.buildBaseUrlWithV1(baseUrl);
-    const action = this.getRetryWithV1ActionLabel();
-    const picked = await vscode.window.showWarningMessage(
-      this.getRetryWithV1PromptText(vendor.name, nextBaseUrl),
-      action,
-    );
-
-    if (picked !== action) {
-      return undefined;
-    }
-
-    await this.configStore.updateVendorBaseUrl(vendor.name, nextBaseUrl);
-    return {
-      baseUrl: nextBaseUrl,
-      vendor: {
-        ...vendor,
-        baseUrl: nextBaseUrl,
-      },
-    };
-  }
-
-  private getRetryWithV1PromptText(vendorName: string, nextBaseUrl: string): string {
-    const message = getMessage('retryWithV1Prompt', vendorName, nextBaseUrl);
-    if (message !== 'retryWithV1Prompt') {
-      return message;
-    }
-
-    if (isChinese()) {
-      return `${vendorName} 请求返回 404，当前 baseUrl 可能缺少 /v1。是否改为 ${nextBaseUrl} 并立即重试？`;
-    }
-
-    return `${vendorName} returned 404. The current baseUrl may be missing /v1. Update it to ${nextBaseUrl} and retry now?`;
-  }
-
-  private getRetryWithV1ActionLabel(): string {
-    const action = getMessage('retryWithV1Action');
-    if (action !== 'retryWithV1Action') {
-      return action;
-    }
-
-    return isChinese() ? '添加 /v1 并重试' : 'Add /v1 and retry';
-  }
-
-  private buildRequestInit(
-    apiKey: string,
-    apiStyle: VendorApiStyle,
-    authType?: VendorAuthType,
-    signal?: AbortSignal,
-  ): RequestInit {
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-    };
-
-    const effectiveAuthType = authType ?? (apiStyle === 'messages' ? 'x-api-key' : 'bearer');
-    if (effectiveAuthType === 'x-api-key') {
-      headers['x-api-key'] = apiKey;
-    } else {
-      headers.Authorization = `Bearer ${apiKey}`;
-    }
-    if (apiStyle === 'messages') {
-      headers['anthropic-version'] = '2023-06-01';
-    }
-
-    return { headers, ...(signal ? { signal } : {}) };
   }
 
   private isRequestValidationFailure(error: any): boolean {
@@ -3152,19 +2754,6 @@ export class GenericAIProvider extends BaseAIProvider {
     };
   }
 
-  private summarizeRawDiscoveryEntryForLog(entry: unknown): Record<string, unknown> {
-    const raw = entry && typeof entry === 'object' ? (entry as Record<string, unknown>) : undefined;
-    const genericEntry = raw as any;
-    const runtime = genericEntry ? this.readRuntimeFromGenericModelEntry(genericEntry) : undefined;
-    return {
-      id: genericEntry ? this.readModelId(genericEntry) : undefined,
-      keys: raw ? Object.keys(raw).slice(0, 20) : [],
-      runtime,
-      name: typeof raw?.name === 'string' ? raw.name : undefined,
-      model: typeof raw?.model === 'string' ? raw.model : undefined,
-    };
-  }
-
   private async *readSseEvents<T extends object>(response: Response, lifetime?: RequestLifetime): AsyncIterable<ParsedSseEvent<T>> {
     if (!response.body) {
       return;
@@ -3358,12 +2947,6 @@ export class GenericAIProvider extends BaseAIProvider {
 
   private isAbortError(error: any): boolean {
     return !!error && typeof error === 'object' && error.name === 'AbortError';
-  }
-
-  private async fetchJson<T>(url: string, init: RequestInit): Promise<{ data: T; status: number }> {
-    const response = await this.fetchResponse(url, init);
-    const data = await this.readResponseData(response);
-    return { data: data as T, status: response.status };
   }
 
   private async fetchResponse(url: string, init: RequestInit): Promise<Response> {

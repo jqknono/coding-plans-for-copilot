@@ -1,4 +1,5 @@
 import type { VendorApiStyle, VendorConfig, VendorModelConfig } from './configStore';
+import { getMessage } from '../i18n/i18n';
 import { resolveModelBudget } from '../providers/contextBudget';
 
 /**
@@ -42,6 +43,52 @@ export function resolveChatLanguageModelsModelUrl(baseUrl: string): string {
   return normalized.length === 0 ? baseUrl : normalized;
 }
 
+/** Never copy a URL with credentials, variable interpolation, or a token-like path to the clipboard. */
+export function isSafeEndpointUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    const decoded = decodeURIComponent(value);
+    return /^https?:\/\//i.test(value) && !!url.hostname && !url.username && !url.password
+      && !/[\s?#\\]|\$\{/.test(decoded)
+      && !/(?:^|\/)(?:api[-_]?key|token|secret|access[-_]?token)(?:[/:=]|$)|(?:^|\/)(?:sk-|gh[pousr]_|eyJ)|[\w-]{40,}/i.test(decoded);
+  } catch {
+    return false;
+  }
+}
+
+/** Native configuration uses upstream IDs and per-model URLs, not a group discovery URL. */
+export function toNativeEndpointModels(vendor: VendorConfig, models: readonly VendorModelConfig[]): ChatLanguageModelsModelConfig[] {
+  if (!isSafeEndpointUrl(vendor.baseUrl)) {
+    throw new Error(getMessage('nativeUnsafeEndpoint'));
+  }
+  const seen = new Set<string>();
+  return models.filter((model) => model.enabled !== false).map((model) => {
+    const id = model.name.trim();
+    const key = id.toLowerCase();
+    if (!id || seen.has(key) || /\$\{|[\r\n]/.test(id)) {
+      throw new Error(getMessage('nativeInvalidModelId'));
+    }
+    seen.add(key);
+    const budget = resolveModelBudget(model, model.contextBudget);
+    const config: ChatLanguageModelsModelConfig = {
+      id, name: id,
+      apiType: toChatLanguageModelsApiType(model.apiStyle ?? vendor.defaultApiStyle),
+      url: resolveChatLanguageModelsModelUrl(vendor.baseUrl),
+      contextWindow: budget.effectiveContextWindow,
+      maxOutputTokens: budget.outputTokens,
+      toolCalling: model.capabilities?.tools,
+      vision: model.capabilities?.vision,
+      thinking: model.capabilities?.thinking,
+      streaming: model.streaming,
+      editTools: model.editTools?.slice(),
+      supportsReasoningEffort: model.supportsReasoningEffort?.slice(),
+      reasoningEffortFormat: model.reasoningEffortFormat,
+      zeroDataRetentionEnabled: model.zeroDataRetentionEnabled,
+    };
+    return config;
+  });
+}
+
 function toChatLanguageModelsReasoningEffortFormat(
   apiType: 'chat-completions' | 'responses' | 'messages',
 ): 'chat-completions' | 'responses' | 'messages' {
@@ -57,6 +104,9 @@ export function toChatLanguageModelsModelConfig(
   vendor: VendorConfig,
   model: VendorModelConfig,
 ): ChatLanguageModelsModelConfig {
+  if (!isSafeEndpointUrl(vendor.baseUrl)) {
+    throw new Error(getMessage('nativeUnsafeEndpoint'));
+  }
   const apiType = toChatLanguageModelsApiType(model.apiStyle ?? vendor.defaultApiStyle);
   const budget = resolveModelBudget(model, model.contextBudget);
   const config: ChatLanguageModelsModelConfig = {

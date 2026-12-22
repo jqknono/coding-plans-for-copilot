@@ -127,6 +127,7 @@ const vendorRule = object({
 const rootRule = object({
   logLevel: enumeration('trace', 'debug', 'info', 'warn', 'error', 'off'),
   locale: enumeration('', 'zh-CN', 'en-US'),
+  useNativeCustomEndpoint: boolean,
   autoRefreshModels: boolean,
   streamFirstTokenTimeout: integer(0),
   streamIdleTimeout: integer(0),
