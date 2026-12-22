@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { getMessage } from '../i18n/i18n';
 import { hasLegacyRootConfiguration, normalizeCompatibleModel, normalizeCompatibleVendor } from './configCompatibility';
 import { mergeConfiguredModelOverrides } from '../providers/genericProviderDiscovery';
+import { defaultToolArgumentLimits } from '../providers/toolArgumentStream';
 import {
   AUTO_REFRESH_MODELS_SETTING_KEY,
   DEFAULT_AUTO_REFRESH_MODELS,
@@ -37,6 +38,23 @@ export type {
   VendorConfig,
   VendorValidationError,
 } from './configValidation';
+
+export function readStreamToolSettings() {
+  const config = vscode.workspace.getConfiguration('coding-plans');
+  const limit = (key: string, fallback: number, minimum: number) => {
+    const value = config.get<unknown>(key);
+    return typeof value === 'number' && Number.isSafeInteger(value) && value >= minimum ? value : fallback;
+  };
+  return {
+    limits: {
+      whitespace: limit('streamToolWhitespaceLimit', defaultToolArgumentLimits.whitespace, 1),
+      repetition: limit('streamToolRepetitionLimit', defaultToolArgumentLimits.repetition, 4096),
+      repetitionDeltas: limit('streamToolRepetitionDeltas', defaultToolArgumentLimits.repetitionDeltas, 1),
+      largeWarning: limit('streamToolLargeArgumentWarning', defaultToolArgumentLimits.largeWarning, 0),
+    },
+    retryOnce: config.get<unknown>('streamToolRecovery', 'retryOnce') === 'retryOnce',
+  };
+}
 
 export function readStreamTimeouts() {
   const config = vscode.workspace.getConfiguration('coding-plans');

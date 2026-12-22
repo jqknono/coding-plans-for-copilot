@@ -19,7 +19,6 @@ export class StreamMonitor {
   private lastSseEventAt?: number;
   private thinkingDeltaCount = 0;
   private textDeltaCount = 0;
-  private toolArgumentDeltaCount = 0;
   private receivedBytes = 0;
   responseCompleted = false;
 
@@ -49,12 +48,12 @@ export class StreamMonitor {
   }
 
   record(update: StreamDelta): void {
-    if (!update.textDelta && !update.reasoningDelta && !update.toolArgumentDeltas) {
+    const toolProgress = this.toolArguments.takeProgress();
+    if (!update.textDelta && !update.reasoningDelta && !toolProgress) {
       return;
     }
     if (update.textDelta) { this.textDeltaCount++; }
     if (update.reasoningDelta) { this.thinkingDeltaCount++; }
-    this.toolArgumentDeltaCount += update.toolArgumentDeltas ?? 0;
     this.lastAt = Date.now();
     if (this.firstAt === undefined) {
       this.firstAt = this.lastAt;
@@ -72,10 +71,11 @@ export class StreamMonitor {
       lastNetworkDataAt: timestamp(this.lastNetworkDataAt),
       lastSseEventAt: timestamp(this.lastSseEventAt),
       lastEffectiveEventAt: timestamp(this.lastAt),
+      lastToolArgumentProgressAt: timestamp(this.toolArguments.lastProgressAt),
       receivedBytes: this.receivedBytes,
       thinkingDeltaCount: this.thinkingDeltaCount,
       textDeltaCount: this.textDeltaCount,
-      toolArgumentDeltaCount: this.toolArgumentDeltaCount,
+      toolArgumentDeltaCount: this.toolArguments.deltaCount,
       toolArguments: this.toolArguments.snapshot(),
       responseCompleted: this.responseCompleted,
     };

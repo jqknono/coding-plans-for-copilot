@@ -50,7 +50,7 @@ flowchart LR
 
 ### 工具参数流保护
 
-`src/test/toolArgumentStream.test.ts` 在 `npm run test:unit` 中运行。覆盖跨帧空白、重复片段、长代码与转义、交错调用、别名合并、最终参数修正和格式差异。三种协议的模拟 SSE 在异常时不发送结束事件，验证请求和 reader 被主动取消、没有工具提交或重试、后续请求仍使用流式，且诊断不含参数正文。
+`src/test/toolArgumentStream.test.ts` 在 `npm run test:unit` 中运行。覆盖三协议跨帧空白、重复片段、长代码与转义、交错调用、别名合并和最终参数修正。模拟 SSE 验证异常请求释放 reader、不提交工具，纯思考后可受控重试一次；已有正文、非空白循环、取消或 `stop` 策略不重试，恢复遇到空响应或 HTTP 错误不叠加重试。检查最终参数确认和诊断脱敏。`src/test/runTest.ts` 用模拟时钟区分网络数据、JSON 字符串内空格和外部空白填充。
 
 ### 思考内容显示集成验证
 

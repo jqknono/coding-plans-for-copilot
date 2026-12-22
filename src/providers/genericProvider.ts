@@ -14,7 +14,7 @@ import {
   getCompactErrorMessage,
   normalizeHttpBaseUrl,
 } from './baseProvider';
-import { ConfigStore, readStreamTimeouts, VendorApiStyle, VendorConfig, VendorModelConfig } from '../config/configStore';
+import { ConfigStore, readStreamTimeouts, readStreamToolSettings, VendorApiStyle, VendorConfig, VendorModelConfig } from '../config/configStore';
 import { StreamMonitor } from './streamMonitor';
 import { ToolArgumentLoopError, ToolArgumentMonitor } from './toolArgumentStream';
 import {
@@ -89,6 +89,7 @@ import type { ModelLimits, ResolvedModelBudget } from './contextBudget';
 interface RequestLifetime {
   signal: AbortSignal;
   streaming: boolean;
+  retryToolWhitespace?: boolean;
   monitor?: StreamMonitor;
   localError?: vscode.LanguageModelError;
   abort(error: vscode.LanguageModelError): void;
@@ -105,6 +106,7 @@ interface CapturedRequestContext {
 
 interface GenericChatRequest {
   modelId: string;
+  recoveryOf?: string;
   messages: vscode.LanguageModelChatMessage[];
   options?: vscode.LanguageModelChatRequestOptions;
   capabilities: vscode.LanguageModelChatCapabilities;
@@ -120,6 +122,7 @@ type GenericChatRequestInput = Omit<GenericChatRequest, 'budget' | 'modelSnapsho
 
 interface RequestTraceContext {
   traceId: string;
+  recoveryOf?: string;
   vendorName: string;
   modelId: string;
   modelName: string;
@@ -177,9 +180,13 @@ interface StreamingCompletionResult {
   streamedReasoning?: boolean;
 }
 
-/** Local stream stops are terminal for this turn. Upstream errors keep their own policy. */
+/** Upstream errors never enter the local tool recovery path. */
 export class StreamTimeoutError extends vscode.LanguageModelError {}
-export class RepeatingToolArgumentsError extends vscode.LanguageModelError {}
+export class RepeatingToolArgumentsError extends vscode.LanguageModelError {
+  constructor(message: string, readonly retryWhitespace = false) { super(message); }
+}
+
+export class IncompleteToolArgumentsError extends vscode.LanguageModelError {}
 
 export class RequestValidationError extends vscode.LanguageModelError {
   constructor(message: string, readonly toolSchema: boolean) {
@@ -295,6 +302,7 @@ export class GenericLanguageModel extends BaseLanguageModel {
     messages: vscode.LanguageModelChatMessage[],
     options?: vscode.LanguageModelChatRequestOptions,
     token?: vscode.CancellationToken,
+    recoveryOf?: string,
   ): Promise<vscode.LanguageModelChatResponse> {
     if (token?.isCancellationRequested) {
       throw new vscode.LanguageModelError(getMessage('requestCancelled'));
@@ -304,6 +312,7 @@ export class GenericLanguageModel extends BaseLanguageModel {
     const budget = resolveRequestBudget(this.contextBudget, preparedOptions.modelOptions?.contextSize);
     const request: GenericChatRequest = {
       modelId: this.id,
+      recoveryOf,
       messages,
       options: preparedOptions,
       capabilities: this.capabilities,
@@ -717,6 +726,7 @@ export class GenericAIProvider extends BaseAIProvider {
     const traceId = this.generateTraceId('lmreq');
     const trace: RequestTraceContext = {
       traceId,
+      recoveryOf: request.recoveryOf,
       vendorName: mapping.vendor.name,
       modelId: request.modelId,
       modelName: mapping.modelName,
@@ -769,9 +779,13 @@ export class GenericAIProvider extends BaseAIProvider {
       });
 
       if (this.isStreamingAllowed(request)) {
+        const toolSettings = readStreamToolSettings();
+        lifetime.retryToolWhitespace = toolSettings.retryOnce && !request.recoveryOf;
         const toolArguments = new ToolArgumentMonitor((issue, stats) => {
-          logger.warn('Language model streaming tool argument diagnostic', { ...trace, issue, ...stats });
-        });
+          logger.warn('Language model streaming tool argument diagnostic', {
+            ...trace, issue, limits: toolSettings.limits, ...stats,
+          });
+        }, toolSettings.limits);
         lifetime.monitor = new StreamMonitor(readStreamTimeouts(), (key, seconds) => {
           if (controller.signal.aborted) { return; }
           logger.warn('Language model streaming request timed out', {
@@ -1489,6 +1503,11 @@ export class GenericAIProvider extends BaseAIProvider {
                 break;
               }
             }
+            for (const toolCall of state.toolCalls.values()) {
+              if (!toolCall.arguments.canSubmit()) {
+                throw new IncompleteToolArgumentsError(getMessage('incompleteToolArguments'));
+              }
+            }
             const finalized = finalizeOpenAIResponsesStreamState(state, () => this.generateToolCallId());
             restoreResponsesToolArguments(finalized.toolCalls, strictDefinitions);
             this.logUpstreamResponseSummary('responses', vendor, modelName, {
@@ -1831,7 +1850,7 @@ export class GenericAIProvider extends BaseAIProvider {
     requestInit: RequestInit,
     trace?: RequestTraceContext,
   ): Promise<Response> {
-    const maxRetries = 2;
+    const maxRetries = trace?.recoveryOf ? 0 : 2;
     let attempt = 0;
 
     while (true) {
@@ -2638,7 +2657,8 @@ export class GenericAIProvider extends BaseAIProvider {
       } catch (error) {
         if (error instanceof ToolArgumentLoopError) {
           const key = error.reason === 'whitespace' ? 'toolArgumentWhitespaceLoop' : 'toolArgumentRepetitionLoop';
-          request.lifetime?.abort(new RepeatingToolArgumentsError(getMessage(key)));
+          const retryWhitespace = error.reason === 'whitespace' && request.lifetime?.retryToolWhitespace === true;
+          request.lifetime?.abort(new RepeatingToolArgumentsError(getMessage(key), retryWhitespace));
         }
         const providerError = request.lifetime?.signal.aborted
           ? request.lifetime.localError ?? new vscode.LanguageModelError(getMessage('requestCancelled'))

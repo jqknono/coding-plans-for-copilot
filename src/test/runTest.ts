@@ -9463,6 +9463,33 @@ async function runStreamTimeoutTests(
     assert.equal(timeout()?.responseCompleted, false);
     assert.doesNotMatch(JSON.stringify(logs), /private thinking|private argument|正文/);
 
+    const padding = await start({ streamIdleTimeout: 3 });
+    await push({ type: 'response.function_call_arguments.delta', item_id: 'call', name: 'edit', delta: '{"x":"' });
+    mock.timers.tick(1500);
+    await push({ type: 'response.function_call_arguments.delta', item_id: 'call', delta: '   ' });
+    mock.timers.tick(1500);
+    await push({ type: 'response.function_call_arguments.delta', item_id: 'call', delta: '"}' });
+    const lastArgumentProgress = new Date().toISOString();
+    for (let i = 0; i < 2; i++) {
+      mock.timers.tick(1200);
+      await push({ type: 'response.function_call_arguments.delta', item_id: 'call', delta: ' \t' });
+    }
+    const lastPadding = new Date().toISOString();
+    mock.timers.tick(600);
+    await padding.result;
+    assert.equal(timeout()?.timeout, 'streamIdleTimeout');
+    assert.equal(timeout()?.lastEffectiveEventAt, lastArgumentProgress);
+    assert.equal(timeout()?.lastToolArgumentProgressAt, lastArgumentProgress);
+    assert.equal(timeout()?.lastNetworkDataAt, lastPadding);
+    assert.equal(timeout()?.toolArgumentDeltaCount, 5);
+
+    const paddingFirst = await start({ streamFirstTokenTimeout: 1 });
+    await push({ type: 'response.function_call_arguments.delta', item_id: 'call', delta: '\t  ' });
+    mock.timers.tick(1000);
+    await paddingFirst.result;
+    assert.equal(timeout()?.timeout, 'streamFirstTokenTimeout');
+    assert.equal(timeout()?.firstTokenMs, null);
+
     const active = await start({ streamTotalTimeout: 600 });
     for (let seconds = 60; seconds <= 1200; seconds += 60) {
       mock.timers.tick(60000);
@@ -9712,7 +9739,11 @@ async function runLMChatProviderAdapterContextEndToEndTests(
     } finally { timed.dispose(); untimed.dispose(); }
 
     const toolStreams = require('./toolArgumentStream.test') as typeof import('./toolArgumentStream.test');
-    await toolStreams.runToolArgumentStreamTests(createHarness);
+    const savedToolSettings = activeState.settings;
+    try {
+      activeState.settings = {};
+      await toolStreams.runToolArgumentStreamTests(createHarness, activeState.settings);
+    } finally { activeState.settings = savedToolSettings; }
 
     for (const apiStyle of ['chat-completions', 'responses', 'messages'] as const) {
       const harness = await createHarness(apiStyle);

@@ -1,9 +1,9 @@
 import * as vscode from 'vscode';
 import { ContextUsageState, LastContextUsageSnapshot } from '../contextUsageState';
 import { TerminalIntentStore } from '../terminalIntent/store';
-import { BaseAIProvider, BaseLanguageModel, getCompactErrorMessage } from './baseProvider';
+import { BaseAIProvider, BaseLanguageModel, getCompactErrorMessage, INTERNAL_REASONING_CONTENT_MIME_TYPE } from './baseProvider';
 import { ConfigStore } from '../config/configStore';
-import { isEmptyModelResponseError, RepeatingToolArgumentsError, RequestValidationError, StreamTimeoutError } from './genericProvider';
+import { IncompleteToolArgumentsError, isEmptyModelResponseError, RepeatingToolArgumentsError, RequestValidationError, StreamTimeoutError } from './genericProvider';
 import {
   ANTHROPIC_EFFORT_VALUES,
   CHAT_THINKING_EFFORT_VALUES,
@@ -509,12 +509,15 @@ export class LMChatProviderAdapter implements vscode.LanguageModelChatProvider, 
       thinking: this.summarizeForwardedThinkingOptions(forwardedOptions.modelOptions),
     });
 
+    let recoveryOf: string | undefined;
     try {
       for (let attempt = 0; ; attempt += 1) {
+        if (token.isCancellationRequested) { return; }
         const response = await targetModel.sendRequest(
           messages.map((message) => this.toChatMessage(message)),
           forwardedOptions,
           token,
+          recoveryOf,
         );
         const responseTraceId = (response as unknown as Record<string, unknown>)[RESPONSE_TRACE_ID_FIELD];
         if (typeof responseTraceId === 'string' && responseTraceId.trim().length > 0) {
@@ -530,6 +533,7 @@ export class LMChatProviderAdapter implements vscode.LanguageModelChatProvider, 
         });
         let reportedPartCount = 0;
         let thinkingPartCount = 0;
+        let onlyPlainThinking = true;
         try {
           for await (const part of response.stream as AsyncIterable<vscode.LanguageModelResponsePart>) {
             const summarizedPart = this.summarizeResponsePart(part);
@@ -543,26 +547,32 @@ export class LMChatProviderAdapter implements vscode.LanguageModelChatProvider, 
             if (summarizedPart.type === 'thinking') {
               thinkingPartCount += 1;
             }
+            if (!this.isPlainThinking(part)) { onlyPlainThinking = false; }
             progress.report(part as vscode.LanguageModelResponsePart);
             this.captureTerminalIntent(part);
             reportedPartCount += 1;
           }
         } catch (error) {
-          const shouldRetry =
+          const retryWhitespace = error instanceof RepeatingToolArgumentsError && error.retryWhitespace &&
+            attempt === 0 && onlyPlainThinking && !token.isCancellationRequested;
+          const shouldRetry = retryWhitespace || (!recoveryOf &&
             reportedPartCount === 0 &&
             isEmptyModelResponseError(error) &&
             attempt < MAX_EMPTY_MODEL_RESPONSE_RETRIES &&
-            !token.isCancellationRequested;
+            !token.isCancellationRequested);
           logger.warn('Adapter response stream failed', {
             traceId,
             provider: vendor,
             modelId: model.id,
             attempt: attempt + 1,
             reportedPartCount,
+            thinkingPartCount,
+            retryWhitespace,
             shouldRetry,
             error: this.summarizeError(error),
           });
           if (shouldRetry) {
+            if (retryWhitespace) { recoveryOf = traceId; }
             continue;
           }
           throw error;
@@ -590,6 +600,10 @@ export class LMChatProviderAdapter implements vscode.LanguageModelChatProvider, 
       });
       if (error instanceof RepeatingToolArgumentsError && !token.isCancellationRequested) {
         // Return text rather than a retryable host error. No partial tool calls are delivered.
+        progress.report(new vscode.LanguageModelTextPart(error.message));
+        return;
+      }
+      if (error instanceof IncompleteToolArgumentsError && !token.isCancellationRequested) {
         progress.report(new vscode.LanguageModelTextPart(error.message));
         return;
       }
@@ -843,6 +857,15 @@ export class LMChatProviderAdapter implements vscode.LanguageModelChatProvider, 
     return {
       type: unknownPart.constructor?.name ?? typeof part,
     };
+  }
+
+  private isPlainThinking(part: unknown): boolean {
+    if (part instanceof vscode.LanguageModelDataPart) {
+      return part.mimeType === INTERNAL_REASONING_CONTENT_MIME_TYPE;
+    }
+    const ctor = (vscode as unknown as { LanguageModelThinkingPart?: new (...args: unknown[]) => { metadata?: unknown } })
+      .LanguageModelThinkingPart;
+    return !!ctor && part instanceof ctor && part.metadata === undefined;
   }
 
   private isThinkingResponsePart(part: unknown): boolean {

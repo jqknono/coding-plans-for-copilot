@@ -2,7 +2,7 @@
     "name": "coding-plans-for-copilot",
     "displayName": "%displayName%",
     "description": "%description%",
-    "version": "0.21.9",
+    "version": "0.21.10",
     "publisher": "techfetch-dev",
     "activationEvents": [
         "onStartupFinished"
@@ -350,6 +350,41 @@
                     "default": 180,
                     "description": "%configuration.coding-plans.streamWarningTimeout.description%",
                     "order": 9.5
+                },
+                "coding-plans.streamToolWhitespaceLimit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "default": 4096,
+                    "description": "%configuration.coding-plans.streamToolWhitespaceLimit.description%",
+                    "order": 9.6
+                },
+                "coding-plans.streamToolRepetitionLimit": {
+                    "type": "integer",
+                    "minimum": 4096,
+                    "default": 32768,
+                    "description": "%configuration.coding-plans.streamToolRepetitionLimit.description%",
+                    "order": 9.61
+                },
+                "coding-plans.streamToolRepetitionDeltas": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "default": 64,
+                    "description": "%configuration.coding-plans.streamToolRepetitionDeltas.description%",
+                    "order": 9.62
+                },
+                "coding-plans.streamToolLargeArgumentWarning": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "default": 65536,
+                    "description": "%configuration.coding-plans.streamToolLargeArgumentWarning.description%",
+                    "order": 9.63
+                },
+                "coding-plans.streamToolRecovery": {
+                    "type": "string",
+                    "enum": ["retryOnce", "stop"],
+                    "default": "retryOnce",
+                    "description": "%configuration.coding-plans.streamToolRecovery.description%",
+                    "order": 9.64
                 },
                 "coding-plans.autoRefreshModels": {
                     "type": "boolean",

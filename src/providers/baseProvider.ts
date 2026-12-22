@@ -365,6 +365,7 @@ export abstract class BaseLanguageModel implements vscode.LanguageModelChat {
     messages: vscode.LanguageModelChatMessage[],
     options?: vscode.LanguageModelChatRequestOptions,
     token?: vscode.CancellationToken,
+    recoveryOf?: string,
   ): Promise<vscode.LanguageModelChatResponse>;
 
   /** 在逻辑请求开始时准备一次选项，供后续各次尝试复用。 */

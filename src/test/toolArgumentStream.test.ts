@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import type { VendorApiStyle } from '../config/configStore';
+import { readStreamToolSettings, VendorApiStyle } from '../config/configStore';
 import { logger } from '../logging/outputChannelLogger';
-import { ToolArgumentLoopError, ToolArgumentMonitor } from '../providers/toolArgumentStream';
+import { defaultToolArgumentLimits, ToolArgumentLoopError, ToolArgumentMonitor } from '../providers/toolArgumentStream';
 import {
   applyOpenAIChatStreamChunk, applyOpenAIResponsesStreamEvent, createOpenAIChatStreamState,
   createOpenAIResponsesStreamState, finalizeOpenAIChatStreamState, finalizeOpenAIResponsesStreamState,
@@ -18,6 +18,14 @@ function testBuffers(): void {
   assert.deepEqual(issues, ['whitespace']);
   assert.equal(whitespace.snapshot().effectiveLength, 1);
   assert.equal(whitespace.snapshot().finalLength, null);
+  assert.equal(whitespace.snapshot().jsonState, 'incomplete');
+  assert.ok(whitespace.snapshot().firstAbnormalWhitespaceAt);
+  assert.equal(monitor.deltaCount, 3, 'include the triggering delta');
+  for (const [input, state] of [['', 'empty'], ['{"x":1}', 'complete'], ['{"x":}', 'invalid'], ['{"x":"', 'incomplete']]) {
+    const buffer = new ToolArgumentMonitor().create();
+    buffer.append(input);
+    assert.equal(buffer.snapshot().jsonState, state);
+  }
 
   const valid = monitor.create();
   const code = JSON.stringify({ code: 'quoted "' + ' '.repeat(9000) + 'const a = 1;\n'.repeat(6000) });
@@ -96,6 +104,7 @@ function testFinalArguments(): void {
   const stats = monitor.snapshot()[0];
   assert.equal(stats.comparison, 'exact', 'compare with original deltas, not the previous done');
   assert.equal(stats.deltaCount, 2);
+  assert.equal(stats.toolName, 'example');
   assert.equal(stats.accumulatedLength, original.length);
   assert.equal(stats.doneLength, original.length);
   assert.equal(stats.finalLength, original.length);
@@ -122,7 +131,8 @@ function testFinalArguments(): void {
 }
 
 interface Harness {
-  send(): Promise<string[]>;
+  send(options?: Record<string, unknown>, token?: import('vscode').CancellationToken): Promise<string[]>;
+  keyReads(): number;
   toolInputs: unknown[];
   dispose(): void;
 }
@@ -151,7 +161,99 @@ function loopEvents(style: VendorApiStyle): unknown[] {
   ];
 }
 
-export async function runToolArgumentStreamTests(createHarness: (style: VendorApiStyle, streaming: boolean) => Promise<Harness>): Promise<void> {
+type CreateHarness = (style: VendorApiStyle, streaming: boolean) => Promise<Harness>;
+
+async function testRecovery(createHarness: CreateHarness, settings: Record<string, unknown>): Promise<void> {
+  assert.deepEqual(readStreamToolSettings(), { limits: defaultToolArgumentLimits, retryOnce: true });
+  Object.assign(settings, { streamToolWhitespaceLimit: 0, streamToolRepetitionLimit: 4095,
+    streamToolRepetitionDeltas: -1, streamToolLargeArgumentWarning: 1.5, streamToolRecovery: 'invalid' });
+  assert.deepEqual(readStreamToolSettings().limits, defaultToolArgumentLimits);
+  assert.equal(readStreamToolSettings().retryOnce, false);
+  Object.assign(settings, { streamToolWhitespaceLimit: 8, streamToolRepetitionLimit: 4096,
+    streamToolRepetitionDeltas: 1, streamToolLargeArgumentWarning: 0, streamToolRecovery: 'retryOnce' });
+
+  const harness = await createHarness('responses', true);
+  const failed: unknown[] = [
+    { type: 'response.reasoning_summary_text.delta', delta: 'thinking' },
+    { type: 'response.output_item.added', item: { type: 'function_call', id: 'i', call_id: 'c', name: 'example' } },
+    { type: 'response.function_call_arguments.delta', item_id: 'i', delta: '{"private-value":' },
+    { type: 'response.function_call_arguments.delta', item_id: 'i', delta: ' '.repeat(8) },
+  ];
+  const success: unknown[] = [
+    { type: 'response.output_item.done', item: { type: 'function_call', id: 'j', call_id: 'd', name: 'example', arguments: '{"ok":true}' } },
+    { type: 'response.completed', response: { id: 'r', output: [] } },
+  ];
+  const calls: AbortSignal[] = [];
+  let first = failed;
+  let second = success;
+  let httpFailure = false;
+  let cancel = false;
+  try {
+    globalThis.fetch = async (_url, init) => {
+      calls.push(init!.signal!);
+      assert.equal(JSON.parse(String(init?.body)).stream, true);
+      if (calls.length > 1 && httpFailure) {
+        return new Response('{"error":{"message":"service unavailable"}}', { status: 503 });
+      }
+      const events = calls.length === 1 ? first : second;
+      return new Response(events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join(''), {
+        headers: { 'content-type': 'text/event-stream' },
+      });
+    };
+    const readsBefore = harness.keyReads();
+    assert.deepEqual(await harness.send(), []);
+    assert.equal(calls.length, 2);
+    assert.equal(calls[0].aborted, true);
+    assert.equal(calls[1].aborted, false);
+    assert.equal(harness.keyReads() - readsBefore, 1, 'both attempts share one credential snapshot');
+    assert.deepEqual(harness.toolInputs, [{ ok: true }]);
+
+    calls.length = 0;
+    second = failed;
+    assert.equal((await harness.send()).length, 1, 'stop after one failed recovery');
+    assert.equal(calls.length, 2);
+
+    calls.length = 0;
+    second = [{ type: 'response.completed', response: { id: 'empty', output: [] } }];
+    await assert.rejects(harness.send());
+    assert.equal(calls.length, 2, 'empty-response retries do not stack after recovery');
+
+    calls.length = 0;
+    httpFailure = true;
+    await assert.rejects(harness.send());
+    assert.equal(calls.length, 2, 'HTTP retries do not stack after recovery');
+    httpFailure = false;
+
+    calls.length = 0;
+    first = [
+      { type: 'response.output_text.delta', delta: 'visible' },
+      ...failed.slice(1),
+    ];
+    assert.match((await harness.send()).join(''), /visible/);
+    assert.equal(calls.length, 1, 'reported text blocks recovery');
+
+    calls.length = 0;
+    first = failed;
+    settings.streamToolRecovery = 'stop';
+    assert.equal((await harness.send()).length, 1);
+    assert.equal(calls.length, 1);
+
+    calls.length = 0;
+    settings.streamToolRecovery = 'retryOnce';
+    const token = { get isCancellationRequested() { return cancel; }, onCancellationRequested: () => ({ dispose() {} }) };
+    const fetch = globalThis.fetch;
+    globalThis.fetch = async (...args) => {
+      const response = await fetch(...args);
+      args[1]?.signal?.addEventListener('abort', () => { cancel = true; });
+      return response;
+    };
+    await assert.rejects(harness.send({}, token));
+    assert.equal(calls.length, 1, 'cancellation blocks recovery');
+    assert.deepEqual(harness.toolInputs, []);
+  } finally { harness.dispose(); }
+}
+
+export async function runToolArgumentStreamTests(createHarness: CreateHarness, settings: Record<string, unknown>): Promise<void> {
   testBuffers();
   testFinalArguments();
   const original = { fetch: globalThis.fetch, info: logger.info, warn: logger.warn, error: logger.error };
@@ -181,9 +283,10 @@ export async function runToolArgumentStreamTests(createHarness: (style: VendorAp
         };
         const result = harness.send();
         await new Promise<void>((resolve) => setImmediate(resolve));
-        assert.equal(signals.length, 1, 'no automatic replay');
+        const attempts = style === 'messages' ? 2 : 1;
+        assert.equal(signals.length, attempts, 'only safe whitespace failures retry');
         assert.equal(signals[0].aborted, true, `${style}: abort the request before EOF`);
-        assert.equal(cancelled, 1);
+        assert.equal(cancelled, attempts);
         const parts = await result;
         assert.equal(parts.length, style === 'responses' ? 2 : 1);
         assert.match(parts[parts.length - 1], /toolArgument(Whitespace|Repetition)Loop|Stopped this request|已停止本次请求/);
@@ -214,7 +317,14 @@ export async function runToolArgumentStreamTests(createHarness: (style: VendorAp
         }
       } finally { harness.dispose(); }
     }
-    console.log('PASS 三协议异常工具流立即取消、不提交工具、不重试、下次流式正常、参数诊断脱敏');
+    logs.length = 0;
+    await testRecovery(createHarness, settings);
+    const diagnostic = logs.find(({ data }) => data.issue === 'whitespace')!.data;
+    assert.equal(diagnostic.toolName, 'example');
+    assert.equal(diagnostic.jsonState, 'incomplete');
+    assert.ok(diagnostic.firstAbnormalWhitespaceAt);
+    assert.doesNotMatch(JSON.stringify(logs), /private-value/);
+    console.log('PASS 三协议工具流保护、单次安全恢复、取消与策略、终态校验和诊断脱敏');
   } finally {
     globalThis.fetch = original.fetch;
     logger.info = original.info;

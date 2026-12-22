@@ -133,6 +133,11 @@ const rootRule = object({
   streamIdleTimeout: integer(0),
   streamTotalTimeout: integer(0),
   streamWarningTimeout: integer(0),
+  streamToolWhitespaceLimit: integer(1),
+  streamToolRepetitionLimit: integer(4096),
+  streamToolRepetitionDeltas: integer(1),
+  streamToolLargeArgumentWarning: integer(0),
+  streamToolRecovery: enumeration('retryOnce', 'stop'),
   maxContextWindowOverride: zeroOrInteger(2),
   terminalIntent: object({ enabled: boolean, maxEntries: integer(1) }),
   commitMessage: object({

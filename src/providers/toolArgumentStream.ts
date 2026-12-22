@@ -1,11 +1,10 @@
 // Limits are in JS string units, not tokens or SSE frames. A large argument alone
 // is normal for file edits and must never stop a request.
-const LARGE_ARGUMENT = 64 * 1024;
-const WHITESPACE_LIMIT = 4096;
+export const defaultToolArgumentLimits = {
+  whitespace: 4096, repetition: 32 * 1024, repetitionDeltas: 64, largeWarning: 64 * 1024,
+};
 const SAMPLE_SIZE = 4096;
 const MAX_PERIOD = 256;
-const STALLED_LENGTH = 32 * 1024;
-const STALLED_DELTAS = 64;
 
 type FinalSource = 'arguments.done' | 'output_item.done' | 'response.completed' | 'message';
 type Comparison = 'exact' | 'format-only' | 'different' | 'invalid-final' | 'empty-final' | 'final-only';
@@ -23,11 +22,25 @@ export class ToolArgumentLoopError extends Error {
 export class ToolArgumentMonitor {
   private readonly calls = new Set<ToolArgumentBuffer>();
   private nextIndex = 0;
+  private pendingProgress = false;
+  lastProgressAt?: number;
+  deltaCount = 0;
 
-  constructor(private readonly onNotice?: OnNotice) {}
+  constructor(private readonly onNotice?: OnNotice, readonly limits = defaultToolArgumentLimits) {}
+
+  progress(now: number): void {
+    this.pendingProgress = true;
+    this.lastProgressAt = now;
+  }
+
+  takeProgress(): boolean {
+    const value = this.pendingProgress;
+    this.pendingProgress = false;
+    return value;
+  }
 
   create(): ToolArgumentBuffer {
-    const call = new ToolArgumentBuffer(this.nextIndex++, this.onNotice);
+    const call = new ToolArgumentBuffer(this.nextIndex++, this, this.onNotice);
     this.calls.add(call);
     return call;
   }
@@ -93,6 +106,11 @@ export class ToolArgumentBuffer {
   private maxRepeatPeriod = 0;
   private whitespaceRun = 0;
   private maxWhitespaceRun = 0;
+  private whitespaceStart?: number;
+  private firstAbnormalWhitespaceAt?: number;
+  private lastProgressAt?: number;
+  private progressLength = 0;
+  private toolName?: string;
   private inString = false;
   private escaped = false;
   private depth = 0;
@@ -100,10 +118,29 @@ export class ToolArgumentBuffer {
   private broken = false;
   private readonly reported = new Set<Notice>();
 
-  constructor(private readonly index: number, private readonly onNotice?: OnNotice) {}
+  constructor(
+    private readonly index: number,
+    private readonly monitor: ToolArgumentMonitor,
+    private readonly onNotice?: OnNotice,
+  ) {}
+
+  setName(name: unknown): void {
+    if (typeof name === 'string' && /^[\w.:-]{1,128}$/.test(name)) { this.toolName = name; }
+  }
+
+  private jsonState(): 'empty' | 'incomplete' | 'complete' | 'invalid' {
+    if (this.broken) { return 'invalid'; }
+    if (!this.started) { return 'empty'; }
+    if (this.inString || this.depth > 0) { return 'incomplete'; }
+    try { JSON.parse(this.assembled); return 'complete'; } catch { return 'invalid'; }
+  }
 
   snapshot() {
     return {
+      toolName: this.toolName ?? null, jsonState: this.jsonState(),
+      firstAbnormalWhitespaceAt: this.firstAbnormalWhitespaceAt === undefined ? null : new Date(this.firstAbnormalWhitespaceAt).toISOString(),
+      lastProgressAt: this.lastProgressAt === undefined ? null : new Date(this.lastProgressAt).toISOString(),
+      progressLength: this.progressLength, whitespaceRun: this.whitespaceRun,
       index: this.index, deltaCount: this.deltaCount, accumulatedLength: this.assembled.length,
       effectiveLength: this.effectiveLength, maxWhitespaceRun: this.maxWhitespaceRun,
       repeatPeriod: this.maxRepeatPeriod || null, repeatLength: this.maxRepeatLength,
@@ -125,9 +162,10 @@ export class ToolArgumentBuffer {
   }
 
   // Conservative prefix checks, not a JSON parser. Quoted padding is data.
-  private scan(char: string): void {
+  private scan(char: string, now: number): void {
     const whitespace = /\s/.test(char);
     if (!whitespace) { this.effectiveLength++; }
+    if (this.inString || !whitespace) { this.progressLength++; }
     if (this.inString) {
       if (char < ' ') { this.broken = true; }
       if (this.escaped) { this.escaped = false; }
@@ -136,8 +174,12 @@ export class ToolArgumentBuffer {
       return;
     }
     if (whitespace) {
+      if (!this.whitespaceRun) { this.whitespaceStart = now; }
       this.whitespaceRun++;
       this.maxWhitespaceRun = Math.max(this.maxWhitespaceRun, this.whitespaceRun);
+      if (this.whitespaceRun === this.monitor.limits.whitespace) {
+        this.firstAbnormalWhitespaceAt ??= this.whitespaceStart;
+      }
       return;
     }
     this.whitespaceRun = 0;
@@ -168,27 +210,36 @@ export class ToolArgumentBuffer {
     this.report('repetition');
   }
 
-  append(fragment: string, count = 1): void {
+  append(fragment: string, count = 1, merging = false): void {
     if (!fragment) { return; }
+    const now = Date.now();
+    const previousProgress = this.progressLength;
+    const limits = this.monitor.limits;
     this.deltaCount += count;
+    if (!merging) { this.monitor.deltaCount += count; }
     // Only scan new characters. Overlap samples by half so changing SSE frame
     // boundaries or a non-repeating prefix cannot hide an ongoing loop.
     for (let start = 0; start < fragment.length;) {
       const end = Math.min(fragment.length, start + SAMPLE_SIZE - this.sample.length);
       const part = fragment.slice(start, end);
       this.assembled += part;
-      for (let i = 0; i < part.length; i++) { this.scan(part[i]); }
-      if (this.maxWhitespaceRun >= WHITESPACE_LIMIT) { this.stop('whitespace'); }
+      for (let i = 0; i < part.length; i++) { this.scan(part[i], now); }
+      if (this.maxWhitespaceRun >= limits.whitespace) { this.stop('whitespace'); }
       this.sample += part;
       if (this.sample.length === SAMPLE_SIZE) { this.checkSample(); }
       start = end;
     }
     // A large pasted string in one or a few frames isn't evidence of a live loop.
-    if (this.period && this.repeatLength >= STALLED_LENGTH && this.deltaCount - this.repeatStartDelta >= STALLED_DELTAS &&
+    if (this.period && this.repeatLength >= limits.repetition &&
+      this.deltaCount - this.repeatStartDelta >= limits.repetitionDeltas &&
       (this.inString || this.depth > 0) && !this.final && this.sample.startsWith(this.sample.slice(this.period))) {
       this.stop('stalled-repetition');
     }
-    if (this.assembled.length >= LARGE_ARGUMENT) { this.report('large'); }
+    if (!merging && this.progressLength > previousProgress) {
+      this.lastProgressAt = now;
+      this.monitor.progress(now);
+    }
+    if (limits.largeWarning && this.assembled.length >= limits.largeWarning) { this.report('large'); }
   }
 
   seed(initial: string): void {
@@ -205,11 +256,13 @@ export class ToolArgumentBuffer {
       this.final = raw;
     }
     if (this.comparison === 'different' || this.comparison === 'invalid-final') { this.report('mismatch'); }
-    if (raw.length >= LARGE_ARGUMENT) { this.report('large'); }
+    if (this.monitor.limits.largeWarning && raw.length >= this.monitor.limits.largeWarning) { this.report('large'); }
   }
 
   merge(other: ToolArgumentBuffer): void {
-    this.append(other.assembled, other.deltaCount);
+    this.toolName ??= other.toolName;
+    if (other.lastProgressAt !== undefined) { this.lastProgressAt = Math.max(this.lastProgressAt ?? 0, other.lastProgressAt); }
+    this.append(other.assembled, other.deltaCount, true);
     if (other.final && other.source && (!this.final || other.final.length >= this.final.length)) {
       this.complete(other.final, other.source);
     } else if (this.final && this.source) {
@@ -218,6 +271,14 @@ export class ToolArgumentBuffer {
   }
 
   private value(): string { return this.final || this.assembled || '{}'; }
+
+  canSubmit(): boolean {
+    if (!this.final) { return false; }
+    try {
+      const parsed = JSON.parse(this.final);
+      return !!parsed && typeof parsed === 'object' && !Array.isArray(parsed);
+    } catch { return false; }
+  }
 
   finish(): string {
     this.finished = true;

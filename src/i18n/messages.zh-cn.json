@@ -86,6 +86,7 @@
   "streamIdleTimeout": "流式请求连续 {0} 秒未收到新的有效输出，已超时。",
   "streamTotalTimeout": "流式请求连续 {0} 秒未收到数据，已超时。",
   "toolArgumentWhitespaceLoop": "模型在工具参数中持续生成空白，已停止本次请求。本次响应中的工具调用均未提交。",
+  "incompleteToolArguments": "Responses 流结束时未获得已确认且有效的工具参数。本次响应中的工具调用均未提交。",
   "toolArgumentRepetitionLoop": "模型在工具参数中持续重复同一片段，已停止本次请求。本次响应中的工具调用均未提交。",
   "apiKeyInvalid": "API Key 无效或已过期",
   "rateLimitExceeded": "已达到速率限制",

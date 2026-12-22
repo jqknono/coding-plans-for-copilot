@@ -603,6 +603,7 @@ export function applyOpenAIChatStreamChunk(
         const functionName = toolCall.function?.name;
         if (typeof functionName === 'string' && functionName.trim().length > 0) {
           existing.name = functionName;
+          existing.arguments.setName(functionName);
         }
         const functionArguments = toolCall.function?.arguments;
         if (typeof functionArguments === 'string') {
@@ -819,6 +820,7 @@ function applyCompletedOpenAIResponsesToolCall(
   const resolvedName = readNonEmptyStreamIdentifier(name);
   if (resolvedName) {
     toolCall.name = resolvedName;
+    toolCall.arguments.setName(resolvedName);
   }
   if (typeof rawArguments === 'string') {
     toolCall.arguments.complete(rawArguments, source);
@@ -858,6 +860,7 @@ export function applyOpenAIResponsesStreamEvent(
       const name = readNonEmptyStreamIdentifier(item.name);
       if (name) {
         toolCall.name = name;
+        toolCall.arguments.setName(name);
       }
       if (resolvedEventType === 'response.completed') {
         applyCompletedOpenAIResponsesToolCall(toolCall, item.name, item.arguments, 'response.completed');
@@ -914,6 +917,7 @@ export function applyOpenAIResponsesStreamEvent(
     const name = readNonEmptyStreamIdentifier(payload.name) ?? readNonEmptyStreamIdentifier(payload.item?.name);
     if (name) {
       toolCall.name = name;
+      toolCall.arguments.setName(name);
     }
     if (typeof payload.delta === 'string' && payload.delta.length > 0) {
       toolCall.arguments.append(payload.delta);
@@ -939,6 +943,7 @@ export function applyOpenAIResponsesStreamEvent(
       const name = readNonEmptyStreamIdentifier(payload.item.name);
       if (name) {
         toolCall.name = name;
+        toolCall.arguments.setName(name);
       }
       if (resolvedEventType === 'response.output_item.done') {
         applyCompletedOpenAIResponsesToolCall(toolCall, payload.item.name, payload.item.arguments, 'output_item.done');
@@ -1062,6 +1067,7 @@ export function applyAnthropicStreamEvent(
           Object.keys(initialInput as object).length === 0
         );
       const inputJson = state.argumentMonitor.create();
+      inputJson.setName(payload.content_block.name);
       if (hasInitialInput) { inputJson.seed(JSON.stringify(initialInput)); }
       state.blocks.set(payload.index, {
         type: 'tool_use',
