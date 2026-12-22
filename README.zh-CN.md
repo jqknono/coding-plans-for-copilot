@@ -160,9 +160,11 @@ code --install-extension techfetch-dev.coding-plans-for-copilot
 
 **原生接入**
 
-1. 打开开关并重载。如果当前 Profile 已有 Custom Endpoint 分组，直接在新聊天中选择该组模型，无需导入。
-2. 否则运行 **编码套餐：配置原生 Custom Endpoint 或批量导出模型**，选择一个供应商并勾选已启用的模型。核对目标端点和协议后复制 `models` 数组。导出不读取密钥、不访问供应商。
-3. 打开 **Chat: Manage Language Models → Add Models → Custom Endpoint**，在 VS Code 中录入原生聊天密钥。将数组合并到 `chatLanguageModels.json` 目标组的 `models` 中，保留已有模型和宿主生成的密钥引用。手动清单使用模型级 URL；组级 `url` 可能优先触发自动发现。完成后在新聊天中选择该模型。
+打开开关并重载。原生模式不会自动导入 `coding-plans.vendors` 或密钥。当前 Profile 已有目标模型且端点正确时，在新聊天中直接选择即可。要重新打开引导，按 **F1** 运行 **编码套餐：配置原生 Custom Endpoint 或批量导出模型**，也可以在**管理编码套餐配置**的首项打开。
+
+1. **没有目标分组时先建组。** 运行 **Chat: Manage Language Models**，点击右上角 **Add Models**，选择菜单最底部的 **Custom Endpoint**。填写组名，在 VS Code 提示中录入聊天密钥。不同密钥的供应商应分组配置。
+2. **复制模型。** 在插件引导中选择**按供应商批量导出模型**，选择供应商并勾选需要的模型。核对端点和协议后复制 `models` 数组。导出不会读取密钥或访问供应商。
+3. **打开语言模型配置（JSON）。** 在复制成功通知中点击该操作，或在命令面板搜索 **Open Language Models (JSON)**。在 `chatLanguageModels.json`（不是 `settings.json`）中替换目标组的空 `models` 数组，已有模型时只合并条目，保留密钥引用和其他分组。手动清单使用模型级 URL，组级 `url` 可能优先触发自动发现。保存后在新聊天中选择该模型。
 
 **可选的管理功能：**通过“管理编码套餐配置”单独设置插件密钥。手动刷新只对启用发现且有插件密钥的厂商请求 `/models`，更新 `coding-plans.vendors`，不会改写原生分组。需要同步时重新导出并手动合并。对配置了 `usageUrl` 的厂商，选择“查询此供应商的套餐用量”并确认地址，插件会每五分钟发送一次 Bearer 认证的 GET 请求。状态栏显示当前工作区选定的套餐厂商，不跟随聊天模型；点击后可更换或停止查询。
 
@@ -592,7 +594,9 @@ npm run test:desktop
 
 详细的开发文档请查看 [DEV.md](DEV.md)，测试分层与命令说明见 [docs/testing.md](docs/testing.md)。
 
-市场发布使用仓库 Actions secret `VSCE_PAT`，作为独立任务运行。发布失败后可选择 **Re-run failed jobs** 重试，也可在默认分支手动运行 **Publish Marketplace**，将 `tag` 留空即可发布 GitHub Latest 正式 Release 中的 VSIX，也可填写已有 Release 的 `tag` 指定版本。发布前会确认 Release 已发布且对应版本的非空 VSIX 已上传，缺少安装包时会明确报错。详见[发布与重试说明](DEV.md#release-notes-assembly)。
+`npm run package:vsix` 在本地构建并校验 VSIX，不改动 `out/`，也不会发布。默认输出到项目根目录，追加 `-- --out <路径>` 可指定其他文件或已有目录。
+
+市场发布工作流使用 OIDC 可信发布，与创建标签分开执行。发布失败后可选择 **Re-run failed jobs** 重试，也可在默认分支手动运行 **Publish Marketplace**，将 `tag` 留空即可发布 GitHub Latest 正式 Release 中的 VSIX，也可填写已有 Release 的 `tag` 指定版本。发布前会确认 Release 已发布且对应版本的非空 VSIX 已上传，缺少安装包时会明确报错。详见[发布与重试说明](DEV.md#release-notes-assembly)。
 
 ---
 

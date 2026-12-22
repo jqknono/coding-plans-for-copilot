@@ -83,8 +83,13 @@ export async function runOperatingModeTests(): Promise<void> {
     executedCommands.length = registrations.length = modelQueries.length = clipboardWrites.length = 0;
     await update('vendors', vendors);
     await update(NATIVE_ENDPOINT_SETTING_KEY, true);
+    await globalState.update('nativeEndpointGuideShown', true);
     await activate(context);
     await flush();
+    const welcome = ui.shownInformationMessages.at(-1);
+    assert.equal(welcome?.message, getMessage('nativeWelcome'), 'legacy shown flag does not prove guide was used');
+    assert.ok(welcome?.items.includes(getMessage('nativeSkipGuide')));
+    assert.equal(globalState.get('nativeEndpointGuideAcknowledged'), undefined, 'missed notification is not consent');
     const nativeItem = ui.createdStatusBarItems.at(-1)!;
     assert.equal(registeredCommands.has(SETUP_NATIVE_ENDPOINT_COMMAND), true);
     for (const id of ['generateCommitMessage', 'selectCommitMessageModel', 'terminalIntent.focus', 'terminalIntent.clear']) {
@@ -98,18 +103,31 @@ export async function runOperatingModeTests(): Promise<void> {
     assert.equal(requests.length, 0);
     assert.equal(registrations.length, 0);
 
-    // Existing native groups do not require an extension key or any local model discovery.
+    // The top-level guide must also be available with vendors already configured.
+    ui.enqueueQuickPickSelection(getMessage('nativeSetup'));
+    await run('manage');
+    assert.deepEqual(ui.shownQuickPicks.at(-1)?.items.map((i) => (i as { action: string }).action), ['open', 'export', 'json']);
+    assert.equal(globalState.get('nativeEndpointGuideAcknowledged'), undefined, 'cancelled picker keeps the reminder');
     ui.enqueueQuickPickSelection({ action: 'open' });
     await vscode.commands.executeCommand(SETUP_NATIVE_ENDPOINT_COMMAND);
     assert.equal(ui.shownInformationMessages.at(-1)?.message, getMessage('nativeManualSetup'));
-    for (const accept of [false, true]) {
-      ui.enqueueQuickPickSelection({ action: 'export' });
-      ui.enqueueQuickPickSelection('A');
-      ui.enqueueQuickPickSelection([{ model: vendors[0].models[0], description: 'messages' }]);
-      if (accept) { ui.informationSelections.push(getMessage('nativeCopy')); }
-      await vscode.commands.executeCommand(SETUP_NATIVE_ENDPOINT_COMMAND);
-      assert.equal(clipboardWrites.length, Number(accept));
-    }
+    assert.equal(globalState.get('nativeEndpointGuideAcknowledged'), true);
+    ui.enqueueQuickPickSelection({ action: 'json' });
+    await vscode.commands.executeCommand(SETUP_NATIVE_ENDPOINT_COMMAND);
+    assert.equal(ui.shownInformationMessages.at(-1)?.message, getMessage('nativeManualJson'));
+    const openJson = 'workbench.action.openLanguageModelsJson';
+    const editor = vscode.commands.registerCommand(openJson, () => undefined);
+    try {
+      for (const accept of [false, true]) {
+        ui.enqueueQuickPickSelection({ action: 'export' });
+        ui.enqueueQuickPickSelection('A');
+        ui.enqueueQuickPickSelection([{ model: vendors[0].models[0], description: 'messages' }]);
+        if (accept) { ui.informationSelections.push(getMessage('nativeCopy'), getMessage('nativeOpenJson')); }
+        await vscode.commands.executeCommand(SETUP_NATIVE_ENDPOINT_COMMAND);
+        assert.equal(clipboardWrites.length, Number(accept));
+        assert.equal(count(openJson), Number(accept));
+      }
+    } finally { editor.dispose(); }
     assert.equal(JSON.parse(clipboardWrites[0])[0].streaming, false);
     assert.doesNotMatch(clipboardWrites[0], /fixture-|apiKey|usageUrl/);
     assert.deepEqual(config.get('vendors'), vendors);
@@ -248,6 +266,21 @@ export async function runOperatingModeTests(): Promise<void> {
     await flush();
     assert.equal(registrations.length, before);
     assert.equal(ui.shownInformationMessages.filter((m) => m.message === getMessage('nativeWelcome')).length, 1);
+    close();
+    await globalState.update('nativeEndpointGuideAcknowledged', undefined);
+    ui.informationSelections.push(getMessage('nativeSkipGuide'));
+    await activate(context);
+    await flush();
+    assert.equal(globalState.get('nativeEndpointGuideAcknowledged'), true, 'explicit opt-out suppresses future reminders');
+    assert.ok(registeredCommands.has(SETUP_NATIVE_ENDPOINT_COMMAND), 'guide still accessible after opting out');
+    const managerId = 'workbench.action.chat.manage';
+    const manager = vscode.commands.registerCommand(managerId, () => undefined);
+    try {
+      ui.enqueueQuickPickSelection(getMessage('nativeOpen'));
+      await run('manage'); // No vendors: open setup directly.
+      assert.equal(count(managerId), 1);
+    } finally { manager.dispose(); }
+    console.log('PASS native setup: missed notification, menu entry, JSON editor, fallback and opt-out');
     console.log('PASS dual mode: native provider isolation, export, discovery, quota race, reload and rollback');
   } finally {
     close();

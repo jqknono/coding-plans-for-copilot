@@ -3,8 +3,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { spawn } = require('node:child_process');
 const path = require('node:path');
+const { withStage, buildStage, verifyStage, vsceCommand } = require('../../scripts/package-vsix');
 
 const repoRoot = path.resolve(__dirname, '..', '..');
 const expectedVsixFiles = [
@@ -17,97 +17,74 @@ const expectedVsixFiles = [
   'out/extension.web.js',
   'assets/icon.png',
 ];
-const expectedVsixFileSet = [...expectedVsixFiles].sort();
-const VSCE_LIST_TIMEOUT_MS = 120_000;
-const VSCE_PROGRESS_INTERVAL_MS = 5_000;
-let vsceListRun = 0;
 
-function resolveVsceCli() {
-  try {
-    return require.resolve('@vscode/vsce/vsce');
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error);
-    throw new Error(`无法解析本地 @vscode/vsce CLI，请先安装开发依赖：${detail}`);
+test('isolated production build: one VSCE list checks both the allowlist and unlisted files', async (t) => {
+  const vsce = require('@vscode/vsce');
+  const listFiles = t.mock.method(vsce, 'listFiles');
+  const original = fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8');
+  const stage = await withStage(async (cwd) => {
+    assert.notEqual(cwd, repoRoot);
+    await buildStage(cwd);
+    assert.deepEqual(fs.readdirSync(path.join(cwd, 'out')).sort(), ['extension.node.js', 'extension.web.js']);
+    const manifest = JSON.parse(fs.readFileSync(path.join(cwd, 'package.json'), 'utf8'));
+    assert.equal(manifest.scripts['vscode:prepublish'], undefined);
+    assert.equal(manifest.version, JSON.parse(original).version);
+    const ignore = fs.readFileSync(path.join(cwd, '.vscodeignore'), 'utf8');
+    const includes = ignore.split(/\r?\n/).filter((line) => line.startsWith('!')).map((line) => line.slice(1));
+    assert.deepEqual(includes.sort(), expectedVsixFiles.slice().sort());
+
+    // Verify an extra nested runtime file cannot leak even if the build starts emitting it.
+    fs.writeFileSync(path.join(cwd, 'out', 'unexpected.js'), '/* not an entry */');
+    assert.deepEqual(await verifyStage(cwd), expectedVsixFiles.slice().sort());
+    assert.equal(listFiles.mock.callCount(), 1);
+    assert.deepEqual(listFiles.mock.calls[0].arguments, [{ cwd, packageManager: vsce.PackageManager.None }]);
+    for (const name of ['vsix-unlisted-canary.txt', 'out/vsix-unlisted-canary.txt']) {
+      assert.equal(fs.existsSync(path.join(cwd, name)), false);
+    }
+    return cwd;
+  });
+  assert.equal(fs.existsSync(stage), false);
+  assert.equal(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'), original);
+});
+
+test('unbundled runtime dependencies fail before packaging and the failed stage is removed', async () => {
+  let stage;
+  await assert.rejects(withStage(async (cwd) => {
+    stage = cwd;
+    fs.copyFileSync(path.join(repoRoot, 'package.json'), path.join(cwd, 'package.json'));
+    fs.mkdirSync(path.join(cwd, 'out'));
+    const node = path.join(cwd, 'out', 'extension.node.js');
+    const web = path.join(cwd, 'out', 'extension.web.js');
+    fs.writeFileSync(node, 'require("vscode"); require("node:fs");');
+    fs.writeFileSync(web, 'require("vscode"); require("node:fs");');
+    await assert.rejects(verifyStage(cwd), /Unbundled import.*node:fs/);
+    fs.appendFileSync(node, '\nrequire("axios");');
+    await verifyStage(cwd);
+  }), /Unbundled import.*axios/);
+  assert.equal(fs.existsSync(stage), false);
+});
+
+test('VSIX output is anchored to the project; pre-release and target flags are preserved', () => {
+  const file = 'output/tmp/an extension.vsix';
+  const absolute = path.join(repoRoot, file);
+  const prefix = ['package', '--no-dependencies'];
+  const packageArgs = (args) => vsceCommand('package', args).args;
+  assert.deepEqual(vsceCommand('package', []), { stage: true, args: [...prefix, '--out', repoRoot] });
+  assert.deepEqual(packageArgs(['--pre-release', '--out', file]), [...prefix, '--pre-release', '--out', absolute]);
+  assert.deepEqual(packageArgs(['--out=' + file]), [...prefix, '--out', absolute]);
+  assert.deepEqual(packageArgs(['-o', absolute, '--target', 'win32-x64']), [...prefix, '--out', absolute, '--target', 'win32-x64']);
+  assert.throws(() => packageArgs(['--out']), /Expected a path/);
+  assert.throws(() => packageArgs(['--out', file, '-o', file]), /only once/);
+  for (const option of ['--dependencies', '--ignoreFile=other', '--allow-package-all-secrets', '--allow-package-env-file']) {
+    assert.throws(() => packageArgs([option]), /Cannot override/);
   }
-}
-
-async function listVsixFiles() {
-  const run = ++vsceListRun;
-  const command = process.execPath;
-  const args = [resolveVsceCli(), 'ls'];
-  const startedAt = Date.now();
-  console.log(`[test:vsix] 步骤 ${run}/2：正在读取 VSIX 文件清单…`);
-
-  const child = spawn(command, args, {
-    cwd: repoRoot,
-    stdio: ['ignore', 'pipe', 'pipe'],
-    windowsHide: true,
-    timeout: VSCE_LIST_TIMEOUT_MS,
-  });
-  let stdout = '';
-  let stderr = '';
-  child.stdout.setEncoding('utf8');
-  child.stderr.setEncoding('utf8');
-  child.stdout.on('data', (chunk) => {
-    stdout += chunk;
-  });
-  child.stderr.on('data', (chunk) => {
-    stderr += chunk;
-    process.stderr.write(chunk);
-  });
-
-  const progress = setInterval(() => {
-    const seconds = Math.floor((Date.now() - startedAt) / 1000);
-    console.log(`[test:vsix] 步骤 ${run}/2：仍在执行 @vscode/vsce ls（${seconds}s）…`);
-  }, VSCE_PROGRESS_INTERVAL_MS);
-  progress.unref();
-
-  const result = await new Promise((resolve, reject) => {
-    child.once('error', reject);
-    child.once('close', (code, signal) => resolve({ code, signal }));
-  }).finally(() => clearInterval(progress));
-
-  const elapsedMs = Date.now() - startedAt;
-  assert.equal(
-    result.code,
-    0,
-    `@vscode/vsce ls 失败（耗时 ${elapsedMs}ms，signal=${result.signal ?? 'none'}）\n${stderr || stdout}`,
-  );
-
-  const files = stdout
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => line.replace(/\\/g, '/'));
-  console.log(`[test:vsix] 步骤 ${run}/2：完成，共 ${files.length} 个文件，耗时 ${elapsedMs}ms。`);
-  return files;
-}
-
-test('VSIX package only includes explicitly allowed files', async () => {
-  const files = await listVsixFiles();
-
-  assert.deepEqual([...files].sort(), expectedVsixFileSet);
 });
 
-test('web extension entry is declared and contains no Node runtime imports', () => {
-  const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
-  const webBundle = fs.readFileSync(path.join(repoRoot, 'out', 'extension.web.js'), 'utf8');
-  const requiredModules = Array.from(webBundle.matchAll(/require\(["']([^"']+)["']\)/g), (match) => match[1]);
-
-  assert.equal(manifest.main, './out/extension.node.js');
-  assert.equal(manifest.browser, './out/extension.web.js');
-  assert.deepEqual([...new Set(requiredModules)], ['vscode']);
-});
-
-test('VSIX package ignores new files unless they are allowlisted', async () => {
-  const canaryPath = path.join(repoRoot, 'vsix-unlisted-canary.txt');
-  fs.writeFileSync(canaryPath, 'This file must never be packaged.\n');
-
-  try {
-    const files = await listVsixFiles();
-    assert.equal(files.includes('vsix-unlisted-canary.txt'), false);
-    assert.deepEqual([...files].sort(), expectedVsixFileSet);
-  } finally {
-    fs.rmSync(canaryPath, { force: true });
+test('Marketplace command stages source builds but reuses an existing VSIX without rebuilding', () => {
+  assert.deepEqual(vsceCommand('publish', ['--pre-release']), {
+    stage: true, args: ['publish', '--no-dependencies', '--pre-release'],
+  });
+  for (const args of [['--packagePath', 'release.vsix', '--skip-duplicate'], ['-i', 'release.vsix']]) {
+    assert.deepEqual(vsceCommand('publish', args), { stage: false, args: ['publish', ...args] });
   }
 });

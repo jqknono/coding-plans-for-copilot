@@ -2,7 +2,7 @@
     "name": "coding-plans-for-copilot",
     "displayName": "%displayName%",
     "description": "%description%",
-    "version": "0.21.8",
+    "version": "0.21.9",
     "publisher": "techfetch-dev",
     "activationEvents": [
         "onStartupFinished"
@@ -30,7 +30,7 @@
                 "configuration": {
                     "type": "object",
                     "required": [
-                        "vendorName",
+                        "vendorName", 
                         "baseUrl"
                     ],
                     "properties": {
@@ -755,10 +755,10 @@
         "test:desktop": "vscode-test --label desktop && vscode-test --label desktop-native",
         "test:vsix": "node --test tests/scripts/vsix-package-files.test.js",
         "package": "npm run bundle:prod",
-        "package:vsix": "npm run package && npm run test:vsix && vsce package",
-        "package:vsix:pre": "npm run package && npm run test:vsix && vsce package --pre-release",
-        "publish:marketplace": "npm run package && vsce publish",
-        "publish:marketplace:pre": "npm run package && vsce publish --pre-release",
+        "package:vsix": "node ./scripts/package-vsix.js package",
+        "package:vsix:pre": "node ./scripts/package-vsix.js package --pre-release",
+        "publish:marketplace": "node ./scripts/package-vsix.js publish",
+        "publish:marketplace:pre": "node ./scripts/package-vsix.js publish --pre-release",
         "pricing:fetch": "node ./scripts/fetch-provider-pricing.js",
         "metrics:fetch": "node ./scripts/fetch-openrouter-provider-metrics.js",
         "openrouter:plans:fetch": "node ./scripts/fetch-openrouter-provider-plans.js",

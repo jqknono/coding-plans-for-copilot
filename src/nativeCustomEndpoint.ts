@@ -6,24 +6,28 @@ import { getMessage } from './i18n/i18n';
 import { NativePlanUsage } from './planUsageStatus';
 import { ModelDiscoveryService } from './providers/modelDiscoveryService';
 
-const GUIDE_SHOWN = 'nativeEndpointGuideShown';
+// The old nativeEndpointGuideShown flag only meant a notification was sent.
+const GUIDE_ACKNOWLEDGED = 'nativeEndpointGuideAcknowledged';
 
 /** Configuration assistance only. The native provider and its secrets belong to VS Code. */
 export class NativeCustomEndpoint implements vscode.Disposable {
   private readonly discovery: ModelDiscoveryService;
   readonly usage: NativePlanUsage;
   private refreshing = false;
+  private readonly guideState: vscode.Memento;
 
   constructor(context: vscode.ExtensionContext, private readonly store: ConfigStore) {
     this.discovery = new ModelDiscoveryService(store);
     this.usage = new NativePlanUsage(store, context.workspaceState);
+    this.guideState = context.globalState;
     context.subscriptions.push(this, vscode.commands.registerCommand(SETUP_NATIVE_ENDPOINT_COMMAND, () => this.setup()));
-    if (!context.globalState.get<boolean>(GUIDE_SHOWN)) {
-      void context.globalState.update(GUIDE_SHOWN, true);
+    if (!this.guideState.get<boolean>(GUIDE_ACKNOWLEDGED)) {
       const action = getMessage('nativeSetup');
-      void vscode.window.showInformationMessage(getMessage('nativeWelcome'), action).then((choice) => {
-        if (choice === action && !this.discovery.disposed) { return this.setup(); }
-        return undefined;
+      const skip = getMessage('nativeSkipGuide');
+      void vscode.window.showInformationMessage(getMessage('nativeWelcome'), action, skip).then(async (choice) => {
+        if (this.discovery.disposed) { return; }
+        if (choice === action) { await this.setup(); }
+        if (choice === skip) { await this.guideState.update(GUIDE_ACKNOWLEDGED, true); }
       });
     }
   }
@@ -37,22 +41,28 @@ export class NativeCustomEndpoint implements vscode.Disposable {
     const pick = await vscode.window.showQuickPick([
       { label: getMessage('nativeOpen'), detail: getMessage('nativeReuse'), action: 'open' },
       { label: getMessage('nativeExport'), detail: getMessage('nativeExportDetail'), action: 'export' },
-    ], { title: getMessage('nativeSetup'), placeHolder: getMessage('nativeWelcome') });
-    if (pick?.action === 'open') { await this.openManager(); }
-    if (pick?.action === 'export') { await this.exportModels(vendor); }
+      { label: getMessage('nativeOpenJson'), detail: getMessage('nativeJsonDetail'), action: 'json' },
+    ], { title: getMessage('nativeSetup'), placeHolder: getMessage('nativeSetupHint') });
+    if (!pick || this.discovery.disposed) { return; }
+    if (!this.guideState.get<boolean>(GUIDE_ACKNOWLEDGED)) {
+      void this.guideState.update(GUIDE_ACKNOWLEDGED, true);
+    }
+    if (pick.action === 'export') { return this.exportModels(vendor); }
+    await this.openNativeEditor(pick.action);
   }
 
-  private async openManager(): Promise<void> {
+  private async openNativeEditor(action: string): Promise<void> {
+    const json = action === 'json';
+    const command = json ? 'workbench.action.openLanguageModelsJson' : 'workbench.action.chat.manage';
     try {
-      const command = 'workbench.action.chat.manage';
       if ((await vscode.commands.getCommands(true)).includes(command)) {
         await vscode.commands.executeCommand(command);
         return;
       }
     } catch {
-      // Management commands are not a stable group-management API. Always offer the UI path.
+      // Workbench actions vary across VS Code versions. Never edit Profile files ourselves.
     }
-    void vscode.window.showInformationMessage(getMessage('nativeManualSetup'));
+    void vscode.window.showInformationMessage(getMessage(json ? 'nativeManualJson' : 'nativeManualSetup'));
   }
 
   async selectUsage(vendor: VendorConfig): Promise<void> {
@@ -166,8 +176,11 @@ export class NativeCustomEndpoint implements vscode.Disposable {
       void vscode.window.showErrorMessage(getMessage('nativeCopyFailed'));
       return;
     }
+    const json = getMessage('nativeOpenJson');
     const open = getMessage('nativeOpen');
-    const choice = await vscode.window.showInformationMessage(getMessage('nativePaste'), open);
-    if (choice === open) { await this.openManager(); }
+    const choice = await vscode.window.showInformationMessage(getMessage('nativePaste'), json, open);
+    if (this.discovery.disposed) { return; }
+    if (choice === json) { await this.openNativeEditor('json'); }
+    if (choice === open) { await this.openNativeEditor('open'); }
   }
 }

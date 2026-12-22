@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | 单元/契约回归 | `npm run test:unit` | `src/test/runTest.ts` | 继续复用现有 `vscode` mock，覆盖配置归一化、协议适配与命令逻辑回归。 |
 | Desktop 集成冒烟 | `npm run test:desktop` | `.vscode-test.js` + `src/test/suite/**/*.test.ts` | 通过 `@vscode/test-cli` 调度 `@vscode/test-electron`，首次运行会下载 Stable VS Code 到 `.vscode-test/` 并启动隔离测试实例。 |
-| Web/VSIX 打包契约 | `npm run test:vsix` | `tests/scripts/vsix-package-files.test.js` | 验证 Node 与浏览器入口均被打入 VSIX，且浏览器 bundle 不包含 Node 运行时导入。 |
+| Web/VSIX 打包契约 | `npm run test:vsix` | `tests/scripts/vsix-package-files.test.js` | 无需先编译。在隔离目录用一次 VSCE 清单验证 8 个白名单文件及哨兵排除，检查双入口外部依赖、路径参数与失败清理。 |
 | 扩展完整测试 | `npm test` | `test:unit` + `test:desktop` | 先跑纯代码回归，再跑真实 VS Code Desktop 冒烟。 |
 | 页面冒烟 | `npm run test:pages` | `tests/pages/github-pages.spec.ts` | 验证价格看板本地预览页可用性。 |
 
@@ -32,8 +32,8 @@ flowchart LR
 
 真实 Chat 另行手工验收：
 
-1. 在隔离 Profile 中确认组织允许 Custom Endpoint。记录开关原值（应用级设置会影响其他窗口）；选择“稍后”确认旧模式仍可用，再重载测试窗口。
-2. 分别复用一个已有原生组、在原生界面用测试密钥建立一个新组。检查批量复制不覆盖密钥引用，确认实际 URL、模型 ID、认证和预算。不能把插件的 Add Models → Coding Plans 当作 Custom Endpoint。
+1. 在隔离 Profile 中确认组织允许 Custom Endpoint。记录开关原值（应用级设置会影响其他窗口）；选择“稍后”确认旧模式仍可用，再重载测试窗口。关闭欢迎通知后重载应再次提示；选择“不再提示”后仍可从命令面板或“管理编码套餐配置”首项打开引导。
+2. 分别复用一个已有原生组、通过 **Add Models → Custom Endpoint** 用测试密钥建立一个新组。批量复制后选择 **Open Language Models (JSON)**，确认打开当前 Profile 的 `chatLanguageModels.json`，未自动写入。手动合并时保留密钥引用，确认实际 URL、模型 ID、认证和预算。
 3. 使用受控端点在新 Chat 中验证流式、停止、工具调用与下一轮结果回传。通过脱敏请求记录区分宿主的聊天 POST 与插件手动发现、套餐查询的 GET；插件日志无法诊断原生 SSE。独立核实本地、Remote SSH 的网络可达性，不将 Agent Host 直连等同于普通 Chat。
 4. 切换或停止套餐查询，确认旧厂商响应不覆盖新值且无 `Ctx`。清除测试用插件密钥不应影响原生 Chat。还原开关并重载，验证提交命令、终端视图恢复，原生组未被删除。
 
@@ -67,7 +67,7 @@ flowchart LR
 | 首次下载 | `npm run test:desktop` 首次会下载 Stable VS Code，缓存目录默认为仓库下 `.vscode-test/`。 |
 | 调试入口 | 使用 VS Code `Run Extension Tests` 启动配置，读取 `.vscode-test.js`。 |
 | Web 调试 | 使用 VS Code `Run Web Extension` 启动浏览器扩展宿主；该配置会加载 `out/extension.web.js`。 |
-| 打包影响 | `.vscodeignore` 只放行 `out/extension.node.js` 和 `out/extension.web.js`，测试产物不会被打进 VSIX。 |
+| 打包影响 | `npm run package:vsix` 和 `package:vsix:pre` 只在临时目录构建 Node/Web 入口，不扫描测试缓存，也不清空开发用的 `out/test/`。Web 仅允许外部依赖 `vscode`，Node 还允许内置模块。 |
 
 ### 历史配置升级集成验证
 

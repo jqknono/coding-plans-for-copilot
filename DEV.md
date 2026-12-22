@@ -45,7 +45,11 @@ More test layers and execution chains: see [docs/testing.md](docs/testing.md).
 
 ## Packaging and Publishing
 
-The extension package contains separate runtime entry points: `out/extension.node.js` for the Node.js extension host and `out/extension.web.js` for browser extension hosts. `npm run compile` and `npm run package` build both entries; `npm run test:vsix` verifies that both are packaged and that the browser bundle has no Node runtime imports.
+`npm run compile` builds both extension hosts and tests into `out/`. `npm run package` produces only `out/extension.node.js` and `out/extension.web.js` there. Use `npm run compile` again before running standalone unit or desktop tests after a production build.
+
+Use the npm VSIX commands below rather than invoking `vsce` in the checkout. `scripts/package-vsix.js` builds both production entries once in a fresh system temporary directory, copies the allowlisted resources and `.vscodeignore`, and removes `vscode:prepublish` only from the temporary manifest. This keeps test installations, development output and unrelated files out of VSCE's directory walk. Temporary files are removed on success and failure.
+
+`npm run test:vsix` works without a prior compile. It exercises the same validation as packaging: one dependency-free VSCE listing with unlisted files present, an exact eight-file allowlist, and checks for unbundled imports. Only `vscode` is allowed on the Web; Node also allows built-ins. VSCE packaging and local Marketplace publishing use `--no-dependencies` because esbuild bundles third-party modules. VSCE's normal manifest, license and secret checks still run. Update the staged resources, `.vscodeignore` and the independent test expectation together when adding a runtime file.
 
 In VS Code for the Web, configured upstream endpoints must support CORS. Commit-message generation can use a host-provided SCM/Git API, but recent-commit style sampling remains a desktop-only enhancement because it runs `git log` locally.
 
@@ -58,6 +62,8 @@ Package a pre-release build:
 ```bash
 npm run package:vsix:pre
 ```
+
+Both commands default to `<name>-<version>.vsix` in the project root. Use `npm run package:vsix -- --out ./custom.vsix` for another path or `npm run package:vsix -- -h` for help. Set the version in the repository before packaging; the staging directory is disposable. Neither VSIX command publishes anything.
 
 Marketplace publishing is manual. Use the **Publish Marketplace** workflow described below for an existing Release VSIX.
 
@@ -74,7 +80,7 @@ Pre-release channel conventions:
 
 In [Marketplace publisher management](https://marketplace.visualstudio.com/manage), select `techfetch-dev`, open **Trusted Publishing**, and create a policy with repository owner `jqknono`, repository `coding-plans-for-copilot`, workflow `publish-marketplace.yml`, and an empty environment. The publishing job uses OIDC; no `VSCE_PAT` secret is needed.
 
-Configure the repository Actions secret `VSCE_PAT` for Marketplace publishing. After a publishing failure, use **Re-run failed jobs** to retry just the publishing job. To publish an older existing version independently, run **Publish Marketplace** via **Run workflow** on the default branch and set `tag` to its Release tag, for example `v0.20.5`. The reusable workflow publishes the existing `coding-plans-for-copilot-<version>.vsix` asset with pinned `@vscode/vsce@4.1.1`; the package determines the release/pre-release channel. It validates the package identity and version, serializes publishing for each tag, and treats an already-published version as success with `--skip-duplicate`. Other publishing errors fail the job so it can be retried.
+After a publishing failure, use **Re-run failed jobs** to retry just the publishing job. Run **Publish Marketplace** via **Run workflow** on the default branch with `tag` empty for the latest stable release or enter a specific tag, for example `v0.20.5`. The workflow publishes the existing `coding-plans-for-copilot-<version>.vsix` asset with pinned `@vscode/vsce@4.1.1`; the package determines the release/pre-release channel. It validates the package identity and version and treats an already-published version as success with `--skip-duplicate`. Other publishing errors fail the job so it can be retried.
 
 Before starting the publishing job, the workflow verifies that the target GitHub Release is published and contains the exact versioned VSIX asset in the uploaded state with a nonzero size. If the selected Release lacks this asset, the workflow stops with a clear error so it can be completed and retried; it keeps the selected version instead of falling back to an older Release. If an earlier run stopped after pushing the tag but before uploading the package, first build from that tag and restore its Release/VSIX, then run **Publish Marketplace**. The standalone publishing workflow uses the existing asset without rebuilding or changing the tag or Release notes.
 
@@ -215,6 +221,7 @@ Minified identifiers (`Lw`, `nY`) change between releases; when they miss, searc
 
 - `coding-plans.useNativeCustomEndpoint` is an experimental application-scoped setting and defaults to `false`. Only boolean `true` opts in. `activate` snapshots the setting and publishes `coding-plans.activeMode` (`extension` or `native`). The setting listener only offers a window reload; it does not dispose providers or change menus. A provider contribution's `when` controls visibility, not registration. The native branch returns before provider creation, registration recovery, inventory listeners and UI synchronization.
 - In the default mode, keep the protocol, grouping, stream monitoring, Commit Message, context and Terminal Intent contracts below. In native mode, do not register a provider (including a dummy `customendpoint`), read Git history/diffs, proxy chat, or infer native usage from `selectChatModels`. VS Code owns native chat behavior, including retries and any Agent Host routing.
+- The native guide remains accessible from the Command Palette and the first item in `coding-plans.manage`. Only choosing a setup action or explicitly opting out acknowledges the reminder, not merely showing it. Feature-detect `workbench.action.chat.manage` and `workbench.action.openLanguageModelsJson`; provide manual instructions when unavailable.
 - `coding-plans.setupNativeCustomEndpoint` helps the user reuse an existing group or manually import a `models` array. It never writes Profile resources or invokes internal group mutations. Batch export uses `resolveModelBudget` and per-model fields, not the legacy single-copy template's fixed reasoning, edit-tool or ZDR values. Validate host `/v1` resolution, auth overrides and stateful Responses before using a proxy. Group-level `url` can override explicit models. Native groups and plugin secrets remain separate on rollback.
 - `ModelDiscoveryService` is shared GET-only discovery. Only the extension provider publishes models. Native manual refresh updates the plugin list through `ConfigStore.updateVendorModels`, not native groups; disabled, missing-key, failed, empty and stale results do not replace the list. The plugin key is never sent to models.dev. The native setup/export path does not trigger discovery.
 - `NativePlanUsage` pins a user-confirmed vendor and endpoints in `workspaceState`. Its Bearer `usageUrl` poller starts after one second, repeats every five minutes and does not fall back to other vendors. Selection changes cancel old requests. Deleted, ambiguous or changed endpoints and missing credentials stop tracking. Native mode shows the selected vendor, not `Ctx`. Re-enable the default mode and reload to restore provider-based quota selection.

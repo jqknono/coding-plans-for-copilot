@@ -160,9 +160,11 @@ Click the **Install** button on the marketplace page, which will automatically o
 
 **Native setup**
 
-1. Turn the setting on and reload. If you have a Custom Endpoint group in the current profile, select its model in a new chat. No import is necessary.
-2. Otherwise run **Coding Plans: Set Up Custom Endpoint or Export Models**. Pick one vendor and the enabled models to copy. Review the destination and protocols before copying the `models` array. Export does not read your key or contact the vendor.
-3. Open **Chat: Manage Language Models → Add Models → Custom Endpoint**. Enter the chat key in VS Code. Merge the array into that group's `models` in `chatLanguageModels.json`, preserving other entries and the generated key reference. Use per-model URLs: a group-level `url` may trigger discovery instead of using the list. Select the resulting model in a new chat.
+Turn the setting on and reload. This does not import `coding-plans.vendors` or transfer keys. If your current profile already has the right model and endpoint, select the model in a new chat. To reopen the guide, press **F1** and run **Coding Plans: Set Up Custom Endpoint or Export Models**, or choose it at the top of **Manage Coding Plans Configuration**.
+
+1. **Create a group if needed.** Run **Chat: Manage Language Models → Add Models → Custom Endpoint** (at the bottom of the menu). Name the group and enter the chat key in VS Code. Use separate groups for vendors with different credentials.
+2. **Copy the models.** In the Coding Plans guide, choose **Export Models for a Vendor**, select the vendor and check the desired models. Review the destination and protocols before copying. Export does not read keys or contact the vendor.
+3. **Open Language Models (JSON)** from the copy notification or Command Palette. In `chatLanguageModels.json` (not `settings.json`), replace the target group's empty `models` array or merge the entries into its existing list. Keep the key reference and other groups intact. Use per-model URLs; a group-level `url` may trigger discovery instead. Save and select the model in a new chat.
 
 **Optional management:** use **Coding Plans: Manage Coding Plans Configuration** to set the plugin key separately. Refresh requests `/models` only for enabled vendors with a plugin key and updates `coding-plans.vendors`, not native groups. Re-export to apply changes manually. For a vendor with `usageUrl`, choose **Track This Vendor's Plan Usage** and verify the destination. The extension sends a Bearer-authenticated GET every five minutes. The status bar names the account selected for this workspace, not the active chat model. Click it to change or stop tracking.
 
@@ -597,7 +599,9 @@ The dashboard uses the following core data files (located in the `assets/` direc
 
 Detailed development documentation can be found in [DEV.md](DEV.md). Test layers and commands are documented in [docs/testing.md](docs/testing.md).
 
-Marketplace publishing uses the repository Actions secret `VSCE_PAT` and runs separately from tag creation. Retry a failed publish with **Re-run failed jobs**, or run **Publish Marketplace** on the default branch with `tag` left empty to publish the GitHub Latest stable Release VSIX, or enter an existing Release `tag` to select a specific version. The selected Release must be published and contain its uploaded, nonempty VSIX asset before publishing starts. See [publishing and retry details](DEV.md#release-notes-assembly).
+`npm run package:vsix` builds and checks a local VSIX without changing `out/` or publishing it. The default destination is the project root; use `-- --out <path>` to choose another file or an existing directory.
+
+The Marketplace workflow uses OIDC trusted publishing and runs separately from tag creation. Retry a failed publish with **Re-run failed jobs**, or run **Publish Marketplace** on the default branch with `tag` left empty to publish the GitHub Latest stable Release VSIX, or enter an existing Release `tag` to select a specific version. The selected Release must be published and contain its uploaded, nonempty VSIX asset before publishing starts. See [publishing and retry details](DEV.md#release-notes-assembly).
 
 ---
 

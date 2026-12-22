@@ -407,21 +407,21 @@ export async function manageVendorConfiguration(
     return;
   }
 
-  const pickedVendor = await vscode.window.showQuickPick(
-    vendors.map((vendor) => ({
-      label: vendor.name,
-      description: vendor.defaultApiStyle,
-      detail: isSafeEndpointUrl(vendor.baseUrl) ? vendor.baseUrl : getMessage('nativeUnsafeEndpoint'),
-      vendor,
-    })),
-    {
-      placeHolder: getMessage('manageActionSelectVendor'),
-      ignoreFocusOut: true,
-    },
-  );
-  if (!pickedVendor) {
-    return;
+  const items: (vscode.QuickPickItem & { vendor?: (typeof vendors)[number] })[] = vendors.map((vendor) => ({
+    label: vendor.name,
+    description: vendor.defaultApiStyle,
+    detail: isSafeEndpointUrl(vendor.baseUrl) ? vendor.baseUrl : getMessage('nativeUnsafeEndpoint'),
+    vendor,
+  }));
+  if (native) {
+    items.unshift({ label: getMessage('nativeSetup'), detail: getMessage('nativeReuse') });
   }
+  const pickedVendor = await vscode.window.showQuickPick(items, {
+    placeHolder: getMessage('manageActionSelectVendor'),
+    ignoreFocusOut: true,
+  });
+  if (!pickedVendor) { return; }
+  if (!pickedVendor.vendor) { return native?.setup(); }
 
   const vendor = pickedVendor.vendor;
   const actions: { label: string; action: ManageVendorAction }[] = [
