@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-22T15:38:33.509Z",
-  "generatedAtBeijing": "2026年12月22日 23:38:33",
+  "generatedAt": "2026-12-23T15:36:25.606Z",
+  "generatedAtBeijing": "2026年12月23日 23:36:25",
   "sourceGeneratedAt": "2026-12-22T08:28:59.270Z",
   "sourceGeneratedAtBeijing": "2026年12月22日 16:28:59",
-  "sourceMetricsGeneratedAt": "2026-12-22T15:37:38.262Z",
-  "sourceMetricsGeneratedAtBeijing": "2026年12月22日 23:37:38",
+  "sourceMetricsGeneratedAt": "2026-12-23T15:35:29.236Z",
+  "sourceMetricsGeneratedAtBeijing": "2026年12月23日 23:35:29",
   "summary": {
     "openrouterProviderCount": 137,
-    "metricsProviderCount": 65,
-    "resolvedMetricsProviderCount": 65,
+    "metricsProviderCount": 67,
+    "resolvedMetricsProviderCount": 67,
     "unresolvedMetricsProviderCount": 0,
     "structuredProviderCount": 6,
     "heuristicProviderCount": 15,
     "providersWithPlans": 21,
-    "pendingCount": 44,
+    "pendingCount": 46,
     "blockedPendingCount": 2,
     "probeConcurrency": 4,
     "probeMaxCandidates": 6
@@ -408,12 +408,12 @@
           "unit": "月",
           "notes": "来源: https://inference.net/subscription/",
           "serviceDetails": [
-            "Kimi K3.1 Pro ≈ 570 / mo",
+            "Kimi K3.1 Pro ≈ 550 / mo",
             "Kimi K3.1 Pro Cyber ≈ 190 / mo",
             "Claude Opus 5.5 ≈ 89 / mo",
             "GPT-6.3 Astra ≈ 44 / mo",
-            "GLM-5.3 ≈ 840 / wk",
-            "Kimi K3.1 Pro ≈ 640 / wk"
+            "GLM-5.3 ≈ 780 / wk",
+            "Kimi K3.1 Pro ≈ 620 / wk"
           ]
         },
         {
@@ -425,12 +425,12 @@
           "unit": "月",
           "notes": null,
           "serviceDetails": [
-            "Kimi K3.1 Pro ≈ 570 / mo",
+            "Kimi K3.1 Pro ≈ 550 / mo",
             "Kimi K3.1 Pro Cyber ≈ 190 / mo",
             "Claude Opus 5.5 ≈ 89 / mo",
             "GPT-6.3 Astra ≈ 44 / mo",
-            "GLM-5.3 ≈ 840 / wk",
-            "Kimi K3.1 Pro ≈ 640 / wk"
+            "GLM-5.3 ≈ 780 / wk",
+            "Kimi K3.1 Pro ≈ 620 / wk"
           ]
         },
         {
@@ -442,12 +442,12 @@
           "unit": "月",
           "notes": null,
           "serviceDetails": [
-            "Kimi K3.1 Pro ≈ 570 / mo",
+            "Kimi K3.1 Pro ≈ 550 / mo",
             "Kimi K3.1 Pro Cyber ≈ 190 / mo",
             "Claude Opus 5.5 ≈ 89 / mo",
             "GPT-6.3 Astra ≈ 44 / mo",
-            "GLM-5.3 ≈ 840 / wk",
-            "Kimi K3.1 Pro ≈ 640 / wk"
+            "GLM-5.3 ≈ 780 / wk",
+            "Kimi K3.1 Pro ≈ 620 / wk"
           ]
         }
       ],
@@ -535,8 +535,8 @@
         },
         {
           "name": "官网价格参考 3",
-          "currentPrice": 42,
-          "currentPriceText": "$42/mo",
+          "currentPrice": 28,
+          "currentPriceText": "$28/mo",
           "originalPrice": null,
           "originalPriceText": null,
           "unit": "月",
@@ -674,8 +674,8 @@
         },
         {
           "name": "官网价格参考 2",
-          "currentPrice": 71.99,
-          "currentPriceText": "$71.99/mo",
+          "currentPrice": 74.99,
+          "currentPriceText": "$74.99/mo",
           "originalPrice": null,
           "originalPriceText": null,
           "unit": "月",
@@ -715,37 +715,13 @@
       "providerId": null,
       "plans": [
         {
-          "name": "Starter",
+          "name": "Enterprise",
           "currentPrice": 30,
           "currentPriceText": "$30/mo",
           "originalPrice": null,
           "originalPriceText": null,
           "unit": "月",
           "notes": "来源: https://modal.com/pricing",
-          "serviceDetails": [
-            "官网价格页参考，具体权益以官网说明为准"
-          ]
-        },
-        {
-          "name": "Free",
-          "currentPrice": 30,
-          "currentPriceText": "$30/mo",
-          "originalPrice": null,
-          "originalPriceText": null,
-          "unit": "月",
-          "notes": null,
-          "serviceDetails": [
-            "官网价格页参考，具体权益以官网说明为准"
-          ]
-        },
-        {
-          "name": "Team",
-          "currentPrice": 100,
-          "currentPriceText": "$100/mo",
-          "originalPrice": null,
-          "originalPriceText": null,
-          "unit": "月",
-          "notes": null,
           "serviceDetails": [
             "官网价格页参考，具体权益以官网说明为准"
           ]
@@ -877,7 +853,7 @@
             "$0 reserved TPM surcharge",
             "Model: Tier Input Output Prompt caching",
             "Cached input: 1h write",
-            "DeepSeek V4.1 Flash 1214 Image Free cache hits (Flex): Default 80 TPS $0.09 $0.30 $0.006 Included"
+            "DeepSeek V4.1 Flash 1214 Image Free cache hits (Flex): Default 210 TPS $0.09 $0.30 $0.006 Included"
           ]
         },
         {
@@ -894,7 +870,7 @@
             "$0 reserved TPM surcharge",
             "Model: Tier Input Output Prompt caching",
             "Cached input: 1h write",
-            "DeepSeek V4.1 Flash 1214 Image Free cache hits (Flex): Default 80 TPS $0.09 $0.30 $0.006 Included"
+            "DeepSeek V4.1 Flash 1214 Image Free cache hits (Flex): Default 210 TPS $0.09 $0.30 $0.006 Included"
           ]
         },
         {
@@ -911,7 +887,7 @@
             "$0 reserved TPM surcharge",
             "Model: Tier Input Output Prompt caching",
             "Cached input: 1h write",
-            "DeepSeek V4.1 Flash 1214 Image Free cache hits (Flex): Default 80 TPS $0.09 $0.30 $0.006 Included"
+            "DeepSeek V4.1 Flash 1214 Image Free cache hits (Flex): Default 210 TPS $0.09 $0.30 $0.006 Included"
           ]
         }
       ],
@@ -1475,12 +1451,21 @@
       "blocked": false
     },
     {
+      "slug": "ornn",
+      "openrouterName": "Ornn",
+      "providerId": null,
+      "officialWebsiteUrl": "https://ornn.com",
+      "pricingPageUrl": "https://ornn.com",
+      "reason": "官网价格页探测失败：https://ornn.com/pricing: HTTP 404",
+      "blocked": false
+    },
+    {
       "slug": "parasail",
       "openrouterName": "Parasail",
       "providerId": null,
       "officialWebsiteUrl": "https://parasail.io",
       "pricingPageUrl": "https://www.parasail.io/pricing",
-      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $1.40 / $4.40 / $0.26）",
+      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.01 / $0.00 / $0.30）",
       "blocked": false
     },
     {
@@ -1552,7 +1537,7 @@
       "providerId": null,
       "officialWebsiteUrl": "https://relace.ai",
       "pricingPageUrl": "https://relace.ai/pricing",
-      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.075 / $0.0015 / $0.30）",
+      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.10 / $0.002 / $0.40）",
       "blocked": false
     },
     {
@@ -1598,6 +1583,15 @@
       "officialWebsiteUrl": "https://console.tenstorrent.com",
       "pricingPageUrl": "https://console.tenstorrent.com",
       "reason": "官网价格页探测失败：https://console.tenstorrent.com/pricing: HTTP 404",
+      "blocked": false
+    },
+    {
+      "slug": "thinkingmachines",
+      "openrouterName": "Thinking Machines",
+      "providerId": null,
+      "officialWebsiteUrl": "https://thinkingmachines.ai",
+      "pricingPageUrl": "https://thinkingmachines.ai",
+      "reason": "官网价格页探测失败：https://thinkingmachines.ai/pricing: HTTP 404",
       "blocked": false
     },
     {
