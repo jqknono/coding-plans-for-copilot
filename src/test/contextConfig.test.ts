@@ -397,7 +397,7 @@ export function runManifestValidationTests(): void {
     }
   }
   const picker = manifest.contributes.languageModelChatProviders[0].configuration;
-  assert.deepEqual(picker.required, ['vendorName', 'baseUrl']);
+  assert.deepEqual(picker.required, ['vendorName']);
   assert.deepEqual(Object.keys(picker.properties), ['vendorName', 'baseUrl', 'apiKey']);
   assert.equal(picker.properties.baseUrl.type, 'string');
   assert.equal(new RegExp(picker.properties.baseUrl.pattern).test('https://example.test/v1'), true);

@@ -173,7 +173,7 @@ code --install-extension techfetch-dev.coding-plans-for-copilot
 
 ### 配置
 
-添加自定义端点时，打开 **Language Models → Add Models → Coding Plans**，依次填写供应商名称、**Base URL** 和可选的 API Key。供应商信息保存到用户全局设置 `coding-plans.vendors`；API Key 仅存入 VS Code Secret Storage。新增供应商启用 `/models` 发现并省略 `defaultApiStyle`，以便逐个推断新模型的协议；已有密钥时会自动获取该供应商的模型列表、写回设置并展示，即使关闭 `autoRefreshModels` 也会执行。每个连接配置在扩展会话中自动发现一次，重复或并发查询不会反复请求；失败重试或后续刷新可执行 **Coding Plans: Update Coding Plans Models List**，也可手动配置模型及协议。已有供应商的其他选项和模型覆盖属性保持不变。工作区级 `vendors` 数组仍会覆盖用户设置；如需使用全局列表，请移除该覆盖。
+添加自定义端点时，打开 **Language Models → Add Models → Coding Plans**，依次填写供应商名称、可选的 **Base URL**（新增或更新供应商地址时填写；复用 `coding-plans.vendors` 中已有供应商时可留空）和可选的 API Key。供应商信息保存到用户全局设置 `coding-plans.vendors`；API Key 仅存入 VS Code Secret Storage。新增供应商启用 `/models` 发现并省略 `defaultApiStyle`，以便逐个推断新模型的协议；已有密钥时会自动获取该供应商的模型列表、写回设置并展示，即使关闭 `autoRefreshModels` 也会执行。每个连接配置在扩展会话中自动发现一次，重复或并发查询不会反复请求；失败重试或后续刷新可执行 **Coding Plans: Update Coding Plans Models List**，也可手动配置模型及协议。已有供应商的其他选项和模型覆盖属性保持不变。工作区级 `vendors` 数组仍会覆盖用户设置；如需使用全局列表，请移除该覆盖。
 
 对于内置或已配置的供应商：
 

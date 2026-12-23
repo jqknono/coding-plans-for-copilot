@@ -41,7 +41,7 @@
   "providers.codingPlans.config.vendorName.title": "Vendor Name",
   "providers.codingPlans.config.vendorName.description": "Vendor name to add or update in user settings (coding-plans.vendors). The picker only shows this vendor's models.",
   "providers.codingPlans.config.baseUrl.title": "Base URL",
-  "providers.codingPlans.config.baseUrl.description": "HTTP(S) API base URL, e.g. https://api.example.com/v1 (without /chat/completions). Saved in user settings.",
+  "providers.codingPlans.config.baseUrl.description": "Optional HTTP(S) API base URL, e.g. https://api.example.com/v1 (without /chat/completions). Provide when adding or updating a vendor; leave empty to reuse a vendor already configured in coding-plans.vendors. Saved in user settings.",
   "providers.codingPlans.config.apiKey.title": "API Key",
   "providers.codingPlans.config.apiKey.description": "Optional API key stored for the selected vendor via VS Code secret storage.",
   "providers.codingPlans.displayName": "Coding Plans",
