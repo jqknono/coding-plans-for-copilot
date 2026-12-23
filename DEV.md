@@ -41,6 +41,8 @@ npm run package:vsix:pre
 | `npm test` | Runs `test:unit` first, then `test:desktop`. |
 | `Run Extension Tests` | VS Code debug entry; reads `.vscode-test.js` in the repository root. |
 
+The npm `posttest:desktop` hook runs after both suites pass. It keeps the newest complete stable download per platform in `.vscode-test/` and skips running instances, incomplete downloads, user data, extensions and Web caches. Cleanup errors are warnings in the hook. Run `npm run clean:vscode-test -- --dry-run` to preview or `npm run clean:vscode-test` to clean manually and report failures via the exit code.
+
 More test layers and execution chains: see [docs/testing.md](docs/testing.md).
 
 ## Packaging and Publishing

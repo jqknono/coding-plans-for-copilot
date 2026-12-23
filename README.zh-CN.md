@@ -545,6 +545,8 @@ npm test
 npm run test:desktop
 ```
 
+两组桌面测试通过后，npm 会自动清理 `.vscode-test/` 下的旧版 VS Code，每个平台保留最新的完整稳定版，跳过运行中的实例。用 `npm run clean:vscode-test -- --dry-run` 预览，或用 `npm run clean:vscode-test` 手动清理。
+
 ### 数据文件结构
 
 `pricing:fetch` 最多并发抓取 3 家供应商，每家从开始执行起限时 120 秒。渲染套餐页在导航提交后等待所需内容，默认导航超时为 30 秒；供应商可显式指定其他导航时限。任务超时会中止请求并关闭浏览器。

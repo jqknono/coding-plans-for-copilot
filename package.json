@@ -803,6 +803,8 @@
         "test": "npm run test:unit && npm run test:desktop",
         "test:unit": "node ./out/test/runTest.js",
         "test:desktop": "vscode-test --label desktop && vscode-test --label desktop-native",
+        "posttest:desktop": "node ./scripts/clean-vscode-test.js",
+        "clean:vscode-test": "node ./scripts/clean-vscode-test.js",
         "test:vsix": "node --test tests/scripts/vsix-package-files.test.js",
         "package": "npm run bundle:prod",
         "package:vsix": "node ./scripts/package-vsix.js package",

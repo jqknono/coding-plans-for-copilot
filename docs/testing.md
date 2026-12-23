@@ -65,6 +65,7 @@ flowchart LR
 | 事项 | 说明 |
 | --- | --- |
 | 首次下载 | `npm run test:desktop` 首次会下载 Stable VS Code，缓存目录默认为仓库下 `.vscode-test/`。 |
+| 缓存清理 | 两组桌面测试通过后，`posttest:desktop` 会按平台保留最新的完整稳定版，跳过运行中的实例、未完成的下载和用户数据。用 `npm run clean:vscode-test -- --dry-run` 预览，或用 `npm run clean:vscode-test` 手动清理。 |
 | 调试入口 | 使用 VS Code `Run Extension Tests` 启动配置，读取 `.vscode-test.js`。 |
 | Web 调试 | 使用 VS Code `Run Web Extension` 启动浏览器扩展宿主；该配置会加载 `out/extension.web.js`。 |
 | 打包影响 | `npm run package:vsix` 和 `package:vsix:pre` 只在临时目录构建 Node/Web 入口，不扫描测试缓存，也不清空开发用的 `out/test/`。Web 仅允许外部依赖 `vscode`，Node 还允许内置模块。 |

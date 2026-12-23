@@ -550,6 +550,8 @@ npm test
 npm run test:desktop
 ```
 
+After both desktop suites pass, npm keeps the newest complete stable VS Code download per platform in `.vscode-test/` and skips running instances. Preview cleanup with `npm run clean:vscode-test -- --dry-run` or run it manually with `npm run clean:vscode-test`.
+
 ### Data File Structure
 
 `pricing:fetch` runs up to three providers concurrently, with a 120-second timeout per active provider. Rendered pricing pages wait for the required content after navigation commit; the default navigation timeout is 30 seconds. Timed-out tasks abort requests and close their browsers. Provider-specific navigation limits may override the default.
