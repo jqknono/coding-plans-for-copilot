@@ -1,20 +1,20 @@
 {
-  "generatedAt": "2026-12-23T15:36:25.606Z",
-  "generatedAtBeijing": "2026年12月23日 23:36:25",
+  "generatedAt": "2026-12-24T15:30:34.458Z",
+  "generatedAtBeijing": "2026年12月24日 23:30:34",
   "sourceGeneratedAt": "2026-12-22T08:28:59.270Z",
   "sourceGeneratedAtBeijing": "2026年12月22日 16:28:59",
-  "sourceMetricsGeneratedAt": "2026-12-23T15:35:29.236Z",
-  "sourceMetricsGeneratedAtBeijing": "2026年12月23日 23:35:29",
+  "sourceMetricsGeneratedAt": "2026-12-24T15:29:35.742Z",
+  "sourceMetricsGeneratedAtBeijing": "2026年12月24日 23:29:35",
   "summary": {
     "openrouterProviderCount": 137,
-    "metricsProviderCount": 67,
-    "resolvedMetricsProviderCount": 67,
+    "metricsProviderCount": 68,
+    "resolvedMetricsProviderCount": 68,
     "unresolvedMetricsProviderCount": 0,
     "structuredProviderCount": 6,
-    "heuristicProviderCount": 15,
-    "providersWithPlans": 21,
+    "heuristicProviderCount": 16,
+    "providersWithPlans": 22,
     "pendingCount": 46,
-    "blockedPendingCount": 2,
+    "blockedPendingCount": 4,
     "probeConcurrency": 4,
     "probeMaxCandidates": 6
   },
@@ -408,12 +408,12 @@
           "unit": "月",
           "notes": "来源: https://inference.net/subscription/",
           "serviceDetails": [
-            "Kimi K3.1 Pro ≈ 550 / mo",
+            "Kimi K3.1 Pro ≈ 520 / mo",
             "Kimi K3.1 Pro Cyber ≈ 190 / mo",
             "Claude Opus 5.5 ≈ 89 / mo",
             "GPT-6.3 Astra ≈ 44 / mo",
-            "GLM-5.3 ≈ 780 / wk",
-            "Kimi K3.1 Pro ≈ 620 / wk"
+            "GLM-5.3 ≈ 710 / wk",
+            "Kimi K3.1 Pro ≈ 590 / wk"
           ]
         },
         {
@@ -425,12 +425,12 @@
           "unit": "月",
           "notes": null,
           "serviceDetails": [
-            "Kimi K3.1 Pro ≈ 550 / mo",
+            "Kimi K3.1 Pro ≈ 520 / mo",
             "Kimi K3.1 Pro Cyber ≈ 190 / mo",
             "Claude Opus 5.5 ≈ 89 / mo",
             "GPT-6.3 Astra ≈ 44 / mo",
-            "GLM-5.3 ≈ 780 / wk",
-            "Kimi K3.1 Pro ≈ 620 / wk"
+            "GLM-5.3 ≈ 710 / wk",
+            "Kimi K3.1 Pro ≈ 590 / wk"
           ]
         },
         {
@@ -442,12 +442,12 @@
           "unit": "月",
           "notes": null,
           "serviceDetails": [
-            "Kimi K3.1 Pro ≈ 550 / mo",
+            "Kimi K3.1 Pro ≈ 520 / mo",
             "Kimi K3.1 Pro Cyber ≈ 190 / mo",
             "Claude Opus 5.5 ≈ 89 / mo",
             "GPT-6.3 Astra ≈ 44 / mo",
-            "GLM-5.3 ≈ 780 / wk",
-            "Kimi K3.1 Pro ≈ 620 / wk"
+            "GLM-5.3 ≈ 710 / wk",
+            "Kimi K3.1 Pro ≈ 590 / wk"
           ]
         }
       ],
@@ -535,8 +535,8 @@
         },
         {
           "name": "官网价格参考 3",
-          "currentPrice": 28,
-          "currentPriceText": "$28/mo",
+          "currentPrice": 54,
+          "currentPriceText": "$54/mo",
           "originalPrice": null,
           "originalPriceText": null,
           "unit": "月",
@@ -559,6 +559,48 @@
       "privacyPolicyUrl": "https://www.krea.ai/privacy-policy",
       "termsOfServiceUrl": "https://www.krea.ai/terms",
       "statusPageUrl": null,
+      "parseMode": "official-website-heuristic"
+    },
+    {
+      "slug": "makora",
+      "openrouterName": "Makora",
+      "providerId": null,
+      "plans": [
+        {
+          "name": "官网价格参考",
+          "currentPrice": 20,
+          "currentPriceText": "$20/mo",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": "来源: https://www.makora.com/pricing",
+          "serviceDetails": [
+            "官网价格页参考，具体权益以官网说明为准"
+          ]
+        },
+        {
+          "name": "官网价格参考 2",
+          "currentPrice": 200,
+          "currentPriceText": "$200/mo",
+          "originalPrice": null,
+          "originalPriceText": null,
+          "unit": "月",
+          "notes": null,
+          "serviceDetails": [
+            "官网价格页参考，具体权益以官网说明为准"
+          ]
+        }
+      ],
+      "sourceUrls": [
+        "https://www.makora.com",
+        "https://www.makora.com/pricing"
+      ],
+      "pricingPageUrl": "https://www.makora.com/pricing",
+      "officialWebsiteUrl": "https://www.makora.com",
+      "websiteSource": "terms_of_service_url",
+      "privacyPolicyUrl": "https://www.makora.com/privacy-policy",
+      "termsOfServiceUrl": "https://www.makora.com/terms-of-service",
+      "statusPageUrl": "https://status.makora.com",
       "parseMode": "official-website-heuristic"
     },
     {
@@ -1199,6 +1241,15 @@
       "blocked": false
     },
     {
+      "slug": "alchemy",
+      "openrouterName": "Alchemy",
+      "providerId": null,
+      "officialWebsiteUrl": "https://legal.alchemy.com",
+      "pricingPageUrl": "https://legal.alchemy.com",
+      "reason": "官网价格页探测失败：https://legal.alchemy.com/pricing: HTTP 403",
+      "blocked": true
+    },
+    {
       "slug": "amazon-bedrock",
       "openrouterName": "Amazon Bedrock",
       "providerId": null,
@@ -1276,7 +1327,7 @@
       "providerId": null,
       "officialWebsiteUrl": "https://deepinfra.com",
       "pricingPageUrl": "https://deepinfra.com/pricing",
-      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.20 / $0.006 / $0.098）",
+      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.098 / $0.0029 / $0.294）",
       "blocked": false
     },
     {
@@ -1383,18 +1434,9 @@
       "openrouterName": "KT",
       "providerId": null,
       "officialWebsiteUrl": "https://tokenfactory.kt.com",
-      "pricingPageUrl": "https://tokenfactory.kt.com/pricing",
-      "reason": "官网价格页探测失败：https://tokenfactory.kt.com/prices: HTTP 404",
-      "blocked": false
-    },
-    {
-      "slug": "makora",
-      "openrouterName": "Makora",
-      "providerId": null,
-      "officialWebsiteUrl": "https://status.makora.com",
-      "pricingPageUrl": "https://status.makora.com",
-      "reason": "官网价格页探测失败：https://status.makora.com/pricing: HTTP 404",
-      "blocked": false
+      "pricingPageUrl": "https://tokenfactory.kt.com",
+      "reason": "官网价格页探测失败：homepage: HTTP 403",
+      "blocked": true
     },
     {
       "slug": "modelrun",
@@ -1465,7 +1507,7 @@
       "providerId": null,
       "officialWebsiteUrl": "https://parasail.io",
       "pricingPageUrl": "https://www.parasail.io/pricing",
-      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.01 / $0.00 / $0.30）",
+      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.30 / $1.20 / $0.006）",
       "blocked": false
     },
     {
