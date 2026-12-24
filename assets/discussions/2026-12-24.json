@@ -1,0 +1,120 @@
+{
+  "date": "2026-12-24",
+  "generatedAt": "2026-12-24T13:24:15.593Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 74,
+    "postsAfterKeywordFilter": 32,
+    "relevantPosts": 2,
+    "discussionsCreated": 2,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "daremen.com": 1,
+      "OpenAI": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1267352",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1267352",
+      "title": "Claude 套餐怎么选？Pro、Max、Ultra 一次说清",
+      "content": "利益相关先说清： daremen.com 是我自己的站，下面是我自己的方案，介意的朋友可以只看前面的选档思路。 好多人问 Pro、Max、Ultra 到底差在哪，今天一次说清，省得大家多花钱。 先说结论：不是越贵越好，看你每周用多少。 Pro：适合日常问答、写文案、轻度写代码，一天用几小时的人，入门选它不心疼。 Max：用量大约是 Pro 的 5 倍，适合把 Claude 当主力工具的人——整天开着写代码、改文档、跑长任务，Pro 经常撞限额的，升 Max。 Ultra：用量大约是 Pro 的 10 倍，适合重度用户和团队场景，基本不用算着额度用。 几个避坑提醒： 先从低档开始，用一周看自己撞不撞限额，再决定升不升，别一上来就顶配； 账号环境比套餐更重要：固定干净的 IP、专属环境，别在自己浏览器里到处登录，封号大多出在这里； 桌面端原生使用，语音和最新功能都正常，这点三档都一样。 我自己的方案（每月）：Pro ¥346 / Max ¥1843 / Ultra ¥3492。30 天内掉订免费补订（滥用、擅自切 IP、其他浏览器登录除外）。客服 10:00-02:00。 套餐页： htt",
+      "author": "StonyGround",
+      "createdAt": "2026-12-24T09:59:22.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.98,
+        "supplier": "daremen.com",
+        "supplierCategory": "chinese-provider",
+        "sentiment": "neutral",
+        "sentimentConfidence": 0.7,
+        "summary": "用户在 daremen.com 询问如何选择 Claude 套餐（Pro、Max、Ultra），并解释三档之间的用量、限额、账号环境差异，以及每月费用，建议先试低档一段时间再决定升级。",
+        "topics": [
+          "定价",
+          "套餐对比",
+          "用量",
+          "限额",
+          "账号环境",
+          "免费补订"
+        ],
+        "planMentioned": "Pro, Max, Ultra",
+        "language": "zh",
+        "category": "社区资讯"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/555",
+      "analyzedAt": "2026-12-24T13:53:07.518Z"
+    },
+    {
+      "id": "linuxdo-3423864",
+      "source": "linuxdo",
+      "sourceUrl": "https://linux.do/t/topic/3423864",
+      "title": "gpt订阅价格求助",
+      "content": "准备Google Play 订阅gpt，但是价格为什么这么贵，有知道怎么回事么？ Google Play地区 、 Goolge账号地区 和 付款地址 都确认过是美国了 7 posts - 5 participants Read full topic",
+      "author": "afreesoul",
+      "createdAt": "2026-12-24T12:55:27.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.85,
+        "supplier": "OpenAI",
+        "supplierCategory": "international-provider",
+        "sentiment": "negative",
+        "sentimentConfidence": 0.8,
+        "summary": "用户询问在Google Play上订阅GPT的价格为何如此昂贵",
+        "topics": [
+          "定价",
+          "订阅",
+          "GPT",
+          "Google Play"
+        ],
+        "planMentioned": "GPT",
+        "language": "zh",
+        "category": "社区资讯"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/556",
+      "analyzedAt": "2026-12-24T13:53:14.133Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/t/3424015.json → 403",
+    "linuxdo: https://linux.do/t/3423968.json → 403",
+    "linuxdo: https://linux.do/t/3423955.json → 403",
+    "linuxdo: https://linux.do/t/3423922.json → 403",
+    "linuxdo: https://linux.do/t/3423911.json → 403",
+    "linuxdo: https://linux.do/t/3423879.json → 403",
+    "linuxdo: https://linux.do/t/3423871.json → 403",
+    "linuxdo: https://linux.do/t/3423864.json → 403",
+    "linuxdo: https://linux.do/t/3423827.json → 403",
+    "linuxdo: https://linux.do/t/3423815.json → 403",
+    "analysis failed for v2ex-1267367: The operation was aborted due to timeout",
+    "analysis failed for v2ex-1267365: The operation was aborted due to timeout",
+    "analysis failed for v2ex-1267361: The operation was aborted due to timeout",
+    "analysis failed for v2ex-1267333: The operation was aborted due to timeout",
+    "analysis failed for v2ex-1267144: The operation was aborted due to timeout",
+    "analysis failed for v2ex-1267297: The operation was aborted due to timeout",
+    "analysis failed for linuxdo-3423879: The operation was aborted due to timeout"
+  ]
+}
