@@ -1,0 +1,206 @@
+{
+  "date": "2026-12-25",
+  "generatedAt": "2026-12-25T13:12:57.799Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 60,
+    "postsAfterKeywordFilter": 24,
+    "relevantPosts": 5,
+    "discussionsCreated": 5,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "Claude": 1,
+      "DeepSeek": 1,
+      "谷歌play": 1,
+      "InitAPI": 1,
+      "zcode": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1267679",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1267679",
+      "title": "用了 3 周的 Claude pro 封号了",
+      "content": "今天主要两个操作： 3 点多圣诞重置快过期了，点了重置，重置的时候还有 50%左右用量 用 Claude 研究了八字六爻",
+      "author": "jko123",
+      "createdAt": "2026-12-25T11:52:27.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.85,
+        "supplier": "Claude",
+        "supplierCategory": "international-provider",
+        "sentiment": "negative",
+        "sentimentConfidence": 0.9,
+        "summary": "用了3周后Claude Pro被封号，提到重置和剩余用量",
+        "topics": [
+          "封号",
+          "重置",
+          "用量",
+          "Claude Pro"
+        ],
+        "planMentioned": "Claude Pro",
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/557",
+      "analyzedAt": "2026-12-25T13:28:43.850Z"
+    },
+    {
+      "id": "v2ex-1267648",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1267648",
+      "title": "御三家唯独 codex 不重制，我太难受了",
+      "content": "如题，没额度了。再不重置又只有付费开 deepseek 了。最近 codex 3 倍额度暗改砍了 50%后就不够用了",
+      "author": "unvariable01",
+      "createdAt": "2026-12-25T09:09:11.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.95,
+        "supplier": "DeepSeek",
+        "supplierCategory": "chinese-provider",
+        "sentiment": "negative",
+        "sentimentConfidence": 0.9,
+        "summary": "用户抱怨 codex 套餐额度被砍半后不足，不得不考虑付费开通 deepseek。",
+        "topics": [
+          "定价",
+          "额度",
+          "codex",
+          "deepseek",
+          "套餐"
+        ],
+        "planMentioned": "codex",
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/558",
+      "analyzedAt": "2026-12-25T13:28:48.815Z"
+    },
+    {
+      "id": "linuxdo-3430389",
+      "source": "linuxdo",
+      "sourceUrl": "https://linux.do/t/topic/3430389",
+      "title": "求助! 在谷歌play 退款",
+      "content": "使用谷歌play 购买了claude code MAX 5x 订阅, 用了12天, 就在3分钟前,给我冻结了, 我用的就是注册ip, 一直没换过, 一直是个人使用! 被封了,应该没有概率解封了, 想求助各位佬, 如何给谷歌play 写信退款? 感谢各位佬! 1 post - 1 participant Read full topic",
+      "author": "BBQ",
+      "createdAt": "2026-12-25T13:09:36.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.98,
+        "supplier": "谷歌play",
+        "supplierCategory": "international-provider",
+        "sentiment": "negative",
+        "sentimentConfidence": 0.96,
+        "summary": "用户在谷歌Play上购买了claude code MAX 5x 订阅，12天后被冻结，认为自己只用个人注册IP，导致被封号，求助如何向谷歌Play写信退款。",
+        "topics": [
+          "退款",
+          "谷歌Play",
+          "claude code MAX 5x 订阅",
+          "冻结",
+          "个人使用"
+        ],
+        "planMentioned": "claude code MAX 5x 订阅",
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/559",
+      "analyzedAt": "2026-12-25T13:28:56.511Z"
+    },
+    {
+      "id": "linuxdo-3430362",
+      "source": "linuxdo",
+      "sourceUrl": "https://linux.do/t/topic/3430362",
+      "title": "关于 InitAPI（初元API）峰谷计费信息披露不透明的反馈：官网无公告、账单只显示 0.3x，白天实扣翻倍",
+      "content": "从 11 月初开始用 InitAPI 快两个月了，今天白天跑东西突然感觉余额掉得特别快，比如平时晚上 1 小时花 10 块钱的量，今天下午直接花到 20 块。我还以为被暗扣了，去扒了一遍用量记录和接口才搞明白是怎么回事，发出来给同样在用的佬友提个醒。 先说结论，账倒没算错，但这个做法确实有点坑人。 翻了下后台明细，同一个模型（ deepseek-v4.1-flash 破甲组）、同一个 Key，非长上下文： 早上 9 点前、中午 12 点到 14 点、晚上 18 点后，输入是 0.9998/1M 、输出 3.999/1M ，乘 0.3 倍率大概是 0.3 / 1.2 一百万。 工作日 09:00-12:00 和 14:00-18:00 ，输入直接变成 1.9995/1M 、输出 7.998/1M ，乘完 0.3 变成 0.6 / 2.4 一百万，直接翻倍。 最离谱的是， 官网上从头到尾没有任何公告 。站内公告一共就 3 条，最新一条还是 12 月 10 号的密钥安全提醒，条款里也没有。去用量页面看明细，不管白天晚上倍率全显示 0.3 ，分组里 peak_rate_enabled 也是 f",
+      "author": "Seven168",
+      "createdAt": "2026-12-25T13:01:21.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.95,
+        "supplier": "InitAPI",
+        "supplierCategory": "chinese-provider",
+        "sentiment": "negative",
+        "sentimentConfidence": 0.93,
+        "summary": "用户反映 InitAPI 在工作日白天峰谷计费规则不透明，导致费用翻倍，缺乏官方公告，影响使用体验。",
+        "topics": [
+          "定价",
+          "峰谷计费",
+          "透明度",
+          "使用体验",
+          "账单",
+          "时段翻倍",
+          "官网公告"
+        ],
+        "planMentioned": null,
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/560",
+      "analyzedAt": "2026-12-25T13:29:04.949Z"
+    },
+    {
+      "id": "linuxdo-3430360",
+      "source": "linuxdo",
+      "sourceUrl": "https://linux.do/t/topic/3430360",
+      "title": "zcode的weekend 福利 1亿glm5.4抓紧领",
+      "content": "8 posts - 5 participants Read full topic",
+      "author": "aplicity",
+      "createdAt": "2026-12-25T13:01:09.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.8,
+        "supplier": "zcode",
+        "supplierCategory": "chinese-provider",
+        "sentiment": "positive",
+        "sentimentConfidence": 0.85,
+        "summary": "zcode的周末福利提供1亿GLM5.4额度，呼吁用户抓紧领取。",
+        "topics": [
+          "福利",
+          "glm5.4",
+          "抽奖",
+          "定价"
+        ],
+        "planMentioned": "glm5.4",
+        "language": "zh",
+        "category": "Announcements"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/561",
+      "analyzedAt": "2026-12-25T13:29:10.046Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/t/3430402.json → 403",
+    "linuxdo: https://linux.do/t/3430399.json → 403",
+    "linuxdo: https://linux.do/t/3430389.json → 403",
+    "linuxdo: https://linux.do/t/3430372.json → 403",
+    "linuxdo: https://linux.do/t/3430364.json → 403",
+    "linuxdo: https://linux.do/t/3430360.json → 403",
+    "linuxdo: https://linux.do/t/3430353.json → 403"
+  ]
+}
