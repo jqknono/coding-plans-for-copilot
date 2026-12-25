@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-24T15:30:34.458Z",
-  "generatedAtBeijing": "2026年12月24日 23:30:34",
+  "generatedAt": "2026-12-25T15:32:05.917Z",
+  "generatedAtBeijing": "2026年12月25日 23:32:05",
   "sourceGeneratedAt": "2026-12-22T08:28:59.270Z",
   "sourceGeneratedAtBeijing": "2026年12月22日 16:28:59",
-  "sourceMetricsGeneratedAt": "2026-12-24T15:29:35.742Z",
-  "sourceMetricsGeneratedAtBeijing": "2026年12月24日 23:29:35",
+  "sourceMetricsGeneratedAt": "2026-12-25T15:31:14.360Z",
+  "sourceMetricsGeneratedAtBeijing": "2026年12月25日 23:31:14",
   "summary": {
     "openrouterProviderCount": 137,
-    "metricsProviderCount": 68,
-    "resolvedMetricsProviderCount": 68,
+    "metricsProviderCount": 67,
+    "resolvedMetricsProviderCount": 67,
     "unresolvedMetricsProviderCount": 0,
     "structuredProviderCount": 6,
     "heuristicProviderCount": 16,
     "providersWithPlans": 22,
-    "pendingCount": 46,
+    "pendingCount": 45,
     "blockedPendingCount": 4,
     "probeConcurrency": 4,
     "probeMaxCandidates": 6
@@ -400,7 +400,7 @@
       "providerId": null,
       "plans": [
         {
-          "name": "Starter",
+          "name": "官网价格参考",
           "currentPrice": 20,
           "currentPriceText": "$20/mo",
           "originalPrice": null,
@@ -408,16 +408,16 @@
           "unit": "月",
           "notes": "来源: https://inference.net/subscription/",
           "serviceDetails": [
-            "Kimi K3.1 Pro ≈ 520 / mo",
-            "Kimi K3.1 Pro Cyber ≈ 190 / mo",
-            "Claude Opus 5.5 ≈ 89 / mo",
-            "GPT-6.3 Astra ≈ 44 / mo",
-            "GLM-5.3 ≈ 710 / wk",
-            "Kimi K3.1 Pro ≈ 590 / wk"
+            "GLM-5.3 630/mo",
+            "Kimi K3.1 Pro 520/mo",
+            "Kimi K3.1 Pro Cyber 190/mo",
+            "DeepSeek V4.1 Flash 1214 8,700/wk",
+            "GLM-5.3 710/wk",
+            "Kimi K3.1 Pro 590/wk"
           ]
         },
         {
-          "name": "Pro",
+          "name": "官网价格参考 2",
           "currentPrice": 100,
           "currentPriceText": "$100/mo",
           "originalPrice": null,
@@ -425,16 +425,16 @@
           "unit": "月",
           "notes": null,
           "serviceDetails": [
-            "Kimi K3.1 Pro ≈ 520 / mo",
-            "Kimi K3.1 Pro Cyber ≈ 190 / mo",
-            "Claude Opus 5.5 ≈ 89 / mo",
-            "GPT-6.3 Astra ≈ 44 / mo",
-            "GLM-5.3 ≈ 710 / wk",
-            "Kimi K3.1 Pro ≈ 590 / wk"
+            "GLM-5.3 630/mo",
+            "Kimi K3.1 Pro 520/mo",
+            "Kimi K3.1 Pro Cyber 190/mo",
+            "DeepSeek V4.1 Flash 1214 8,700/wk",
+            "GLM-5.3 710/wk",
+            "Kimi K3.1 Pro 590/wk"
           ]
         },
         {
-          "name": "Pro",
+          "name": "官网价格参考 3",
           "currentPrice": 200,
           "currentPriceText": "$200/mo",
           "originalPrice": null,
@@ -442,12 +442,12 @@
           "unit": "月",
           "notes": null,
           "serviceDetails": [
-            "Kimi K3.1 Pro ≈ 520 / mo",
-            "Kimi K3.1 Pro Cyber ≈ 190 / mo",
-            "Claude Opus 5.5 ≈ 89 / mo",
-            "GPT-6.3 Astra ≈ 44 / mo",
-            "GLM-5.3 ≈ 710 / wk",
-            "Kimi K3.1 Pro ≈ 590 / wk"
+            "GLM-5.3 630/mo",
+            "Kimi K3.1 Pro 520/mo",
+            "Kimi K3.1 Pro Cyber 190/mo",
+            "DeepSeek V4.1 Flash 1214 8,700/wk",
+            "GLM-5.3 710/wk",
+            "Kimi K3.1 Pro 590/wk"
           ]
         }
       ],
@@ -535,8 +535,8 @@
         },
         {
           "name": "官网价格参考 3",
-          "currentPrice": 54,
-          "currentPriceText": "$54/mo",
+          "currentPrice": 28,
+          "currentPriceText": "$28/mo",
           "originalPrice": null,
           "originalPriceText": null,
           "unit": "月",
@@ -1463,15 +1463,6 @@
       "officialWebsiteUrl": "https://near.ai",
       "pricingPageUrl": "https://near.ai/pricing",
       "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.04 / $1.35 / $0.08）",
-      "blocked": false
-    },
-    {
-      "slug": "nebius",
-      "openrouterName": "Nebius",
-      "providerId": null,
-      "officialWebsiteUrl": "https://docs.nebius.com",
-      "pricingPageUrl": "https://docs.nebius.com",
-      "reason": "官网价格页探测失败：https://docs.nebius.com/pricing: HTTP 404",
       "blocked": false
     },
     {
