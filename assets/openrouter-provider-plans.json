@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-25T15:32:05.917Z",
-  "generatedAtBeijing": "2026年12月25日 23:32:05",
-  "sourceGeneratedAt": "2026-12-22T08:28:59.270Z",
-  "sourceGeneratedAtBeijing": "2026年12月22日 16:28:59",
-  "sourceMetricsGeneratedAt": "2026-12-25T15:31:14.360Z",
-  "sourceMetricsGeneratedAtBeijing": "2026年12月25日 23:31:14",
+  "generatedAt": "2026-12-26T14:45:15.103Z",
+  "generatedAtBeijing": "2026年12月26日 22:45:15",
+  "sourceGeneratedAt": "2026-12-26T14:44:23.168Z",
+  "sourceGeneratedAtBeijing": "2026年12月26日 22:44:23",
+  "sourceMetricsGeneratedAt": "2026-12-26T14:44:25.837Z",
+  "sourceMetricsGeneratedAtBeijing": "2026年12月26日 22:44:25",
   "summary": {
     "openrouterProviderCount": 137,
     "metricsProviderCount": 67,
@@ -535,8 +535,8 @@
         },
         {
           "name": "官网价格参考 3",
-          "currentPrice": 28,
-          "currentPriceText": "$28/mo",
+          "currentPrice": 42,
+          "currentPriceText": "$42/mo",
           "originalPrice": null,
           "originalPriceText": null,
           "unit": "月",
