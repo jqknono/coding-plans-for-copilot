@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-26",
+  "generatedAt": "2026-12-26T12:34:58.275Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 66,
+    "postsAfterKeywordFilter": 24,
+    "relevantPosts": 1,
+    "discussionsCreated": 1,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "Anthropic (Claude)": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1267831",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1267831",
+      "title": "开了 claude duet 之后 ultra 被封了",
+      "content": "RT 总觉得 A/一直在钓鱼 现在用啥好啊 是不是 team 比较稳 有无推荐",
+      "author": "setsuryou",
+      "createdAt": "2026-12-26T11:35:55.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.78,
+        "supplier": "Anthropic (Claude)",
+        "supplierCategory": "international-provider",
+        "sentiment": "negative",
+        "sentimentConfidence": 0.8,
+        "summary": "用户反映开通 claude duet 后 ultra 账号被封，怀疑 Anthropic 在钓鱼，询问是否改用 team 更稳定，并求推荐。",
+        "topics": [
+          "封号",
+          "订阅",
+          "套餐对比",
+          "Claude",
+          "账号稳定性"
+        ],
+        "planMentioned": "Claude Duet / Ultra / Team",
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/563",
+      "analyzedAt": "2026-12-26T12:47:11.159Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/t/3434868.json → 403",
+    "linuxdo: https://linux.do/t/3434861.json → 403",
+    "linuxdo: https://linux.do/t/3434848.json → 403",
+    "linuxdo: https://linux.do/t/3434838.json → 403",
+    "linuxdo: https://linux.do/t/3434819.json → 403",
+    "linuxdo: https://linux.do/t/3434765.json → 403",
+    "linuxdo: https://linux.do/t/3434752.json → 403"
+  ]
+}
