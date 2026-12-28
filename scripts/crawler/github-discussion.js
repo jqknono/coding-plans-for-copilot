@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 'use strict';
 
+const timers = require('node:timers/promises');
+
 const GRAPHQL_URL = 'https://api.github.com/graphql';
 const REQUEST_TIMEOUT_MS = 15_000;
+const VERIFY_RETRY_DELAYS_MS = [1000, 3000, 5000];
 
 const REPO_OWNER = 'jqknono';
 const REPO_NAME = 'coding-plans-for-copilot';
@@ -29,13 +32,17 @@ async function graphql(query, variables = {}) {
 
   if (!response.ok) {
     const body = await response.text().catch(() => '');
-    throw new Error(`GitHub GraphQL HTTP ${response.status}: ${body.slice(0, 200)}`);
+    const error = new Error(`GitHub GraphQL HTTP ${response.status}: ${body.slice(0, 200)}`);
+    error.retryable = response.status === 408 || response.status === 429 || response.status >= 500;
+    throw error;
   }
 
   const data = await response.json();
   if (data.errors) {
     const messages = data.errors.map((e) => e.message).join('; ');
-    throw new Error(messages);
+    const error = new Error(messages);
+    error.retryable = data.errors.every((e) => e.type === 'INTERNAL' || e.type === 'SERVICE_UNAVAILABLE');
+    throw error;
   }
   return data.data;
 }
@@ -129,11 +136,20 @@ function labelColor(name) {
   return 'ededed'; // gray
 }
 
+function nextCursor(pageInfo, seen) {
+  if (pageInfo?.hasNextPage === false) return null;
+  const cursor = pageInfo?.endCursor;
+  if (pageInfo?.hasNextPage !== true || !cursor || seen.has(cursor)) {
+    throw new Error('Invalid GitHub pagination: missing or repeated cursor');
+  }
+  seen.add(cursor);
+  return cursor;
+}
+
 async function loadAllLabelsIntoCache(labelCache) {
   let cursor = null;
-  let hasNextPage = true;
-
-  while (hasNextPage) {
+  const seen = new Set();
+  do {
     const data = await graphql(
       `
         query ($owner: String!, $name: String!, $cursor: String) {
@@ -158,9 +174,8 @@ async function loadAllLabelsIntoCache(labelCache) {
     for (const label of labels.nodes) {
       labelCache.set(labelCacheKey(label.name), label.id);
     }
-    hasNextPage = Boolean(labels.pageInfo?.hasNextPage);
-    cursor = labels.pageInfo?.endCursor || null;
-  }
+    cursor = nextCursor(labels.pageInfo, seen);
+  } while (cursor);
 }
 
 async function findLabelIdByName(tagName) {
@@ -276,16 +291,31 @@ function splitLabelValues(value) {
  * Rules: split multi-value supplier/topics, trim, collapse whitespace to `-`, deduplicate.
  */
 function buildCanonicalLabels(analysis) {
-  const labels = new Set();
+  const labels = new Map();
+  function add(name) {
+    const key = labelCacheKey(name);
+    if (!labels.has(key)) labels.set(key, name);
+  }
   for (const supplier of splitLabelValues(analysis?.supplier)) {
-    labels.add(`supplier:${normalizeLabelSegment(supplier)}`);
+    add(`supplier:${normalizeLabelSegment(supplier)}`);
   }
-  if (analysis?.sentiment) labels.add(`sentiment:${analysis.sentiment}`);
-  if (analysis?.language) labels.add(`lang:${analysis.language}`);
+  if (analysis?.sentiment) add(`sentiment:${analysis.sentiment}`);
+  if (analysis?.language) add(`lang:${analysis.language}`);
   for (const topic of splitLabelValues(analysis?.topics)) {
-    labels.add(`topic:${normalizeLabelSegment(topic)}`);
+    add(`topic:${normalizeLabelSegment(topic)}`);
   }
-  return [...labels];
+  return [...labels.values()];
+}
+
+// GitHub label names are unique ignoring case. Keep the first requested spelling.
+function getMissingLabels(expected, actual) {
+  const seen = new Set(actual.map((label) => labelCacheKey(label.name)));
+  return expected.filter((name) => {
+    const key = labelCacheKey(name);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 /**
@@ -326,11 +356,15 @@ async function ensureAndAddLabels(discussionId, discussionNumber, tags, labelCac
 
 // ─── Read-back verification ───
 
-async function verifyDiscussion(discussionNumber, options = {}) {
-  try {
+async function readDiscussion(discussionNumber) {
+  const seen = new Set();
+  const labels = [];
+  let cursor = null;
+  let discussion;
+  do {
     const data = await graphql(
       `
-        query ($owner: String!, $name: String!, $number: Int!) {
+        query ($owner: String!, $name: String!, $number: Int!, $cursor: String) {
           repository(owner: $owner, name: $name) {
             discussion(number: $number) {
               category {
@@ -338,7 +372,9 @@ async function verifyDiscussion(discussionNumber, options = {}) {
                 slug
               }
               body
-              labels(first: 20) {
+              labels(first: 100, after: $cursor) {
+                totalCount
+                pageInfo { hasNextPage endCursor }
                 nodes {
                   name
                 }
@@ -347,15 +383,46 @@ async function verifyDiscussion(discussionNumber, options = {}) {
           }
         }
       `,
-      { owner: REPO_OWNER, name: REPO_NAME, number: discussionNumber },
+      { owner: REPO_OWNER, name: REPO_NAME, number: discussionNumber, cursor },
     );
-    const d = data.repository.discussion;
-    return {
-      category: d.category?.name ?? '',
-      categorySlug: d.category?.slug ?? '',
-      body: d.body ?? '',
-      labels: d.labels.nodes,
-    };
+    discussion = data.repository.discussion;
+    if (!discussion) throw new Error(`Discussion #${discussionNumber} not found`);
+    labels.push(...discussion.labels.nodes);
+    cursor = nextCursor(discussion.labels.pageInfo, seen);
+  } while (cursor);
+
+  const count = new Set(labels.map((label) => labelCacheKey(label.name))).size;
+  if (count !== discussion.labels.totalCount) {
+    const error = new Error(`Incomplete label read: got ${count} of ${discussion.labels.totalCount}`);
+    error.retryable = true;
+    throw error;
+  }
+  return {
+    category: discussion.category?.name ?? '',
+    categorySlug: discussion.category?.slug ?? '',
+    body: discussion.body ?? '',
+    labels,
+  };
+}
+
+async function verifyDiscussion(discussionNumber, options = {}) {
+  try {
+    for (let attempt = 0; ; attempt++) {
+      const delay = VERIFY_RETRY_DELAYS_MS[attempt];
+      let reason;
+      try {
+        const result = await readDiscussion(discussionNumber);
+        const missing = getMissingLabels(options.expectedLabels ?? [], result.labels);
+        if (!missing.length || delay === undefined) return { ...result, missingLabels: missing };
+        reason = `missing labels: ${missing.join(', ')}`;
+      } catch (error) {
+        const transient = error.retryable || error.name === 'TimeoutError' || error.message === 'fetch failed';
+        if (!transient || delay === undefined) throw error;
+        reason = error.message;
+      }
+      console.warn(`[github] #${discussionNumber}: ${reason}, retrying read in ${delay}ms`);
+      await timers.setTimeout(delay);
+    }
   } catch (error) {
     if (options.throwOnError) {
       throw error;
@@ -410,6 +477,51 @@ ${repliesSection}
 <sub>由社区爬虫自动生成于 ${generatedAt}</sub>`;
 }
 
+function discussionErrors(result, expectedCategory) {
+  const errors = [];
+  if (expectedCategory && result.category !== expectedCategory && result.categorySlug !== expectedCategory) {
+    errors.push(
+      `category: expected name or slug "${expectedCategory}", ` +
+        `got name "${result.category}" and slug "${result.categorySlug}"`,
+    );
+  }
+  if (result.missingLabels.length) errors.push(`missing labels: ${result.missingLabels.join(', ')}`);
+  if (result.body.includes('**标签**')) errors.push('body still contains legacy tag line');
+  return errors;
+}
+
+// A failed or timed-out mutation may have succeeded. Always read before repair,
+// and keep the URL so the independent verifier can check the final state.
+async function syncPublishedDiscussion(discussion, tags, { created, expectedCategory }) {
+  const { id, number } = discussion;
+  const cache = new Map();
+  async function attach(names) {
+    try {
+      await ensureAndAddLabels(id, number, names, cache);
+    } catch (error) {
+      console.warn(`[github] label write failed for #${number}: ${error.message}`);
+    }
+  }
+
+  try {
+    // Existing discussions only need the missing labels.
+    if (created) await attach(tags);
+    const options = { expectedLabels: tags, throwOnError: true };
+    let verified = await verifyDiscussion(number, options);
+    if (verified.missingLabels.length) {
+      console.warn(`[github] repairing missing labels for #${number}: ${verified.missingLabels.join(', ')}`);
+      await attach(verified.missingLabels);
+      verified = await verifyDiscussion(number, options);
+    }
+
+    const errors = discussionErrors(verified, expectedCategory);
+    if (errors.length) throw new Error(errors.join('; '));
+    console.log(`[github] verification passed for #${number}`);
+  } catch (error) {
+    console.warn(`[github] verification failed for #${number}: ${error.message}`);
+  }
+}
+
 // ─── Main entry ───
 
 async function createDiscussionForPost(post, analysis, generatedAt, categories) {
@@ -419,19 +531,11 @@ async function createDiscussionForPost(post, analysis, generatedAt, categories) 
     return null;
   }
 
+  const tags = buildCanonicalLabels(analysis);
   const existing = await findExistingDiscussion(post.url);
   if (existing) {
     console.log(`[github] discussion already exists for ${post.id}: ${existing.url}`);
-    // Re-apply labels on existing discussions so multi-supplier splits and earlier
-    // best-effort failures can self-heal on subsequent crawls.
-    try {
-      const tags = buildCanonicalLabels(analysis);
-      await ensureAndAddLabels(existing.id, existing.number, tags);
-    } catch (error) {
-      console.warn(
-        `\x1b[33m⚠️ [github] failed to sync labels for existing discussion #${existing.number}: ${error.message}\x1b[0m`,
-      );
-    }
+    await syncPublishedDiscussion(existing, tags, { created: false, expectedCategory: analysis.category });
     return existing.url;
   }
 
@@ -465,36 +569,10 @@ async function createDiscussionForPost(post, analysis, generatedAt, categories) 
     const discussion = await createDiscussion(repoId, category.id, title, body);
     console.log(`[github] created discussion #${discussion.number}: ${discussion.url}`);
 
-    // Add labels (best-effort: discussion should still be kept if a label fails)
-    const tags = buildCanonicalLabels(analysis);
-    await ensureAndAddLabels(discussion.id, discussion.number, tags);
-
-    // Post-creation read-back verification
-    const verified = await verifyDiscussion(discussion.number);
-    if (verified) {
-      if (verified.category !== category.name) {
-        throw new Error(
-          `Post-creation verification failed for #${discussion.number}: ` +
-            `expected category "${category.name}", got "${verified.category}"`,
-        );
-      }
-      const actualLabelNames = new Set(verified.labels.map((l) => l.name));
-      const missingLabels = tags.filter((t) => !actualLabelNames.has(t));
-      if (missingLabels.length > 0) {
-        // Labels are best-effort; do not drop a successfully created discussion.
-        console.warn(
-          `\x1b[33m⚠️ [github] post-creation verification warning for #${discussion.number}: ` +
-            `missing labels: ${missingLabels.join(', ')}\x1b[0m`,
-        );
-      }
-      if (verified.body.includes('**标签**')) {
-        throw new Error(
-          `Post-creation verification failed for #${discussion.number}: ` + `body still contains legacy tag line`,
-        );
-      }
-      console.log(`[github] post-creation verification passed for #${discussion.number}`);
-    }
-
+    await syncPublishedDiscussion(discussion, tags, {
+      created: true,
+      expectedCategory: analysis.category || category.name,
+    });
     return discussion.url;
   } catch (error) {
     console.warn(`\x1b[31m❌ [github] failed to create discussion for ${post.id}: ${error.message}\x1b[0m`);
@@ -509,6 +587,7 @@ module.exports = {
   normalizeLabelSegment,
   buildDiscussionBody,
   verifyDiscussion,
+  discussionErrors,
   graphql,
   getRepoId,
   getDiscussionCategories,
@@ -517,6 +596,9 @@ module.exports = {
   addLabelsToDiscussion,
   labelColor,
   labelCacheKey,
+  getMissingLabels,
+  loadAllLabelsIntoCache,
+  nextCursor,
   REPO_OWNER,
   REPO_NAME,
 };

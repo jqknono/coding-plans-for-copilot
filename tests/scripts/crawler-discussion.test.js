@@ -10,11 +10,13 @@ const {
   splitLabelValues,
   normalizeLabelSegment,
   buildDiscussionBody,
+  createDiscussionForPost,
+  verifyDiscussion,
   ensureLabel,
   labelCacheKey,
 } = require('../../scripts/crawler/github-discussion');
 
-const { removeTagLineFromBody } = require('../../scripts/discussions/migrate-discussion-labels');
+const { migrateDiscussion, removeTagLineFromBody } = require('../../scripts/discussions/migrate-discussion-labels');
 const {
   buildExpectedState,
   escapeWorkflowCommand,
@@ -454,7 +456,7 @@ test('verifySingle accepts category slugs and case-insensitive GitHub labels', a
           discussion: {
             category: { name: 'Announcements', slug: 'announcements' },
             body: 'Current crawler body',
-            labels: { nodes: [{ name: 'supplier:OpenCode' }] },
+            labels: labelPage(['supplier:OpenCode']),
           },
         },
       },
@@ -480,6 +482,183 @@ test('verifySingle accepts category slugs and case-insensitive GitHub labels', a
     }
   }
 });
+
+// ─── Discussion read-back and repair ───
+
+function labelPage(names, totalCount = names.length, endCursor = null) {
+  return {
+    nodes: names.map((name) => ({ name })),
+    totalCount,
+    pageInfo: { hasNextPage: endCursor !== null, endCursor },
+  };
+}
+
+function discussionResponse(labels) {
+  return { repository: { discussion: { category: { name: 'General' }, body: 'post', labels } } };
+}
+
+function mockGitHub(t, handler) {
+  const previous = process.env.COMMUNITY_CRAWLER_TOKEN;
+  process.env.COMMUNITY_CRAWLER_TOKEN = 'test-token';
+  t.after(() => {
+    if (previous === undefined) delete process.env.COMMUNITY_CRAWLER_TOKEN;
+    else process.env.COMMUNITY_CRAWLER_TOKEN = previous;
+  });
+  const delays = [];
+  t.mock.method(require('node:timers/promises'), 'setTimeout', async (ms) => delays.push(ms));
+  t.mock.method(global, 'fetch', async (_, options) => {
+    const { query, variables } = JSON.parse(options.body);
+    const data = handler(query, variables);
+    if (data instanceof Response) return data;
+    return Response.json({ data });
+  });
+  return delays;
+}
+
+for (const count of [0, 20, 21, 100, 101]) {
+  test(`verifyDiscussion reads all ${count} labels before comparing`, async (t) => {
+    const names = Array.from({ length: count }, (_, i) => `topic:${i}`);
+    if (count) names[count - 1] = 'topic:发票';
+    const cursors = [];
+    const delays = mockGitHub(t, (query, { cursor }) => {
+      assert.match(query, /labels\(first: 100, after: \$cursor\)/);
+      assert.match(query, /totalCount\s+pageInfo\s*{\s*hasNextPage\s+endCursor/);
+      cursors.push(cursor);
+      const start = cursor === null ? 0 : 100;
+      return discussionResponse(labelPage(names.slice(start, start + 100), count, start + 100 < count ? 'p2' : null));
+    });
+    const result = await verifyDiscussion(564, { throwOnError: true, expectedLabels: names });
+    assert.deepEqual(result.labels.map((l) => l.name), names);
+    assert.deepEqual(result.missingLabels, []);
+    assert.deepEqual(cursors, count > 100 ? [null, 'p2'] : [null]);
+    assert.deepEqual(delays, []);
+  });
+}
+
+for (const cursor of [null, 'stuck']) {
+  test(`verifyDiscussion rejects a missing or repeated cursor (${cursor})`, async (t) => {
+    let reads = 0;
+    mockGitHub(t, () => {
+      assert.ok(++reads <= 2);
+      const page = labelPage(['topic:first'], 2, cursor);
+      page.pageInfo.hasNextPage = true;
+      return discussionResponse(page);
+    });
+    await assert.rejects(verifyDiscussion(564, { throwOnError: true }), /missing or repeated cursor/);
+    assert.equal(reads, cursor ? 2 : 1);
+  });
+}
+
+test('migration checks the next label page before attempting any writes', async (t) => {
+  const first = labelPage(Array.from({ length: 100 }, (_, i) => `topic:${i}`), 101, 'p2');
+  const cursors = [];
+  mockGitHub(t, (query, { cursor }) => {
+    assert.match(query, /^\s*query/);
+    cursors.push(cursor);
+    return discussionResponse(cursor ? labelPage(['topic:OpenAI'], 101) : first);
+  });
+  const discussion = { number: 564, category: { name: 'General' }, labels: first, body: 'post' };
+  assert.equal(await migrateDiscussion(discussion, ['topic:openai'], new Map(), 'C'), 'skipped');
+  assert.deepEqual(cursors, [null, 'p2']);
+});
+
+test('verifySingle retries transient errors and delayed labels without writing', async (t) => {
+  let reads = 0;
+  const delays = mockGitHub(t, (query) => {
+    assert.match(query, /^\s*query/);
+    reads++;
+    if (reads === 1) throw new TypeError('fetch failed');
+    if (reads === 2) return new Response('unavailable', { status: 503 });
+    return discussionResponse(labelPage(reads === 3 ? [] : ['topic:发票']));
+  });
+  assert.equal(await verifySingle(564, { labels: ['topic:发票'] }), true);
+  assert.deepEqual(delays, [1000, 3000, 5000]);
+});
+
+test('verifySingle rejects an incomplete response even when expected labels are present', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const delays = mockGitHub(t, () => discussionResponse(labelPage(['topic:发票'], 2)));
+  const failures = [];
+  assert.equal(await verifySingle(564, { labels: ['topic:发票'] }, failures), false);
+  assert.match(failures[0].reason, /Incomplete label read/);
+  assert.deepEqual(delays, [1000, 3000, 5000]);
+});
+
+test('verifySingle reports persistent missing labels without mutation or retrying permission errors', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const queries = [];
+  const delays = mockGitHub(t, (query, { number }) => {
+    queries.push(query);
+    if (number === 565) return new Response('forbidden', { status: 403 });
+    return discussionResponse(labelPage([]));
+  });
+  const failures = [];
+  for (const number of [564, 565]) {
+    assert.equal(await verifySingle(number, { labels: ['topic:发票'] }, failures), false);
+  }
+  assert.equal(failures[0].reason, 'missing labels: topic:发票');
+  assert.match(failures[1].reason, /HTTP 403/);
+  assert.equal(queries.length, 5);
+  assert.ok(queries.every((query) => /^\s*query/.test(query)));
+  assert.deepEqual(delays, [1000, 3000, 5000]);
+});
+
+for (const scenario of ['delayed', 'repaired', 'persistent', 'existing', 'write timeout', 'incomplete read']) {
+  test(`publish verifies labels and preserves the Discussion URL: ${scenario}`, async (t) => {
+    const discussion = { id: 'D', number: 564, url: 'https://example.com/discussions/564' };
+    const writes = [];
+    const messages = [];
+    for (const method of ['log', 'warn']) t.mock.method(console, method, (line) => messages.push(line));
+    let reads = 0;
+    const delays = mockGitHub(t, (query, variables) => {
+      if (query.includes('searchQuery:')) {
+        return { repository: { discussions: { nodes: scenario === 'existing' ? [discussion] : [] } } };
+      }
+      if (query.includes('mutation CreateDiscussion')) return { createDiscussion: { discussion } };
+      if (query.includes('mutation AddLabels')) {
+        writes.push(variables.labelIds);
+        if (scenario === 'write timeout') throw new DOMException('timeout', 'TimeoutError');
+        return { addLabelsToLabelable: { labelable: { id: 'D' } } };
+      }
+      if (query.includes('discussion(number:')) {
+        reads++;
+        if (scenario === 'incomplete read') return discussionResponse(labelPage(['topic:OpenAI'], 2));
+        const complete =
+          scenario === 'write timeout' ||
+          (scenario === 'delayed' && reads > 1) ||
+          (scenario === 'repaired' && writes.length === 2) ||
+          (scenario === 'existing' && writes.length === 1);
+        return discussionResponse(labelPage(complete ? ['topic:OpenAI', 'topic:发票'] : ['topic:OpenAI']));
+      }
+      if (query.includes('labels(first:')) {
+        const labels = labelPage(['topic:OpenAI', 'topic:发票']);
+        labels.nodes.forEach((label, i) => { label.id = `L${i}`; });
+        return { repository: { labels } };
+      }
+      if (query.includes('repository(owner:')) return { repository: { id: 'R' } };
+      throw new Error('unexpected query');
+    });
+    const url = await createDiscussionForPost(
+      { id: 'post', content: 'post', url: 'https://example.com/post' },
+      { topics: ['openai', 'OpenAI', '发票'], category: 'General' },
+      '2026-12-27',
+      [{ id: 'C', name: 'General' }],
+    );
+    assert.equal(url, discussion.url);
+    const expectedWrites = scenario === 'existing' ? [] : [['L0', 'L1']];
+    if (['repaired', 'persistent', 'existing'].includes(scenario)) expectedWrites.push(['L1']);
+    assert.deepEqual(writes, expectedWrites);
+    const failed = scenario === 'persistent' || scenario === 'incomplete read';
+    assert.equal(messages.some((line) => line.includes('verification passed')), !failed);
+    const failure = messages.find((line) => line.includes('verification failed for #564'));
+    assert.equal(Boolean(failure), failed);
+    if (scenario === 'persistent') assert.match(failure, /missing labels: topic:发票/);
+    if (scenario === 'incomplete read') assert.match(failure, /Incomplete label read/);
+    if (scenario === 'delayed') assert.deepEqual(delays, [1000]);
+    if (scenario === 'repaired') assert.deepEqual(delays, [1000, 3000, 5000]);
+    if (scenario === 'write timeout') assert.equal(reads, 1);
+  });
+}
 
 // ─── Linux.do fallback regression ───
 

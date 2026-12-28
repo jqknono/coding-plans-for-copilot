@@ -22,6 +22,8 @@ const {
   graphql,
   buildCanonicalLabels,
   verifyDiscussion,
+  discussionErrors,
+  nextCursor,
   REPO_OWNER,
   REPO_NAME,
 } = require('../crawler/github-discussion');
@@ -91,6 +93,7 @@ function buildExpectedState(post) {
 async function fetchAllCrawlerDiscussions() {
   const discussions = [];
   let cursor = null;
+  const seen = new Set();
 
   while (true) {
     const data = await graphql(
@@ -104,16 +107,7 @@ async function fetchAllCrawlerDiscussions() {
               }
               nodes {
                 number
-                title
                 body
-                category {
-                  name
-                }
-                labels(first: 20) {
-                  nodes {
-                    name
-                  }
-                }
               }
             }
           }
@@ -129,8 +123,8 @@ async function fetchAllCrawlerDiscussions() {
         discussions.push(d);
       }
     }
-    if (!page.pageInfo.hasNextPage) break;
-    cursor = page.pageInfo.endCursor;
+    cursor = nextCursor(page.pageInfo, seen);
+    if (!cursor) break;
   }
 
   return discussions;
@@ -139,41 +133,16 @@ async function fetchAllCrawlerDiscussions() {
 async function verifySingle(discussionNumber, expectedState = null, failures = []) {
   let result;
   try {
-    result = await verifyDiscussion(discussionNumber, { throwOnError: true });
+    result = await verifyDiscussion(discussionNumber, {
+      throwOnError: true,
+      expectedLabels: expectedState?.labels,
+    });
   } catch (error) {
     reportFailure(discussionNumber, `could not fetch discussion: ${error.message}`, failures);
     return false;
   }
 
-  const errors = [];
-
-  // Check category only when we know which category the crawler intended.
-  if (
-    expectedState?.expectedCategory &&
-    result.category !== expectedState.expectedCategory &&
-    result.categorySlug !== expectedState.expectedCategory
-  ) {
-    errors.push(
-      `category: expected name or slug "${expectedState.expectedCategory}", ` +
-        `got name "${result.category}" and slug "${result.categorySlug}"`,
-    );
-  }
-
-  // Check labels
-  if (Array.isArray(expectedState?.labels)) {
-    // GitHub label names are case-insensitive for uniqueness. Match the same way
-    // so an existing supplier:OpenCode label satisfies supplier:opencode.
-    const actualLabelNames = new Set(result.labels.map((l) => l.name.toLocaleLowerCase('en-US')));
-    const missing = expectedState.labels.filter((l) => !actualLabelNames.has(l.toLocaleLowerCase('en-US')));
-    if (missing.length > 0) {
-      errors.push(`missing labels: ${missing.join(', ')}`);
-    }
-  }
-
-  // Check body for legacy tag line
-  if (result.body.includes('**标签**')) {
-    errors.push('body still contains legacy tag line');
-  }
+  const errors = discussionErrors(result, expectedState?.expectedCategory);
 
   if (errors.length === 0) {
     console.log(
@@ -188,12 +157,18 @@ async function verifySingle(discussionNumber, expectedState = null, failures = [
 }
 
 async function main() {
+  if (process.argv.slice(2).some((arg) => arg === '-h' || arg === '--help')) {
+    console.log('Usage: npm run crawler:verify-discussion-labels -- [--discussion=N | --all] [-h]');
+    console.log('Read-only. Defaults to discussions referenced in assets/discussions/.');
+    return;
+  }
   console.log('[verify] loading environment...');
   await loadEnvFileIfPresent();
 
   if (!process.env.COMMUNITY_CRAWLER_TOKEN) {
     console.error('[verify] COMMUNITY_CRAWLER_TOKEN not set, exiting');
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
 
   const { discussionNumber, all: allFlag } = parseArgs();
@@ -224,7 +199,8 @@ async function main() {
 
     const ok = await verifySingle(discussionNumber, expectedState, verificationFailures);
     await writeFailureSummary(verificationFailures);
-    process.exit(ok ? 0 : 1);
+    process.exitCode = ok ? 0 : 1;
+    return;
   }
 
   // Load discussions data for expected labels
@@ -233,7 +209,8 @@ async function main() {
     crawlerData = await loadAllDiscussions();
   } catch {
     console.error('\x1b[31m❌ [verify] cannot read discussions data\x1b[0m');
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
 
   // Build lookup: discussionNumber → expected verification state
@@ -275,14 +252,14 @@ async function main() {
 
   if (failed > 0) {
     await writeFailureSummary(verificationFailures);
-    process.exit(1);
+    process.exitCode = 1;
   }
 }
 
 if (require.main === module) {
   main().catch((error) => {
     console.error('[verify] fatal:', error);
-    process.exit(1);
+    process.exitCode = 1;
   });
 }
 

@@ -24,11 +24,14 @@ const path = require('node:path');
 const { loadEnvFileIfPresent } = require('../crawler/env');
 const {
   graphql,
-  getRepoId,
+  getDiscussionCategories,
+  getMissingLabels,
+  verifyDiscussion,
+  nextCursor,
+  loadAllLabelsIntoCache,
   ensureLabel,
   addLabelsToDiscussion,
   buildCanonicalLabels,
-  labelColor,
   REPO_OWNER,
   REPO_NAME,
 } = require('../crawler/github-discussion');
@@ -61,34 +64,6 @@ function parseTagsFromBody(body) {
   return tags;
 }
 
-async function fetchDiscussion(discussionNumber) {
-  const data = await graphql(
-    `
-      query ($owner: String!, $name: String!, $number: Int!) {
-        repository(owner: $owner, name: $name) {
-          discussion(number: $number) {
-            id
-            number
-            title
-            body
-            category {
-              name
-            }
-            labels(first: 20) {
-              nodes {
-                id
-                name
-              }
-            }
-          }
-        }
-      }
-    `,
-    { owner: REPO_OWNER, name: REPO_NAME, number: discussionNumber },
-  );
-  return data.repository.discussion;
-}
-
 async function updateDiscussionBody(discussionId, body) {
   await graphql(
     `
@@ -104,30 +79,12 @@ async function updateDiscussionBody(discussionId, body) {
   );
 }
 
-async function getRepoLabels() {
-  const data = await graphql(
-    `
-      query ($owner: String!, $name: String!) {
-        repository(owner: $owner, name: $name) {
-          labels(first: 100) {
-            nodes {
-              id
-              name
-            }
-          }
-        }
-      }
-    `,
-    { owner: REPO_OWNER, name: REPO_NAME },
-  );
-  return data.repository.labels.nodes;
-}
-
 // ─── Fetch all crawler discussions ───
 
 async function fetchAllCrawlerDiscussions() {
   const discussions = [];
   let cursor = null;
+  const seen = new Set();
 
   while (true) {
     const data = await graphql(
@@ -148,11 +105,10 @@ async function fetchAllCrawlerDiscussions() {
                   id
                   name
                 }
-                labels(first: 20) {
-                  nodes {
-                    id
-                    name
-                  }
+                labels(first: 100) {
+                  totalCount
+                  pageInfo { hasNextPage }
+                  nodes { name }
                 }
               }
             }
@@ -168,34 +124,14 @@ async function fetchAllCrawlerDiscussions() {
         discussions.push(d);
       }
     }
-    if (!page.pageInfo.hasNextPage) break;
-    cursor = page.pageInfo.endCursor;
+    cursor = nextCursor(page.pageInfo, seen);
+    if (!cursor) break;
   }
 
   return discussions;
 }
 
 // ─── Category helpers ───
-
-async function getDiscussionCategories() {
-  const data = await graphql(
-    `
-      query ($owner: String!, $name: String!) {
-        repository(owner: $owner, name: $name) {
-          discussionCategories(first: 20) {
-            nodes {
-              id
-              name
-              slug
-            }
-          }
-        }
-      }
-    `,
-    { owner: REPO_OWNER, name: REPO_NAME },
-  );
-  return data.repository.discussionCategories.nodes;
-}
 
 async function updateDiscussionCategory(discussionId, categoryId) {
   await graphql(
@@ -215,10 +151,11 @@ async function updateDiscussionCategory(discussionId, categoryId) {
 // ─── Migrate a single discussion ───
 
 async function migrateDiscussion(discussion, expectedLabels, labelCache, generalCategoryId) {
-  const { number, id, body, category } = discussion;
-  const existingLabelNames = new Set((discussion.labels?.nodes || []).map((l) => l.name));
-
-  const missingLabels = expectedLabels.filter((l) => !existingLabelNames.has(l));
+  const { number, id, body, category, labels } = discussion;
+  const existing = labels.pageInfo.hasNextPage || labels.nodes.length !== labels.totalCount
+    ? (await verifyDiscussion(number, { throwOnError: true })).labels
+    : labels.nodes;
+  const missingLabels = getMissingLabels(expectedLabels, existing);
   const hasTagLine = body?.includes('**标签**') ?? false;
   const cleanedBody = hasTagLine ? removeTagLineFromBody(body) : null;
   const needsCategoryFix = category?.name !== 'General' && generalCategoryId;
@@ -262,11 +199,9 @@ async function migrateDiscussion(discussion, expectedLabels, labelCache, general
   }
 
   // Read-back verification
-  const verified = await fetchDiscussion(number);
-  const verifiedLabelNames = new Set((verified.labels?.nodes || []).map((l) => l.name));
-  const stillMissing = expectedLabels.filter((l) => !verifiedLabelNames.has(l));
-  if (stillMissing.length > 0) {
-    throw new Error(`Post-migration verification: still missing labels: ${stillMissing.join(', ')}`);
+  const verified = await verifyDiscussion(number, { throwOnError: true, expectedLabels });
+  if (verified.missingLabels.length > 0) {
+    throw new Error(`Post-migration verification: still missing labels: ${verified.missingLabels.join(', ')}`);
   }
   if (verified.body?.includes('**标签**')) {
     throw new Error('Post-migration verification: body still contains legacy tag line');
@@ -279,6 +214,11 @@ async function migrateDiscussion(discussion, expectedLabels, labelCache, general
 // ─── Main ───
 
 async function main() {
+  if (process.argv.slice(2).some((arg) => arg === '-h' || arg === '--help')) {
+    console.log('Usage: npm run crawler:migrate-discussion-labels -- [-h]');
+    console.log('Migrates crawler labels, removes legacy tag lines and moves discussions to General when available.');
+    return;
+  }
   console.log('[migrate-labels] loading environment...');
   await loadEnvFileIfPresent();
 
@@ -308,8 +248,8 @@ async function main() {
   console.log(`[migrate-labels] Phase 1: ${analysisByNumber.size} posts from discussions data`);
 
   // Build label cache from existing repo labels
-  const existingLabels = await getRepoLabels();
-  const labelCache = new Map(existingLabels.map((l) => [l.name, l.id]));
+  const labelCache = new Map();
+  await loadAllLabelsIntoCache(labelCache);
   console.log(`[migrate-labels] repo has ${labelCache.size} existing labels`);
 
   // Get General category ID for category fixes
@@ -370,7 +310,14 @@ if (require.main === module) {
   });
 }
 
-module.exports = { main, parseDiscussionNumber, removeTagLineFromBody, parseTagsFromBody, loadAllDiscussions };
+module.exports = {
+  main,
+  migrateDiscussion,
+  parseDiscussionNumber,
+  removeTagLineFromBody,
+  parseTagsFromBody,
+  loadAllDiscussions,
+};
 
 async function loadAllDiscussions() {
   const allPosts = [];

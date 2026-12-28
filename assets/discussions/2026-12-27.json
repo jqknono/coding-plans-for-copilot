@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-27",
+  "generatedAt": "2026-12-27T12:46:35.049Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 66,
+    "postsAfterKeywordFilter": 27,
+    "relevantPosts": 1,
+    "discussionsCreated": 1,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "自家, GetPlus, AIXiamo, PayForGPT, Pay2GPT, 星桥订阅, GETGPT Pro, PayForPlus, PayForChat": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1267946",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1267946",
+      "title": "2026 GPT 代充平台对比：ChatGPT Plus 代充 9 家，标价和实付差多少",
+      "content": "先说清楚，我就是做代充的（瑶瑶），表里第一行是自己家，别的 8 家是 12-27 一家家打开官网抄的，没下单测过，你们自己再核一下 看比价表的时候发现，标价和实付真不是一回事，有家标 165，用支付宝付大概要 179，索性把 9 家都翻了一遍 平台 Plus 月卡标价 实际大概付 差在哪 瑶瑶（自家） 129 129 支付宝直接付，多几分钱尾数用来认单 GetPlus 约 148 约 148 按美元收 22.14，要企业发票再加 2.1 美元 AIXiamo 148.8 起 148.8 起 收银台单列手续费，以那里为准 PayForGPT 160 166.4 在线付加 4% 手续费 Pay2GPT 约 167 约 167 美元标价，看汇率 星桥订阅 165 起 支付宝约 179 支付宝按港币 210 扣 GETGPT Pro 179 179 个人不开发票 PayForPlus 179 179 首页写的是微信付 PayForChat 189 184～189 圣诞登录减 5 另外几个我觉得比差几块钱更要紧的 掉会员怎么算 ，这个差得最大。有补一整个月的，有按剩余天数退钱的，还有一家条款只写",
+      "author": "mshzhb",
+      "createdAt": "2026-12-27T06:56:39.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.95,
+        "supplier": "自家, GetPlus, AIXiamo, PayForGPT, Pay2GPT, 星桥订阅, GETGPT Pro, PayForPlus, PayForChat",
+        "supplierCategory": "chinese-provider",
+        "sentiment": "neutral",
+        "sentimentConfidence": 0.85,
+        "summary": "该帖子对比了多家 GPT Plus 代充平台的标价与实际支付金额，指出价格差异、尾数费用、企业发票及合租号等细节，供读者参考。",
+        "topics": [
+          "定价",
+          "代充",
+          "套餐对比",
+          "实付差",
+          "尾数",
+          "企业发票",
+          "合租号",
+          "登录信息",
+          "退出设备",
+          "发票"
+        ],
+        "planMentioned": "ChatGPT Plus",
+        "language": "zh",
+        "category": "经验分享"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/564",
+      "analyzedAt": "2026-12-27T13:06:53.567Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/t/3439322.json → 403",
+    "linuxdo: https://linux.do/t/3439294.json → 403",
+    "linuxdo: https://linux.do/t/3439250.json → 403",
+    "linuxdo: https://linux.do/t/3439216.json → 403",
+    "linuxdo: https://linux.do/t/3439213.json → 403",
+    "linuxdo: https://linux.do/t/3439208.json → 403",
+    "analysis failed for v2ex-1267902: The operation was aborted due to timeout",
+    "analysis failed for linuxdo-3439322: The operation was aborted due to timeout",
+    "analysis failed for linuxdo-3439294: The operation was aborted due to timeout",
+    "analysis failed for linuxdo-3439250: The operation was aborted due to timeout"
+  ]
+}
