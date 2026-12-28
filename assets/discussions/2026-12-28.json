@@ -1,0 +1,119 @@
+{
+  "date": "2026-12-28",
+  "generatedAt": "2026-12-28T15:46:03.368Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 64,
+    "postsAfterKeywordFilter": 23,
+    "relevantPosts": 2,
+    "discussionsCreated": 2,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "Acestes Cloud": 1,
+      "Claude": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1268316",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1268316",
+      "title": "[7 天免费试用] Acestes Cloud 全新 UI：$20/月含 $50 额度 (Opus 5.6 / GPT 6.3 Astra / Gemini Neon) + 2 核 4G 云电脑",
+      "content": "最近把 Acestes Cloud （开源项目 Acestes Agent 的云端托管版）的整体界面做了一轮大改版，换成了全新的无边框哑光暗色 UI，同时开放了 Pro 套餐 7 天免费试用 ，发来推广节点给各位 V 友体验拍砖。 简单说： Acestes Cloud 是目前性价比很高的 Grok Bot 平替 + 一站式 AI 云工作台 。不用自己折腾多家中转站、API Key 或怕封号，浏览器打开即用： 核心亮点与最新更新 1. $20/月 = $50 旗舰模型额度 + 2 核 4G 持久化云电脑（支持 7 天免费试用） Pro 套餐 $20/月 （年付 $200，相当于送 2 个月），支持 7 天免费试用 ，随时可取消。 每月自带 价值 $50 的 AI 额度 ，可在 Claude Opus 5.6、Claude Sonnet 5.6、GPT 6.3 Astra、Gemini Neon、Gemini Helium 之间自由混用，不锁死单一厂商。 重度用户有 Max 套餐 $100/月 （每月含 $250 AI 额度 ），也可按需购买永不过期的额度加油包。 2. 全新无边框 UI ",
+      "author": "bradperbs",
+      "createdAt": "2026-12-28T14:33:58.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.96,
+        "supplier": "Acestes Cloud",
+        "supplierCategory": "chinese-provider",
+        "sentiment": "positive",
+        "sentimentConfidence": 0.95,
+        "summary": "帖子介绍 Acestes Cloud 的全新无边框 UI 以及 7 天免费试用的 Pro 套餐，内容包括 $20/月的 AI 额度、2 核 4G 云电脑、多 Bot 协作和任务看板等功能。",
+        "topics": [
+          "定价",
+          "免费试用",
+          "套餐",
+          "AI额度",
+          "云电脑",
+          "UI",
+          "多Bot协作",
+          "任务看板"
+        ],
+        "planMentioned": "Pro 套餐",
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/565",
+      "analyzedAt": "2026-12-28T16:08:04.635Z"
+    },
+    {
+      "id": "v2ex-1268315",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1268315",
+      "title": "离谱的 Claude 账号被封经历",
+      "content": "这个账号已经用了三年半，是在第一批 waiting list 的时候注册的 近半年一直在使用 App Store 订阅 max 套餐 2026.12.22 21:51 收到暂停使用的邮件要求提交情况说明 2026.12.22 22:01 提交了说明 2026.12.23 23.30 跑在常开 Mac mini 上的采集任务停止，Claude Code 也安装并运行在这台电脑里 2026.12.24 01:07 收到邮件终审死刑 已经执行 离谱的是我在 24 号上午发现 Mac 被重启了，且使用的 surge 代理软件没有开机自启，采集任务也没有开机自动运行，这很反常因为 surge 被设置为开机自动启动，我怀疑是 macOS 升级重启但发现系统还是旧版本，为防止我自己记错就又手动重启了一下，开机后 surge 自动启动，采集任务自动运行。 我怀疑我 A 哥在午夜时分导演了重启关代理的一幕，让 Claude Code 直接暴露在深圳电信的网络环境下抓了个正着，本应保护人民财产安全的 GFW 也没能拦住。 已经在针对这种玩法研究新的网络环境了。",
+      "author": "yorkyoung",
+      "createdAt": "2026-12-28T14:29:46.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.9,
+        "supplier": "Claude",
+        "supplierCategory": "international-provider",
+        "sentiment": "negative",
+        "sentimentConfidence": 0.9,
+        "summary": "用户描述自己在使用 Claude 最大套餐后账号被封，详细记录了时间线和网络环境怀疑导致的封禁。",
+        "topics": [
+          "封号",
+          "Claude",
+          "max套餐",
+          "网络环境",
+          "代理",
+          "使用体验"
+        ],
+        "planMentioned": "Claude max 套餐",
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/566",
+      "analyzedAt": "2026-12-28T16:08:12.725Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/t/3445853.json → 403",
+    "linuxdo: https://linux.do/t/3445847.json → 403",
+    "linuxdo: https://linux.do/t/3445756.json → 403",
+    "linuxdo: https://linux.do/t/3445753.json → 403",
+    "linuxdo: https://linux.do/t/3445736.json → 403",
+    "analysis failed for v2ex-1268313: The operation was aborted due to timeout",
+    "analysis failed for v2ex-1268308: The operation was aborted due to timeout",
+    "analysis failed for v2ex-1268307: The operation was aborted due to timeout",
+    "analysis failed for v2ex-1268293: The operation was aborted due to timeout",
+    "analysis failed for v2ex-1268067: The operation was aborted due to timeout",
+    "analysis failed for linuxdo-3445847: The operation was aborted due to timeout",
+    "analysis failed for linuxdo-3445753: The operation was aborted due to timeout"
+  ]
+}
