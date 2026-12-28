@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-27T15:09:34.496Z",
-  "generatedAtBeijing": "2026年12月27日 23:09:34",
-  "sourceGeneratedAt": "2026-12-26T14:44:23.168Z",
-  "sourceGeneratedAtBeijing": "2026年12月26日 22:44:23",
-  "sourceMetricsGeneratedAt": "2026-12-27T15:08:35.956Z",
-  "sourceMetricsGeneratedAtBeijing": "2026年12月27日 23:08:35",
+  "generatedAt": "2026-12-28T18:43:19.956Z",
+  "generatedAtBeijing": "2026年12月29日 02:43:19",
+  "sourceGeneratedAt": "2026-12-28T18:42:21.801Z",
+  "sourceGeneratedAtBeijing": "2026年12月29日 02:42:21",
+  "sourceMetricsGeneratedAt": "2026-12-28T18:42:24.587Z",
+  "sourceMetricsGeneratedAtBeijing": "2026年12月29日 02:42:24",
   "summary": {
     "openrouterProviderCount": 137,
-    "metricsProviderCount": 68,
-    "resolvedMetricsProviderCount": 68,
+    "metricsProviderCount": 67,
+    "resolvedMetricsProviderCount": 67,
     "unresolvedMetricsProviderCount": 0,
     "structuredProviderCount": 6,
     "heuristicProviderCount": 16,
     "providersWithPlans": 22,
-    "pendingCount": 46,
+    "pendingCount": 45,
     "blockedPendingCount": 4,
     "probeConcurrency": 4,
     "probeMaxCandidates": 6
@@ -512,10 +512,7 @@
           "unit": "月",
           "notes": "来源: https://www.krea.ai/pricing",
           "serviceDetails": [
-            "Image Krea 3, Nano Banana & more",
-            "Image to Video Animate any photo with AI",
-            "Krea 3, Nano Banana & more",
-            "Image to Video"
+            "官网价格页参考，具体权益以官网说明为准"
           ]
         },
         {
@@ -527,25 +524,19 @@
           "unit": "月",
           "notes": null,
           "serviceDetails": [
-            "Image Krea 3, Nano Banana & more",
-            "Image to Video Animate any photo with AI",
-            "Krea 3, Nano Banana & more",
-            "Image to Video"
+            "官网价格页参考，具体权益以官网说明为准"
           ]
         },
         {
           "name": "官网价格参考 3",
-          "currentPrice": 54,
-          "currentPriceText": "$54/mo",
+          "currentPrice": 28,
+          "currentPriceText": "$28/mo",
           "originalPrice": null,
           "originalPriceText": null,
           "unit": "月",
           "notes": null,
           "serviceDetails": [
-            "Image Krea 3, Nano Banana & more",
-            "Image to Video Animate any photo with AI",
-            "Krea 3, Nano Banana & more",
-            "Image to Video"
+            "官网价格页参考，具体权益以官网说明为准"
           ]
         }
       ],
@@ -1396,7 +1387,7 @@
       "providerId": null,
       "officialWebsiteUrl": "https://friendli.ai",
       "pricingPageUrl": "https://friendli.ai/pricing",
-      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $ 4.0 / $ 5.0 / $ 7.0）",
+      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $ 5.0 / $ 7.0 / $ 9.0）",
       "blocked": false
     },
     {
@@ -1531,7 +1522,7 @@
       "providerId": null,
       "officialWebsiteUrl": "https://parasail.io",
       "pricingPageUrl": "https://www.parasail.io/pricing",
-      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.30 / $1.20 / $0.006）",
+      "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $0.01 / $0.00 / $0.30）",
       "blocked": false
     },
     {
@@ -1559,15 +1550,6 @@
       "officialWebsiteUrl": "https://pearlresearch.ai",
       "pricingPageUrl": "https://pearlresearch.ai/pricing",
       "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $ 1.05 / $ 0.043 / $ 3.2）",
-      "blocked": false
-    },
-    {
-      "slug": "perplexity",
-      "openrouterName": "Perplexity",
-      "providerId": null,
-      "officialWebsiteUrl": "https://www.perplexity.ai",
-      "pricingPageUrl": "https://www.perplexity.ai",
-      "reason": "官网价格页探测失败：https://www.perplexity.ai/pricing: HTTP 404",
       "blocked": false
     },
     {
