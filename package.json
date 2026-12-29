@@ -834,7 +834,7 @@
         "@types/vscode": "^1.120.0",
         "@typescript-eslint/eslint-plugin": "^7.13.1",
         "@typescript-eslint/parser": "^7.13.1",
-        "@vscode/test-cli": "^0.0.12",
+        "@vscode/test-cli": "^0.0.16",
         "@vscode/test-electron": "^2.5.2",
         "@vscode/vsce": "4.1.1",
         "esbuild": "^0.25.10",
@@ -843,6 +843,6 @@
         "typescript": "^5.4.5"
     },
     "dependencies": {
-        "axios": "^1.20.0"
+        "axios": "^1.21.0"
     }
 }
