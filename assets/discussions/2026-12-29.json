@@ -1,0 +1,116 @@
+{
+  "date": "2026-12-29",
+  "generatedAt": "2026-12-29T14:40:03.579Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 69,
+    "postsAfterKeywordFilter": 23,
+    "relevantPosts": 2,
+    "discussionsCreated": 2,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "OpenAI, Google": 1,
+      "Claude": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1268570",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1268570",
+      "title": "接点低价代充 美区 gpt pro10x（85usd）20x（170usd）/gemini 也可以",
+      "content": "价格如题 可充 gpt/gemini 美区 （可查 billing 账单） 商品 价格 gpt 10x 85usd gpt 20x 170usd gemini 5x 85usd （充 api platform 也可以 85 折起） 非黑/料卡 （可以找任意 3ds 的网站，支持收验证码过 3ds） 可联系 @ Tutu233_qwq",
+      "author": "asdqp",
+      "createdAt": "2026-12-29T10:23:38.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.9,
+        "supplier": "OpenAI, Google",
+        "supplierCategory": "international-provider",
+        "sentiment": "neutral",
+        "sentimentConfidence": 0.8,
+        "summary": "帖子提供低价代充美区 GPT Pro 和 Gemini 订阅套餐的价格信息及联系方式。",
+        "topics": [
+          "定价",
+          "代充",
+          "GPT",
+          "Gemini",
+          "套餐"
+        ],
+        "planMentioned": "GPT Pro 10x",
+        "language": "zh",
+        "category": "Announcements"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/567",
+      "analyzedAt": "2026-12-29T14:58:56.701Z"
+    },
+    {
+      "id": "linuxdo-3451429",
+      "source": "linuxdo",
+      "sourceUrl": "https://linux.do/t/topic/3451429",
+      "title": "26.12.29 刚开的Claude Pro记录一下多久封",
+      "content": "用的伪家宽，虚拟机上使用域名邮箱注册，放了4天，然后使用apple store订阅（实际上是apple风控了），日常使用打算用magpie放在家里的nas上反带出来用 3 posts - 3 participants Read full topic",
+      "author": "zhangxinzhe",
+      "createdAt": "2026-12-29T14:14:25.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.9,
+        "supplier": "Claude",
+        "supplierCategory": "international-provider",
+        "sentiment": "negative",
+        "sentimentConfidence": 0.8,
+        "summary": "记录Claude Pro订阅后几天被封，使用伪家宽和虚拟机注册，apple store付款受风控",
+        "topics": [
+          "封",
+          "Claude Pro",
+          "订阅",
+          "风控",
+          "使用体验"
+        ],
+        "planMentioned": "Claude Pro",
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/568",
+      "analyzedAt": "2026-12-29T14:59:02.481Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/t/3451557.json → 403",
+    "linuxdo: https://linux.do/t/3451521.json → 403",
+    "linuxdo: https://linux.do/t/3451507.json → 403",
+    "linuxdo: https://linux.do/t/3451476.json → 403",
+    "linuxdo: https://linux.do/t/3451460.json → 403",
+    "linuxdo: https://linux.do/t/3451456.json → 403",
+    "linuxdo: https://linux.do/t/3451429.json → 403",
+    "linuxdo: https://linux.do/t/3451418.json → 403",
+    "linuxdo: https://linux.do/t/3451401.json → 403",
+    "analysis failed for v2ex-1268590: The operation was aborted due to timeout",
+    "analysis failed for v2ex-1268581: The operation was aborted due to timeout",
+    "analysis failed for v2ex-1268566: The operation was aborted due to timeout",
+    "analysis failed for linuxdo-3451460: The operation was aborted due to timeout"
+  ]
+}
