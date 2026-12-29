@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-28T18:43:19.956Z",
-  "generatedAtBeijing": "2026年12月29日 02:43:19",
-  "sourceGeneratedAt": "2026-12-28T18:42:21.801Z",
-  "sourceGeneratedAtBeijing": "2026年12月29日 02:42:21",
-  "sourceMetricsGeneratedAt": "2026-12-28T18:42:24.587Z",
-  "sourceMetricsGeneratedAtBeijing": "2026年12月29日 02:42:24",
+  "generatedAt": "2026-12-29T16:18:07.204Z",
+  "generatedAtBeijing": "2026年12月30日 00:18:07",
+  "sourceGeneratedAt": "2026-12-29T16:17:03.850Z",
+  "sourceGeneratedAtBeijing": "2026年12月30日 00:17:03",
+  "sourceMetricsGeneratedAt": "2026-12-29T16:17:06.361Z",
+  "sourceMetricsGeneratedAtBeijing": "2026年12月30日 00:17:06",
   "summary": {
     "openrouterProviderCount": 137,
     "metricsProviderCount": 67,
@@ -529,8 +529,8 @@
         },
         {
           "name": "官网价格参考 3",
-          "currentPrice": 28,
-          "currentPriceText": "$28/mo",
+          "currentPrice": 42,
+          "currentPriceText": "$42/mo",
           "originalPrice": null,
           "originalPriceText": null,
           "unit": "月",
@@ -1162,7 +1162,6 @@
           "notes": "来源: https://venice.ai/pricing",
           "serviceDetails": [
             "All Pro models access",
-            "Unlimited text prompts and 1,000 images per day",
             "Generate video, music, and use frontier image and text models with credits",
             "Image superpowers: upscale, remove backgrounds, create variants, and more",
             "Create and share custom characters",
