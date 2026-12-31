@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-31",
+  "generatedAt": "2026-12-31T13:59:07.461Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 69,
+    "postsAfterKeywordFilter": 26,
+    "relevantPosts": 1,
+    "discussionsCreated": 1,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "Claude": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1269135",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1269135",
+      "title": "有必要 claude 吗？",
+      "content": "目前公司提供的 ds 已经能解决我工作上的所有开发, token 不限量 同事自己买了 claude max，推荐我也开一下，说效率和质量都更好 有没有这个必要？",
+      "author": "Finest",
+      "createdAt": "2026-12-31T09:48:18.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.9,
+        "supplier": "Claude",
+        "supplierCategory": "international-provider",
+        "sentiment": "neutral",
+        "sentimentConfidence": 0.75,
+        "summary": "询问是否有必要购买 Claude Max，称公司已有的 DS 解决所有开发且 token 不限，但同事推荐 Claude Max 效率和质量更好。",
+        "topics": [
+          "Claude",
+          "必要",
+          "效率",
+          "质量",
+          "token"
+        ],
+        "planMentioned": "Claude Max",
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/569",
+      "analyzedAt": "2026-12-31T14:11:23.852Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/t/3462004.json → 403",
+    "linuxdo: https://linux.do/t/3462001.json → 403",
+    "linuxdo: https://linux.do/t/3461993.json → 403",
+    "linuxdo: https://linux.do/t/3461985.json → 403",
+    "linuxdo: https://linux.do/t/3461983.json → 403",
+    "linuxdo: https://linux.do/t/3461940.json → 403",
+    "linuxdo: https://linux.do/t/3461938.json → 403"
+  ]
+}
