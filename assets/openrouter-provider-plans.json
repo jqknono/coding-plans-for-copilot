@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-30T15:52:24.734Z",
-  "generatedAtBeijing": "2026年12月30日 23:52:24",
+  "generatedAt": "2026-12-31T16:04:15.816Z",
+  "generatedAtBeijing": "2027年1月1日 00:04:15",
   "sourceGeneratedAt": "2026-12-29T16:17:03.850Z",
   "sourceGeneratedAtBeijing": "2026年12月30日 00:17:03",
-  "sourceMetricsGeneratedAt": "2026-12-30T15:51:28.012Z",
-  "sourceMetricsGeneratedAtBeijing": "2026年12月30日 23:51:28",
+  "sourceMetricsGeneratedAt": "2026-12-31T16:03:23.286Z",
+  "sourceMetricsGeneratedAtBeijing": "2027年1月1日 00:03:23",
   "summary": {
     "openrouterProviderCount": 137,
-    "metricsProviderCount": 67,
-    "resolvedMetricsProviderCount": 67,
+    "metricsProviderCount": 65,
+    "resolvedMetricsProviderCount": 65,
     "unresolvedMetricsProviderCount": 0,
     "structuredProviderCount": 6,
-    "heuristicProviderCount": 16,
-    "providersWithPlans": 22,
-    "pendingCount": 45,
+    "heuristicProviderCount": 15,
+    "providersWithPlans": 21,
+    "pendingCount": 44,
     "blockedPendingCount": 4,
     "probeConcurrency": 4,
     "probeMaxCandidates": 6
@@ -495,60 +495,6 @@
       "websiteSource": "terms_of_service_url",
       "privacyPolicyUrl": "https://inworld.ai/privacy",
       "termsOfServiceUrl": "https://inworld.ai/terms",
-      "statusPageUrl": null,
-      "parseMode": "official-website-heuristic"
-    },
-    {
-      "slug": "krea",
-      "openrouterName": "Krea",
-      "providerId": null,
-      "plans": [
-        {
-          "name": "官网价格参考",
-          "currentPrice": 5,
-          "currentPriceText": "$5/mo",
-          "originalPrice": null,
-          "originalPriceText": null,
-          "unit": "月",
-          "notes": "来源: https://www.krea.ai/pricing",
-          "serviceDetails": [
-            "官网价格页参考，具体权益以官网说明为准"
-          ]
-        },
-        {
-          "name": "官网价格参考 2",
-          "currentPrice": 21,
-          "currentPriceText": "$21/mo",
-          "originalPrice": null,
-          "originalPriceText": null,
-          "unit": "月",
-          "notes": null,
-          "serviceDetails": [
-            "官网价格页参考，具体权益以官网说明为准"
-          ]
-        },
-        {
-          "name": "官网价格参考 3",
-          "currentPrice": 42,
-          "currentPriceText": "$42/mo",
-          "originalPrice": null,
-          "originalPriceText": null,
-          "unit": "月",
-          "notes": null,
-          "serviceDetails": [
-            "官网价格页参考，具体权益以官网说明为准"
-          ]
-        }
-      ],
-      "sourceUrls": [
-        "https://www.krea.ai",
-        "https://www.krea.ai/pricing"
-      ],
-      "pricingPageUrl": "https://www.krea.ai/pricing",
-      "officialWebsiteUrl": "https://www.krea.ai",
-      "websiteSource": "terms_of_service_url",
-      "privacyPolicyUrl": "https://www.krea.ai/privacy-policy",
-      "termsOfServiceUrl": "https://www.krea.ai/terms",
       "statusPageUrl": null,
       "parseMode": "official-website-heuristic"
     },
@@ -1498,24 +1444,6 @@
       "blocked": false
     },
     {
-      "slug": "open-inference",
-      "openrouterName": "OpenInference",
-      "providerId": null,
-      "officialWebsiteUrl": "https://www.openinference.ai",
-      "pricingPageUrl": "https://www.openinference.ai",
-      "reason": "官网价格页探测失败：https://www.openinference.ai/pricing: HTTP 404",
-      "blocked": false
-    },
-    {
-      "slug": "ornn",
-      "openrouterName": "Ornn",
-      "providerId": null,
-      "officialWebsiteUrl": "https://ornn.com",
-      "pricingPageUrl": "https://ornn.com",
-      "reason": "官网价格页探测失败：https://ornn.com/pricing: HTTP 404",
-      "blocked": false
-    },
-    {
       "slug": "parasail",
       "openrouterName": "Parasail",
       "providerId": null,
@@ -1549,6 +1477,15 @@
       "officialWebsiteUrl": "https://pearlresearch.ai",
       "pricingPageUrl": "https://pearlresearch.ai/pricing",
       "reason": "仅检测到按量计费价格，未识别到套餐订阅价格（样例: $ 1.05 / $ 0.043 / $ 3.2）",
+      "blocked": false
+    },
+    {
+      "slug": "perplexity",
+      "openrouterName": "Perplexity",
+      "providerId": null,
+      "officialWebsiteUrl": "https://www.perplexity.ai",
+      "pricingPageUrl": "https://www.perplexity.ai",
+      "reason": "官网价格页探测失败：https://www.perplexity.ai/pricing: HTTP 404",
       "blocked": false
     },
     {
