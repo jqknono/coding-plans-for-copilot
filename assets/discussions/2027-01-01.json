@@ -1,0 +1,81 @@
+{
+  "date": "2027-01-01",
+  "generatedAt": "2027-01-01T14:38:18.387Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 57,
+    "postsAfterKeywordFilter": 27,
+    "relevantPosts": 1,
+    "discussionsCreated": 1,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "Claude Code": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "v2ex-1269262",
+      "source": "v2ex",
+      "sourceUrl": "https://www.v2ex.com/t/1269262",
+      "title": "[Opus 5.6 免费用] 新年回馈 V 友，评论送 $100 Claude 额度！",
+      "content": "感谢各位 V 友一直以来的支持！ 新年到来之际，为回馈社区，特意准备了一波元旦限时福利： 🎁 元旦专属福利 免费体验 Claude Opus 5.6 回帖送 $100 Claude Code 额度 限时活动，领取后 3 天内用完 参与方式 访问： https://freemodel.dev 活动时间：2027 年 1 月 1 日起，限时 3 天。 新的一年，祝各位 V 友新年快乐，代码无 Bug，Token 永远够用！🧧 活动入口： https://freemodel.dev 在本帖评论区留下你的编号。 约 1 小时内到账。",
+      "author": "l534891619",
+      "createdAt": "2027-01-01T07:16:52.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.85,
+        "supplier": "Claude Code",
+        "supplierCategory": "international-provider",
+        "sentiment": "positive",
+        "sentimentConfidence": 0.8,
+        "summary": "V 友新年回馈活动，在帖子下评论即可免费领取 $100 的 Claude Code（Claude Opus 5.6）额度，限时 3 天用完，通过 freemodel.dev 领取。",
+        "topics": [
+          "抽奖",
+          "免费额度",
+          "Claude Code",
+          "限时活动",
+          "新年福利"
+        ],
+        "planMentioned": "Claude Code $100 额度体验",
+        "language": "zh",
+        "category": "Announcements"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/570",
+      "analyzedAt": "2027-01-01T14:53:07.506Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/t/3466048.json → 403",
+    "linuxdo: https://linux.do/t/3466039.json → 403",
+    "linuxdo: https://linux.do/t/3466021.json → 403",
+    "linuxdo: https://linux.do/t/3466016.json → 403",
+    "linuxdo: https://linux.do/t/3466007.json → 403",
+    "linuxdo: https://linux.do/t/3465997.json → 403",
+    "linuxdo: https://linux.do/t/3465994.json → 403",
+    "analysis failed for v2ex-1269312: The operation was aborted due to timeout",
+    "analysis failed for linuxdo-3466081: The operation was aborted due to timeout",
+    "analysis failed for linuxdo-3466055: The operation was aborted due to timeout"
+  ]
+}
