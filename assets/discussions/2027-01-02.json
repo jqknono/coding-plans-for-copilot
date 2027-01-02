@@ -1,0 +1,75 @@
+{
+  "date": "2027-01-02",
+  "generatedAt": "2027-01-02T13:10:43.732Z",
+  "config": {
+    "sources": [
+      "v2ex",
+      "linuxdo"
+    ],
+    "keywords": [
+      "套餐",
+      "coding",
+      "plan",
+      "claude",
+      "gpt",
+      "openai",
+      "kimi",
+      "zhipu",
+      "moonshot",
+      "qwen",
+      "glm",
+      "deepseek"
+    ],
+    "llmModel": "openrouter/free",
+    "relevanceThreshold": 0.7
+  },
+  "summary": {
+    "totalPostsFetched": 53,
+    "postsAfterKeywordFilter": 24,
+    "relevantPosts": 1,
+    "discussionsCreated": 1,
+    "discussionsSkipped": 0,
+    "supplierMentions": {
+      "Claude, GPT, 反重力": 1
+    }
+  },
+  "posts": [
+    {
+      "id": "linuxdo-3469369",
+      "source": "linuxdo",
+      "sourceUrl": "https://linux.do/t/topic/3469369",
+      "title": "claude封号、gpt降智，还有什么推荐的ai用吗",
+      "content": "最近gpt 6.3A模型降智，claude号今天还封了，有点迷茫用什么ai了 佬们主生产力ai都用什么啊 准备转反重力，但是不确定反重力能力咋样 16 posts - 8 participants Read full topic",
+      "author": "西红柿炒番茄",
+      "createdAt": "2027-01-02T12:53:15.000Z",
+      "analysis": {
+        "isRelevant": true,
+        "isCodingPlan": true,
+        "relevance": 0.85,
+        "supplier": "Claude, GPT, 反重力",
+        "supplierCategory": "other",
+        "sentiment": "neutral",
+        "sentimentConfidence": 0.7,
+        "summary": "用户因Claude账号被封、GPT模型降智，寻求主力生产力AI编码助手推荐，考虑转用「反重力」但不确定其能力。",
+        "topics": [
+          "AI推荐",
+          "编程助手",
+          "封号",
+          "降智",
+          "替代方案",
+          "生产力工具"
+        ],
+        "planMentioned": null,
+        "language": "zh",
+        "category": "使用体验"
+      },
+      "discussionUrl": "https://github.com/jqknono/coding-plans-for-copilot/discussions/571",
+      "analyzedAt": "2027-01-02T13:23:23.012Z"
+    }
+  ],
+  "failures": [
+    "linuxdo: https://linux.do/t/3469369.json → 403",
+    "linuxdo: https://linux.do/t/3469362.json → 403",
+    "linuxdo: https://linux.do/t/3469360.json → 403"
+  ]
+}
